@@ -665,7 +665,7 @@ test('SVG hygiene: viewBox and title (the layers: a bare root); no text, style, 
 test('requirements-logo.txt pins exact versions with hashes only', () => {
   const text = readText('scripts/requirements-logo.txt');
   const reqs = text.replace(/\\\n/g, ' ').split('\n').filter((l) => l.trim() && !l.startsWith('#'));
-  assert.deepEqual(reqs.map((l) => l.split(' ')[0]).sort(), ['brotli==1.2.1', 'fonttools==4.67.0']);
+  assert.deepEqual(reqs.map((l) => l.split(' ')[0]).sort(), ['brotli==1.2.1', 'fonttools==4.68.0']);
   for (const l of reqs) {
     const hashes = l.match(/--hash=sha256:[0-9a-f]{64}/g) ?? [];
     assert.ok(hashes.length > 0, `${l.split(' ')[0]}: no hashes`);
