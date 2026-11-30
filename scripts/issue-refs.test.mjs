@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 // This repository's issues and pull requests that files cite. Citing another one means adding it here.
-export const CITED = [4, 5, 17, 19];
+export const CITED = [4, 5, 14, 17, 19];
 
 const REF = /(?<![\w&#/])#([1-9]\d{0,3})(?![\w-])/g;
 const URL = /github\.com\/pklnx\/design-system\/(?:issues|pull)\/(\d+)/g;

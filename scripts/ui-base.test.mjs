@@ -14,9 +14,10 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import * as esbuild from 'esbuild';
 import * as ui from '../ui/index.js';
 import { EXPECTED_FILES } from './check-pack.mjs';
-import { DTS_BLOCK_END, DTS_BLOCK_START, UI_BARE_IMPORTS, UI_CSS_ORDER, dtsBlock, iconComponentName, iconNodes, importProblems, importsOf, pascal, purityProblems, resolveCustomMedia, uiDts } from './ui-build.mjs';
+import { DTS_BLOCK_END, DTS_BLOCK_START, UI_BARE_IMPORTS, UI_CSS_HEADER, UI_CSS_ORDER, cssComments, dtsBlock, iconComponentName, iconNodes, importProblems, importsOf, pascal, purityProblems, resolveCustomMedia, stripCssComments, stripCssFile, uiDts } from './ui-build.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -346,9 +347,11 @@ test('ui/pklnx-ui.css: the src/ui/*.css files in UI_CSS_ORDER, custom media reso
   const css = read('ui/pklnx-ui.css');
   const cssFiles = walk('src/ui').filter((f) => f.endsWith('.css')).map((f) => path.basename(f)).sort();
   assert.deepEqual([...UI_CSS_ORDER].sort(), cssFiles);
+  const { breakpoints } = JSON.parse(read('theme/foundation.json'));
   let at = 0;
   for (const f of UI_CSS_ORDER) {
-    const body = read(`src/ui/${f}`).trim();
+    // What the build writes for the file: without its comments, custom media resolved.
+    const body = resolveCustomMedia(stripCssComments(read(`src/ui/${f}`)), breakpoints).trim();
     const i = css.indexOf(body, at);
     assert.ok(i >= at, `${f} in order`);
     at = i + body.length;
@@ -360,7 +363,72 @@ test('ui/pklnx-ui.css: the src/ui/*.css files in UI_CSS_ORDER, custom media reso
   assert.equal(resolveCustomMedia('@media screen and (--pklnx-medium){}', { medium: '1024px' }), '@media screen and (max-width: 1024px){}');
   assert.throws(() => resolveCustomMedia('@media (--pklnx-wide) {}', { compact: '640px' }), /no breakpoint wide/);
   assert.throws(() => resolveCustomMedia('@media (--other) {}', {}), /left over: \(--other\)/);
-  assert.ok(css.length < 40000, `pklnx-ui.css is ${css.length} bytes, budget 40 kB`);
+});
+
+// The size budget of ui/pklnx-ui.css is in scripts/ui-size.test.mjs (CSS_BUDGET).
+const minifyCss = (css) => esbuild.transformSync(css, { loader: 'css', minify: true }).code;
+
+test('ui/pklnx-ui.css carries no comment but the generated header and the legal /*! comments of the sources', () => {
+  const css = read('ui/pklnx-ui.css');
+  assert.ok(css.startsWith(UI_CSS_HEADER), 'the header first');
+  const legal = UI_CSS_ORDER.flatMap((f) => { const s = read(`src/ui/${f}`); return cssComments(s).filter((c) => c.legal).map((c) => s.slice(c.start, c.end)); });
+  const shipped = cssComments(css);
+  assert.equal(shipped.length, 1 + legal.length, 'the header and each /*! comment of the sources');
+  assert.equal(shipped[0].start, 0);
+  assert.deepEqual(shipped.slice(1).map((c) => css.slice(c.start, c.end)), legal);
+});
+
+test('stripCssComments changes each src/ui/*.css file only by its comments', () => {
+  for (const f of UI_CSS_ORDER) {
+    const source = read(`src/ui/${f}`);
+    const stripped = stripCssComments(source);
+    assert.deepEqual(cssComments(stripped).filter((c) => !c.legal), [], `${f}: no comment but /*! left`);
+    assert.equal(minifyCss(stripped), minifyCss(source), `${f}: the same CSS without the comments`);
+  }
+});
+
+test('stripCssComments: strings, unquoted url(), legal comments, a comment between two tokens refused, an unterminated comment', () => {
+  const cases = [
+    // [input, output]
+    ['a { content: "/* x */"; }', 'a { content: "/* x */"; }'],
+    ["a { content: '/* x */'; }", "a { content: '/* x */'; }"],
+    ['a { content: "\\"/*"; }', 'a { content: "\\"/*"; }'],
+    ['a { b: url(x/*y*/z.png); }', 'a { b: url(x/*y*/z.png); }'],
+    ['a { b: URL( x/*y*/z.png ); }', 'a { b: URL( x/*y*/z.png ); }'],
+    ['a { b: url("x") /* c */; }', 'a { b: url("x") ; }'],
+    ['a { margin: 1px /**/ 2px; }', 'a { margin: 1px 2px; }'],
+    ['/*! keep */\na {}', '/*! keep */\na {}'],
+    ['a {} /*! keep */ b {}', 'a {} /*! keep */ b {}'],
+    ['/* drop */\na {}', 'a {}'],
+    ['a {}\n\n/* drop\n   two lines */\n\nb {}\n', 'a {}\n\nb {}\n'],
+    ['a {\n  /* drop */\n  c: d; /* drop */\n}\n', 'a {\n  c: d;\n}\n'],
+    ['a { c: d }\n/* last */', 'a { c: d }\n'],
+    ['a\\/* b {}', 'a\\/* b {}'],
+  ];
+  for (const [input, output] of cases) assert.equal(stripCssComments(input), output, JSON.stringify(input));
+  // The counter-cases: a comment goes, an unterminated one throws, a comment in a string is not one.
+  assert.notEqual(stripCssComments('a {} /* drop */'), 'a {} /* drop */');
+  assert.deepEqual(cssComments('a { content: "/* x */"; }'), []);
+  assert.deepEqual(cssComments('/*! a */ /* b */'), [{ start: 0, end: 8, legal: true }, { start: 9, end: 16, legal: false }]);
+  assert.throws(() => stripCssComments('a {} /* open'), /unterminated comment at offset 5/);
+  assert.throws(() => stripCssComments('a { content: "x" } /*/'), /unterminated comment/);
+  // A comment between two non-whitespace characters is refused, with its offset; next to whitespace it goes.
+  assert.throws(() => stripCssComments('a { margin: 1px/**/2px; }'), /comment between two tokens at offset 15: .*own line or after a `;`/);
+  assert.throws(() => stripCssComments('.x/**/.y {}'), /comment between two tokens at offset 2/);
+  assert.throws(() => stripCssComments('a/**/:hover {}'), /comment between two tokens at offset 1/);
+  assert.equal(stripCssComments('a { margin: 1px/**/ 2px; }'), 'a { margin: 1px 2px; }');
+  assert.equal(stripCssComments('a { margin: 1px /**/2px; }'), 'a { margin: 1px 2px; }');
+});
+
+test('stripCssFile: the error names the file src/ui/<name> and keeps the original message and error', () => {
+  assert.equal(stripCssFile('Button.css', 'a {}\n/* drop */\nb {}\n'), 'a {}\nb {}\n');
+  let error;
+  try { stripCssFile('Button.css', 'a/**/b {}'); } catch (e) { error = e; }
+  assert.ok(error, 'throws');
+  assert.match(error.message, /^src\/ui\/Button\.css: css: a comment between two tokens at offset 1: /);
+  assert.ok(error.cause instanceof Error);
+  assert.equal(error.message, `src/ui/Button.css: ${error.cause.message}`);
+  assert.throws(() => stripCssFile('Card.css', 'a {} /* open'), /^Error: src\/ui\/Card\.css: .*unterminated comment at offset 5/);
 });
 
 test('ui/index.d.ts is src/ui/index.d.ts plus the icon names; project/components/index.d.ts carries the shared part between the markers', () => {

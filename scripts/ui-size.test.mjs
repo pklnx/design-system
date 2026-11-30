@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -29,7 +30,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // (162 868), Menu 122 538, MenuItem 60 912, MenuSection 26 410, MenuSeparator 12 205 (each 153 3xx: now only
 // what the export draws). Unchanged: Button 41 376, Card 782, SegmentedControl 47 716, AppearanceSwitch
 // 54 111, Icon 14 380, Popover 70 605, Dialog 100 680, setColorScheme 347, useColorScheme 792, I18nProvider
-// 2 537, the whole library 211 208, a named icon at most 5 056. The CSS budget is the plan's fixed 40 kB.
+// 2 537, the whole library 211 208, a named icon at most 5 056. (The CSS budget: CSS_BUDGET below.)
 // Issue 123 (auto keeps its presentation while open): Dialog 100 898, DialogTrigger 17 162, the whole
 // library 211 422; the budgets hold.
 // Part 4 measured: TextField 35 448, SearchField 61 999, Select 180 308 (React Aria's select, list box and
@@ -64,7 +65,22 @@ const BUDGETS = {
 };
 // Each <Name>Icon alone.
 const NAMED_ICON_BUDGET = 6000;
-const CSS_BUDGET = 40 * 1024;
+
+// ui/pklnx-ui.css, measured by cssSize: minified with esbuild (what a consumer's build ships; comments,
+// the header and formatting do not count). The budget is the size measured plus 10 %, rounded up to 1 kB
+// (1000 B), as for the exports. Revision (#14) measured: 23 596 (as shipped 26 998, gzip of the minified
+// file 2 996). Each part of #4 measures again, sets CSS_BUDGET to the measured size + 10 % rounded up and
+// records "Part N measured: …" here, with old -> new in its PR body; any other PR that passes the budget
+// raises it only with the measured size and the reason in its PR body.
+// CSS_CAP is the overall cap (one render-blocking file every page loads whole; above it, per-component
+// CSS files would be cheaper). It changes only by a plan revision with a plan review, never by a part's
+// PR. When the measured size + 10 % would pass CSS_CAP but the measured size is still under it, the part
+// sets CSS_BUDGET = CSS_CAP and says so in its PR body; when the measured size passes CSS_CAP, the part
+// stops and asks for a plan revision.
+export const CSS_BUDGET = 26000;
+export const CSS_CAP = 80000;
+export const cssSize = (css) => Buffer.byteLength(esbuild.transformSync(css, { loader: 'css', minify: true }).code);
+export const cssOverBudget = (css, budget = CSS_BUDGET) => cssSize(css) > budget;
 
 async function bundleSize(name, root = ROOT) {
   const contents = name === '*' ? "export * from './ui/index.js';" : `export { ${name} } from './ui/index.js';`;
@@ -159,9 +175,31 @@ test('ui-size: each export bundled alone keeps no other export of the library it
   assert.deepEqual(problems, []);
 });
 
-test('ui-size: ui/pklnx-ui.css stays within 40 kB', () => {
-  const size = readFileSync(path.join(ROOT, 'ui/pklnx-ui.css')).length;
-  assert.ok(size <= CSS_BUDGET, `${size} B > ${CSS_BUDGET} B`);
+test('ui-size: ui/pklnx-ui.css stays within its budget (minified), and the budget within the cap', (t) => {
+  const raw = readFileSync(path.join(ROOT, 'ui/pklnx-ui.css'));
+  const css = raw.toString('utf8');
+  const minified = esbuild.transformSync(css, { loader: 'css', minify: true }).code;
+  const size = cssSize(css);
+  t.diagnostic(`pklnx-ui.css: raw ${raw.length} B (gzip ${gzipSync(raw, { level: 9 }).length}), minified ${size} B (gzip ${gzipSync(minified, { level: 9 }).length}); budget ${CSS_BUDGET}, cap ${CSS_CAP}`);
+  assert.ok(CSS_BUDGET <= CSS_CAP, `CSS_BUDGET ${CSS_BUDGET} B > CSS_CAP ${CSS_CAP} B: the cap changes only by a plan revision`);
+  assert.ok(!cssOverBudget(css), `pklnx-ui.css: ${size} B minified > budget ${CSS_BUDGET} B`);
+});
+
+test('ui-size: the CSS budget check fails on a file over the budget and does not count comments', () => {
+  const css = readFileSync(path.join(ROOT, 'ui/pklnx-ui.css'), 'utf8');
+  // Distinct rules (esbuild drops repeated identical ones), added until the minified size passes the
+  // budget, so the counter-proof holds whatever the budget is.
+  let padded = css;
+  let i = 0;
+  while (cssSize(padded) <= CSS_BUDGET) {
+    for (const end = i + 100; i < end; i++) padded += `\n.pklnx-pad-${i} { margin: ${i}px; }`;
+  }
+  assert.ok(!cssOverBudget(css), 'the shipped file passes');
+  assert.ok(cssOverBudget(padded), `the shipped file plus ${i} distinct rules (${cssSize(padded)} B) fails the budget ${CSS_BUDGET} B`);
+  // A 20 000-character comment costs nothing.
+  const commented = `${css}\n/* ${'x'.repeat(20000)} */\n`;
+  assert.equal(cssSize(commented), cssSize(css));
+  assert.ok(!cssOverBudget(commented), 'a big comment passes');
 });
 
 test('ui-size: importing ui/index.js into a fresh jsdom writes no global and changes no DOM', () => {
