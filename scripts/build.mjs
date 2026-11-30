@@ -232,7 +232,9 @@ const tokensJson = {
 write(P('project/tokens.json'), JSON.stringify(tokensJson, null, 1) + '\n');
 
 // ---------------------------------------------------------------- project/tokens.css (as the page compiles it)
-const decl = (obj) => Object.entries(obj).map(([k, v]) => `  --${k}: ${v};`).join('\n');
+// A token without a value in a theme (Carbon's G100 has no notification-action-hover) gets no custom
+// property there, rather than "undefined".
+const decl = (obj) => Object.entries(obj).filter(([, v]) => v != null).map(([k, v]) => `  --${k}: ${v};`).join('\n');
 const themed = (id) => Object.fromEntries([...colorTokens, ...shadow.tokens].map((t) => [t.name, t.value[id]]));
 const flat = (fam) => Object.fromEntries(fam.tokens.map((t) => [t.name, t.value]));
 let tcss = `/* ${brand.name} — generated from tokens.json */\n`;
