@@ -374,6 +374,90 @@ export declare function Avatar(props: AvatarProps & React.RefAttributes<HTMLSpan
 export interface AppHeaderProps { brand?: React.ReactNode; search?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode; id?: string; className?: string; 'aria-label'?: string; }
 export declare function AppHeader(props: AppHeaderProps & React.RefAttributes<HTMLElement>): React.ReactElement;
 
+/** TagGroup: tags in a row (React Aria TagGroup). With `onRemove` every tag carries a remove button and Delete or Backspace removes the focused tag; with `selectionMode` tags can be selected. Needs `label`, `aria-label` or `aria-labelledby`. The ref reaches the group element. */
+export type TagGroupProps = {
+  children: React.ReactNode;
+  /** Called with the keys of the tags to remove (the remove button, Delete or Backspace); removing them is the app's job. */
+  onRemove?: (keys: Set<Key>) => void;
+  selectionMode?: 'none' | 'single' | 'multiple';
+  selectedKeys?: 'all' | Iterable<Key>;
+  defaultSelectedKeys?: 'all' | Iterable<Key>;
+  onSelectionChange?: (keys: Selection) => void;
+  disallowEmptySelection?: boolean;
+  disabledKeys?: Iterable<Key>;
+  description?: React.ReactNode;
+  /** What the group shows without tags. */
+  renderEmptyState?: () => React.ReactNode;
+  id?: string;
+  className?: string;
+} & FieldLabelProps;
+export declare function TagGroup(props: TagGroupProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** Tag: one tag of a TagGroup; `textValue` names a tag whose label is not a string. The ref reaches the tag element. */
+export interface TagProps { id: Key; children: React.ReactNode; textValue?: string; isDisabled?: boolean; href?: string; className?: string; 'aria-label'?: string; }
+export declare function Tag(props: TagProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** The status of a Notification or a toast: drawn with its icon and word; `info` in the accent. */
+export type NotificationStatus = 'info' | 'success' | 'warning' | 'danger';
+/** Notification: an inline message with a status icon and word; `role="status"` for info and success, `role="alert"` for warning and danger. `action` is drawn after the message; `onClose` adds a close button ("Schließen" / "Close"; removing the notification is the app's job). The ref reaches the notification element. */
+export interface NotificationProps {
+  children: React.ReactNode;
+  /** Default `info`. */
+  status?: NotificationStatus;
+  /** Overrides the status word ("Hinweis", "Erfolg", "Warnung", "Fehler" / "Info", "Success", "Warning", "Error"). */
+  statusLabel?: string;
+  action?: React.ReactNode;
+  onClose?: () => void;
+  /** The label of the close button; default "Schließen" / "Close". */
+  closeLabel?: string;
+  id?: string;
+  className?: string;
+}
+export declare function Notification(props: NotificationProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** A toast: its status (default `info`), an optional title, a description, and an override of the status word. */
+export interface Toast { status?: NotificationStatus; title?: React.ReactNode; description?: React.ReactNode; statusLabel?: string; }
+/** The options of one toast: `timeout` closes it after so many ms (5000 or more; paused while the pointer is over the region or the focus is in it); `onClose` runs when it closes. */
+export interface ToastOptions { timeout?: number; onClose?: () => void; }
+/** A queue of toasts for a ToastRegion. `add` shows a toast and returns its key; `close` closes it. */
+export interface ToastQueue { add(toast: Toast, options?: ToastOptions): string; close(key: string): void; }
+/** The options of createToastQueue: `maxVisibleToasts` (default 3) toasts are shown at a time, the rest wait. */
+export interface CreateToastQueueOptions { maxVisibleToasts?: number; }
+/** Makes a queue for a ToastRegion. */
+export declare function createToastQueue(options?: CreateToastQueueOptions): ToastQueue;
+/** ToastRegion: draws the toasts of its queue at the bottom right of the page, in a landmark region; each toast is announced (React Aria). The ref reaches the region element while a toast is shown. */
+export interface ToastRegionProps { queue: ToastQueue; id?: string; className?: string; 'aria-label'?: string; }
+export declare function ToastRegion(props: ToastRegionProps & React.RefAttributes<HTMLDivElement>): React.ReactElement | null;
+
+/** ProgressBar: determinate (`value` from `minValue` to `maxValue`, default 0 to 100) or indeterminate, with a label and the value text. Needs `label`, `aria-label` or `aria-labelledby`. The ref reaches the progress bar element. */
+export type ProgressBarProps = {
+  value?: number;
+  minValue?: number;
+  maxValue?: number;
+  isIndeterminate?: boolean;
+  /** Shows the value text next to the label (default true; never for an indeterminate bar). */
+  showValueLabel?: boolean;
+  /** The value text instead of the formatted value ("3 von 10"). */
+  valueLabel?: string;
+  /** How the value is formatted (Intl.NumberFormat options; default a percentage). */
+  formatOptions?: Intl.NumberFormatOptions;
+  id?: string;
+  className?: string;
+} & FieldLabelProps;
+export declare function ProgressBar(props: ProgressBarProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** Spinner: work of unknown length; `s` 16px, `m` 20px (default), `l` 32px. Named "Wird geladen" / "Loading" unless `aria-label` or `aria-labelledby`. The ref reaches the progress bar element. */
+export interface SpinnerProps { size?: 's' | 'm' | 'l'; id?: string; className?: string; 'aria-label'?: string; 'aria-labelledby'?: string; }
+export declare function Spinner(props: SpinnerProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** Skeleton: while `isLoading` (default true) it is `aria-busy`, says "Wird geladen" / "Loading" (`label`) and draws `shapes`, hidden from assistive technology; then it draws its children. The ref reaches the container. */
+export interface SkeletonProps { isLoading?: boolean; shapes?: React.ReactNode; label?: string; children?: React.ReactNode; id?: string; className?: string; }
+export declare function Skeleton(props: SkeletonProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** SkeletonShape: a placeholder shape, hidden from assistive technology: `text` (default; `lines` lines, the last shorter), `circle` or `rect`; `width` and `height` as px numbers or CSS lengths. The ref reaches the shape (or the group of lines). */
+export interface SkeletonShapeProps { variant?: 'text' | 'circle' | 'rect'; width?: number | string; height?: number | string; lines?: number; className?: string; }
+export declare function SkeletonShape(props: SkeletonShapeProps & React.RefAttributes<HTMLSpanElement>): React.ReactElement;
+
 /** React Aria's I18nProvider: sets the locale of the components below it (built-in strings and React Aria's own). Without it they follow navigator.language. */
 export interface I18nProviderProps { locale?: string; children: React.ReactNode; }
 export declare function I18nProvider(props: I18nProviderProps): React.ReactElement;

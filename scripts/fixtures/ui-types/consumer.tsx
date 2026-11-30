@@ -15,6 +15,59 @@ import {
   InboxIcon, SendIcon,
 } from '@pklnx/design-system/ui';
 import type { Account, ListProps, NavigationSidebarProps, SidebarPresentation } from '@pklnx/design-system/ui';
+import {
+  Notification, ProgressBar, Skeleton, SkeletonShape, Spinner, Tag, TagGroup, ToastRegion, createToastQueue,
+} from '@pklnx/design-system/ui';
+import type { CreateToastQueueOptions, NotificationStatus, Toast, ToastQueue } from '@pklnx/design-system/ui';
+
+// Part 6: feedback, with refs.
+const queueOptions: CreateToastQueueOptions = { maxVisibleToasts: 2 };
+const toasts: ToastQueue = createToastQueue(queueOptions);
+const sent: Toast = { status: 'success', title: 'Gesendet', description: 'Die Nachricht ist unterwegs.' };
+const sentKey: string = toasts.add(sent, { timeout: 5000, onClose: () => {} });
+toasts.close(sentKey);
+export function Feedback() {
+  const groupRef = useRef<HTMLDivElement>(null);
+  const shapeRef = useRef<HTMLSpanElement>(null);
+  const [labels, setLabels] = useState<string[]>(['Rechnung', 'Reise']);
+  const status: NotificationStatus = 'warning';
+  return (
+    <I18nProvider locale="de-DE">
+      <TagGroup ref={groupRef} label="Etiketten" description="Entfernen mit Entf" onRemove={(keys: Set<Key>) => setLabels(labels.filter((l) => !keys.has(l)))} renderEmptyState={() => 'Keine'}>
+        {labels.map((l) => <Tag key={l} id={l} ref={groupRef}>{l}</Tag>)}
+      </TagGroup>
+      <TagGroup aria-label="Filter" selectionMode="multiple" defaultSelectedKeys={['pdf']} onSelectionChange={(keys: Selection) => keys}>
+        <Tag id="pdf" textValue="PDF"><span>PDF</span></Tag>
+      </TagGroup>
+      <Notification ref={groupRef} status={status} statusLabel="Achtung" action={<Button variant="plain">Aufräumen</Button>} onClose={() => {}} closeLabel="Ausblenden">Der Speicher ist fast voll.</Notification>
+      <ToastRegion queue={toasts} ref={groupRef} />
+      <ProgressBar ref={groupRef} label="Hochladen" value={40} />
+      <ProgressBar aria-label="Synchronisation" isIndeterminate />
+      <ProgressBar label="Speicher" value={4.2} maxValue={5} valueLabel="4,2 GB von 5 GB" showValueLabel formatOptions={{ style: 'percent' }} />
+      <Spinner ref={groupRef} size="l" aria-label="Nachrichten werden geladen" />
+      <Skeleton ref={groupRef} isLoading={labels.length === 0} label="Wird geladen" shapes={<SkeletonShape ref={shapeRef} variant="circle" />}>Inhalt</Skeleton>
+      <SkeletonShape lines={3} width="60%" height={12} />
+      {/* @ts-expect-error a TagGroup needs a label, aria-label or aria-labelledby */}
+      <TagGroup><Tag id="a">A</Tag></TagGroup>
+      {/* @ts-expect-error a Tag needs an id */}
+      <TagGroup aria-label="X"><Tag>A</Tag></TagGroup>
+      {/* @ts-expect-error no such status */}
+      <Notification status="error">Text</Notification>
+      {/* @ts-expect-error a Notification needs its message */}
+      <Notification status="info" />
+      {/* @ts-expect-error a ToastRegion needs its queue */}
+      <ToastRegion />
+      {/* @ts-expect-error a ProgressBar needs a label, aria-label or aria-labelledby */}
+      <ProgressBar value={40} />
+      {/* @ts-expect-error no such spinner size */}
+      <Spinner size="xl" />
+      {/* @ts-expect-error no such shape */}
+      <SkeletonShape variant="square" />
+    </I18nProvider>
+  );
+}
+// @ts-expect-error a toast's status is one of the four
+toasts.add({ status: 'error' });
 
 // Part 5: navigation, with refs.
 export function Navigation() {

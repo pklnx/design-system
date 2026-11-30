@@ -160,6 +160,45 @@ export function fixtures(ui, h) {
       () => de(h(ui.AppHeader, { brand: 'pklnx', search: h(ui.SearchField, { 'aria-label': 'Suchen', placeholder: 'Suchen' }), actions: [h(ui.Button, { key: 'n', variant: 'plain', icon: h(ui.PlusIcon), 'aria-label': 'Neue Nachricht' }), h(ui.Avatar, { key: 'a', name: 'Robert Pöhler', 'aria-label': 'Robert Pöhler' })] })),
       () => de(h(ui.AppHeader, { 'aria-label': 'Kopfzeile' }, h('span', null, 'Speicher'))),
     ],
+    // Feedback (part 6): tags (plain, removable, selectable), the notification in each status (with an action
+    // and a close button), the toast region with toasts, the progress bar (determinate and indeterminate), the
+    // spinner, the skeleton loading and loaded.
+    TagGroup: [
+      () => tags({}),
+      () => tags({ onRemove: () => {}, description: 'Entfernen mit Entf' }),
+      () => de(h(ui.TagGroup, { 'aria-label': 'Filter', selectionMode: 'multiple', defaultSelectedKeys: ['pdf'] }, h(ui.Tag, { id: 'pdf' }, 'PDF'), h(ui.Tag, { id: 'img' }, 'Bilder'), h(ui.Tag, { id: 'zip', isDisabled: true }, 'Archive'))),
+    ],
+    Tag: [
+      () => tags({ onRemove: () => {} }),
+      () => de(h(ui.TagGroup, { label: 'Links' }, h(ui.Tag, { id: 'a', href: 'https://pklnx.space/' }, 'pklnx.space'), h(ui.Tag, { id: 'b', textValue: 'Rechnung' }, h('span', null, 'Rechnung')))),
+    ],
+    Notification: [
+      () => de(h(ui.Notification, null, 'Die Synchronisation läuft im Hintergrund.')),
+      () => de(h(ui.Notification, { status: 'success', onClose: () => {} }, 'Die Nachricht wurde gesendet.')),
+      () => de(h(ui.Notification, { status: 'warning', action: h(ui.Button, { variant: 'plain' }, 'Aufräumen') }, 'Der Speicher ist fast voll.')),
+      () => de(h(ui.Notification, { status: 'danger', statusLabel: 'Verbindung', onClose: () => {}, closeLabel: 'Ausblenden' }, 'Der Server antwortet nicht.')),
+    ],
+    ToastRegion: [
+      () => toasts([{ description: 'Drei neue Nachrichten.' }]),
+      () => toasts([{ status: 'success', title: 'Gesendet', description: 'Die Nachricht ist unterwegs.' }, { status: 'danger', description: 'Der Anhang ist zu groß.' }]),
+      () => h(ui.I18nProvider, { locale: 'en-US' }, h(ui.ToastRegion, { queue: queueOf([{ status: 'warning', title: 'Storage almost full' }]) })),
+    ],
+    ProgressBar: [
+      () => de(h(ui.ProgressBar, { label: 'Hochladen', value: 40 })),
+      () => de(h(ui.ProgressBar, { 'aria-label': 'Synchronisation', isIndeterminate: true })),
+      () => de(h(ui.ProgressBar, { label: 'Speicher', value: 4.2, maxValue: 5, valueLabel: '4,2 GB von 5 GB' })),
+    ],
+    Spinner: [
+      () => de(h(ui.Spinner)),
+      () => de(h(ui.Spinner, { size: 'l', 'aria-label': 'Nachrichten werden geladen' })),
+    ],
+    Skeleton: [
+      () => skeleton(true),
+      () => skeleton(false),
+    ],
+    SkeletonShape: [
+      () => de(h(ui.Skeleton, { shapes: [h(ui.SkeletonShape, { key: 'c', variant: 'circle' }), h(ui.SkeletonShape, { key: 'r', variant: 'rect', height: 120 }), h(ui.SkeletonShape, { key: 't', width: '50%' })] })),
+    ],
   };
 
   function de(el) {
@@ -204,6 +243,20 @@ export function fixtures(ui, h) {
   function accounts(props) {
     return de(h(ui.AccountSwitcher, { accounts: [{ id: 'private', name: 'Privat', count: 12 }, { id: 'work', name: 'Arbeit', count: 3, initials: 'AR' }], defaultValue: 'private', onAddAccount: () => {}, ...props }));
   }
+  function tags(props) {
+    return de(h(ui.TagGroup, { label: 'Etiketten', ...props }, h(ui.Tag, { id: 'invoice' }, 'Rechnung'), h(ui.Tag, { id: 'tax' }, 'Steuer 2026'), h(ui.Tag, { id: 'travel' }, 'Reise')));
+  }
+  function queueOf(list) {
+    const queue = ui.createToastQueue();
+    for (const t of list) queue.add(t);
+    return queue;
+  }
+  function toasts(list) {
+    return de(h(ui.ToastRegion, { queue: queueOf(list) }));
+  }
+  function skeleton(isLoading) {
+    return de(h(ui.Skeleton, { isLoading, shapes: [h(ui.SkeletonShape, { key: 'a', variant: 'circle' }), h(ui.SkeletonShape, { key: 'b', lines: 3 })] }, h(ui.Button, null, 'Posteingang öffnen')));
+  }
   function menu(open) {
     return de(h(ui.MenuTrigger, { defaultOpen: open }, h(ui.Button, { icon: h(ui.EllipsisIcon), 'aria-label': 'Mehr' }), h(ui.Menu, null,
       h(ui.MenuSection, { title: 'Ablage' }, h(ui.MenuItem, { id: 'archive', icon: h(ui.ArchiveIcon), shortcut: '⌘A' }, 'Archivieren'), h(ui.MenuItem, { id: 'move', icon: h(ui.FolderIcon), isDisabled: true }, 'Verschieben')),
@@ -219,7 +272,8 @@ export function fixtures(ui, h) {
 // element the component draws (null for a trigger, which draws none): ui-csp also checks that no other
 // component's root is in the document, so a library component drawn inside (a Button, an icon) cannot set
 // the marker in its place. The named icons are checked from src/ui/icons.list.json (root `pklnx-icon`).
-//   isolated(h, aria): { <export name>: { root, inside?, elementless?, fixtures: [(Component) => element, ...] } }, aria = React Aria Components
+//   isolated(h, aria, { createToastQueue }): { <export name>: { root, inside?, elementless?, fixtures: [(Component) => element, ...] } },
+//   aria = React Aria Components; createToastQueue (a function, no component) makes the queue a ToastRegion draws
 // `inside` names the roots of library parts a component always draws inside itself (the search field's
 // icons, the select's chevron): ui-csp requires them to be there (so the entry has to change when the part
 // goes) and lets them be. ui-csp attributes every useAriaStyleMarker call to the component function that
@@ -238,9 +292,10 @@ export const ISOLATION_EXEMPT = {
   I18nProvider: 'React Aria\'s provider, re-exported; it draws no element and holds no pressable',
   setColorScheme: 'a function, not a component',
   useColorScheme: 'a hook, not a component',
+  createToastQueue: 'a function, not a component (ToastRegion\'s check uses it)',
 };
 
-export function isolated(h, aria) {
+export function isolated(h, aria, { createToastQueue }) {
   const own = (label = 'Eigener Button') => h(aria.Button, null, label);
   const next = (el) => h('div', null, el, own());
   const inMenu = (...items) => next(h(aria.Menu, { 'aria-label': 'Aktionen' }, ...items));
@@ -284,5 +339,20 @@ export function isolated(h, aria) {
     AccountSwitcher: { root: 'pklnx-account-switcher', inside: ['pklnx-icon'], fixtures: [(C) => next(h(C, { accounts: [{ id: 'p', name: 'Privat', count: 12 }, { id: 'w', name: 'Arbeit' }], defaultValue: 'p' }))] },
     Avatar: { root: 'pklnx-avatar', fixtures: [(C) => next(h(C, { name: 'Robert Pöhler', 'aria-label': 'Robert Pöhler' }))] },
     AppHeader: { root: 'pklnx-app-header', fixtures: [(C) => h(C, { brand: 'pklnx', actions: own() })] },
+    // Part 6. The tags of a bare React Aria TagGroup are its pressables; a toast always draws its status icon and
+    // its close Button; a notification its status icon (without onClose: no Button).
+    TagGroup: { root: 'pklnx-tag-group', fixtures: [(C) => next(h(C, { 'aria-label': 'Etiketten', onRemove: () => {} }, h(aria.Tag, { id: 'a' }, 'Rechnung'), h(aria.Tag, { id: 'b' }, 'Reise')))] },
+    Tag: { root: 'pklnx-tag', elementless: 'a collection item: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(h(aria.TagGroup, { 'aria-label': 'Etiketten' }, h(aria.TagList, null, h(C, { id: 'a' }, 'Rechnung'), h(C, { id: 'b' }, 'Reise'))))] },
+    Notification: { root: 'pklnx-notification', inside: ['pklnx-icon'], fixtures: [(C) => next(h(C, { status: 'warning' }, 'Der Speicher ist fast voll.'))] },
+    ToastRegion: { root: 'pklnx-toast-region', inside: ['pklnx-icon', 'pklnx-button'], fixtures: [(C) => {
+      const queue = createToastQueue();
+      queue.add({ status: 'success', title: 'Gesendet', description: 'Die Nachricht ist unterwegs.' });
+      return next(h(C, { queue }));
+    }] },
+    ProgressBar: { root: 'pklnx-progress', fixtures: [(C) => next(h(C, { label: 'Hochladen', value: 40 })), (C) => next(h(C, { 'aria-label': 'Synchronisation', isIndeterminate: true }))] },
+    Spinner: { root: 'pklnx-spinner', fixtures: [(C) => next(h(C))] },
+    Skeleton: { root: 'pklnx-skeleton', fixtures: [(C) => next(h(C, { shapes: h('span', null, 'Platzhalter') })), (C) => h(C, { isLoading: false }, own())] },
+    // A group of lines (lines > 1) is drawn as .pklnx-skeleton-lines; the fixtures of ui-a11y render it.
+    SkeletonShape: { root: 'pklnx-skeleton-shape', fixtures: [(C) => next(h(C, { variant: 'circle' })), (C) => next(h(C, { width: '50%' }))] },
   };
 }

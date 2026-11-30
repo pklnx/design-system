@@ -1,0 +1,31 @@
+<!-- @dsCard group="Feedback" height=300 subtitle="Tags on their own fill; removable with the x, Delete or Backspace; selectable filters" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>TagGroup</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.wrap{display:flex;flex-direction:column;gap:20px;padding:24px;max-width:560px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+function Removable() {
+  var state = React.useState([{ id: 'invoice', name: 'Rechnung' }, { id: 'tax', name: 'Steuer 2026' }, { id: 'travel', name: 'Reise' }, { id: 'family', name: 'Familie' }]);
+  var tags = state[0], setTags = state[1];
+  return h(P.TagGroup, {
+    label: 'Etiketten', description: 'Entfernen mit dem x, Entf oder Rücktaste',
+    onRemove: function (keys) { setTags(tags.filter(function (t) { return !keys.has(t.id); })); },
+    renderEmptyState: function () { return 'Keine Etiketten'; }
+  }, tags.map(function (t) { return h(P.Tag, { key: t.id, id: t.id }, t.name); }));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'wrap' },
+  h(P.TagGroup, { 'aria-label': 'Etiketten der Nachricht' },
+    h(P.Tag, { id: 'invoice' }, 'Rechnung'), h(P.Tag, { id: 'tax' }, 'Steuer 2026'), h(P.Tag, { id: 'travel' }, 'Reise')
+  ),
+  h(P.Card, null, h(Removable)),
+  h(P.TagGroup, { label: 'Filter', selectionMode: 'multiple', defaultSelectedKeys: ['pdf'] },
+    h(P.Tag, { id: 'pdf' }, 'PDF'), h(P.Tag, { id: 'images' }, 'Bilder'), h(P.Tag, { id: 'calendar' }, 'Termine'), h(P.Tag, { id: 'zip', isDisabled: true }, 'Archive')
+  )
+)));
+</script>
+</body>
+</html>

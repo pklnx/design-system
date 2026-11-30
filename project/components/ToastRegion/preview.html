@@ -1,0 +1,20 @@
+<!-- @dsCard group="Feedback" height=360 subtitle="Toasts at the bottom right: status icon and word, title, description, close; a button adds one" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>ToastRegion</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.wrap{display:flex;gap:12px;padding:24px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var queue = P.createToastQueue();
+queue.add({ status: 'success', title: 'Gesendet', description: 'Die Nachricht an Anna ist unterwegs.' });
+queue.add({ status: 'danger', title: 'Nicht gesendet', description: 'Der Anhang ist größer als 25 MB.' });
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'wrap' },
+  h(P.Button, { variant: 'primary', onPress: function () { queue.add({ description: 'Drei neue Nachrichten im Posteingang.' }, { timeout: 5000 }); } }, 'Hinweis zeigen'),
+  h(P.ToastRegion, { queue: queue })
+)));
+</script>
+</body>
+</html>

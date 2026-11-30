@@ -1,0 +1,45 @@
+/* Spinner (plan, part 6; A5): a 2.5px ring (in a 20 x 20 view box) of `fill` with an arc of `accent` (3:1
+   and more on ground, surface, surface-raised and fill, FOUNDATION_PAIRS; the ring itself is decoration),
+   s 16px, m 20px (`pklnx-size-icon`), l 32px. The arc turns once in 3 x duration-sheet (0.96s); under
+   reduced motion it stands still. */
+.pklnx-spinner {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+.pklnx-spinner--s {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-spinner--m {
+  width: var(--pklnx-size-icon);
+  height: var(--pklnx-size-icon);
+}
+.pklnx-spinner--l {
+  width: 32px;
+  height: 32px;
+}
+.pklnx-spinner__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: pklnx-spinner-turn calc(3 * var(--pklnx-duration-sheet)) linear infinite;
+}
+.pklnx-spinner__track {
+  stroke: var(--pklnx-fill);
+}
+.pklnx-spinner__arc {
+  stroke: var(--pklnx-accent);
+}
+@keyframes pklnx-spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion: the arc stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .pklnx-spinner__svg {
+    animation: none;
+  }
+}

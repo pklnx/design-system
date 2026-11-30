@@ -1,0 +1,19 @@
+<!-- @dsCard group="Feedback" height=330 subtitle="Inline messages with a status icon and word: info, success, warning, danger; action and close" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Notification</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.wrap{display:flex;flex-direction:column;gap:12px;padding:24px;max-width:600px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'wrap' },
+  h(P.Notification, null, 'Die Synchronisation läuft im Hintergrund weiter.'),
+  h(P.Notification, { status: 'success', onClose: function () {} }, 'Die Nachricht wurde gesendet.'),
+  h(P.Notification, { status: 'warning', action: h(P.Button, { variant: 'plain' }, 'Aufräumen') }, 'Der Speicher ist zu 92 % belegt.'),
+  h(P.Notification, { status: 'danger', onClose: function () {} }, 'Der Server mail.pklnx.space antwortet nicht.')
+)));
+</script>
+</body>
+</html>

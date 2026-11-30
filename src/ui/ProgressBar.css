@@ -1,0 +1,72 @@
+/* ProgressBar (plan, part 6; A5): the label (Field.css: `text`, weight 600) and the value (`text-secondary`,
+   `pklnx-caption`, tabular figures) in a row over the track; the track 6px high, `fill`, radius-full; the bar
+   `accent` (4.5:1 on fill and on ground, surface and surface-raised, FOUNDATION_PAIRS: the progress
+   indicator holds 3:1 against the track and the grounds around it). The determinate bar's width is the
+   value (set through CSSOM by React, which a CSP `style-src 'self'` allows) and grows over duration-base.
+   The indeterminate bar is 40% of the track and slides across it (5 x duration-sheet, 1.6s); under reduced
+   motion it does not move and stands in the middle of the track. */
+.pklnx-progress {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pklnx-space-6);
+  min-width: 0;
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+}
+.pklnx-progress__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--pklnx-space-12);
+}
+.pklnx-progress__value {
+  margin-left: auto;
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-caption-font-family);
+  font-size: var(--pklnx-caption-font-size);
+  line-height: var(--pklnx-caption-line-height);
+  font-weight: var(--pklnx-caption-font-weight);
+  letter-spacing: var(--pklnx-caption-letter-spacing);
+  font-variant-numeric: var(--pklnx-caption-font-variant-numeric);
+}
+.pklnx-progress__track {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--pklnx-radius-full);
+  background-color: var(--pklnx-fill);
+}
+.pklnx-progress__bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--pklnx-radius-full);
+  background-color: var(--pklnx-accent);
+  transition: width var(--pklnx-duration-base) var(--pklnx-ease);
+}
+.pklnx-progress--indeterminate .pklnx-progress__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  animation: pklnx-progress-slide calc(5 * var(--pklnx-duration-sheet)) var(--pklnx-ease) infinite;
+}
+@keyframes pklnx-progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* Reduced motion: the indeterminate bar stands still in the middle of the track. */
+@media (prefers-reduced-motion: reduce) {
+  .pklnx-progress--indeterminate .pklnx-progress__bar {
+    left: 30%;
+    animation: none;
+  }
+}

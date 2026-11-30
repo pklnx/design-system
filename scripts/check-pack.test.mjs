@@ -13,7 +13,7 @@ import {
 } from './check-pack.mjs';
 
 // Captured with npm: `npm pack --dry-run --json --ignore-scripts` of this package (npm 10.9.9, with
-// the foundation files and the component library ui/ of #4, parts 1 to 5, NOTICE of pklnx/design-system-legacy#135 and without theme/vitepress.css since pklnx/design-system-legacy#136), and of the package.json before it had a
+// the foundation files and the component library ui/ of #4, parts 1 to 6, NOTICE of pklnx/design-system-legacy#135 and without theme/vitepress.css since pklnx/design-system-legacy#136), and of the package.json before it had a
 // `files` list (brand assets, scripts, src; npm 10.9.4).
 const sample = readFileSync(new URL('./fixtures/pack-dry-run.json', import.meta.url), 'utf8');
 const sampleWithoutFiles = readFileSync(new URL('./fixtures/pack-dry-run-without-files.json', import.meta.url), 'utf8');
@@ -26,9 +26,9 @@ const pkg = {
 
 const packText = (paths) => JSON.stringify([{ name: '@pklnx/design-system', files: paths.map((path) => ({ path, size: 1, mode: 420 })) }]);
 
-test('the captured npm pack sample parses to the 51 expected files', () => {
+test('the captured npm pack sample parses to the 58 expected files', () => {
   const files = parsePackOutput(sample);
-  assert.equal(files.length, 51);
+  assert.equal(files.length, 58);
   assert.deepEqual([...files].sort(), [...EXPECTED_FILES].sort());
   assert.deepEqual(checkPack(sample, pkg), []);
 });

@@ -20,6 +20,12 @@ export { NavigationLink, NavigationSection, NavigationSidebar } from './Navigati
 export { AccountSwitcher } from './AccountSwitcher.js';
 export { Avatar } from './Avatar.js';
 export { AppHeader } from './AppHeader.js';
+export { Tag, TagGroup } from './Tag.js';
+export { Notification } from './Notification.js';
+export { ToastRegion, createToastQueue } from './Toast.js';
+export { ProgressBar } from './ProgressBar.js';
+export { Spinner } from './Spinner.js';
+export { Skeleton, SkeletonShape } from './Skeleton.js';
 export { setColorScheme, useColorScheme } from './colorScheme.js';
 export * from './icons.js';
 export { I18nProvider } from 'react-aria-components';

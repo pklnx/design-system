@@ -42,6 +42,12 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // Menu of part 3), Avatar 1 039, AppHeader 1 081, the whole library 328 636 (budget 304 000 -> 362 000). The
 // strings of part 5 in strings.js: AppearanceSwitch 54 330, Dialog 101 117, within their budgets; every
 // other export unchanged.
+// Part 6 measured: TagGroup 116 430, Tag 85 786 (React Aria's tag group), Notification 49 246 (with a Button and
+// the four status icons), ToastRegion 71 691 (React Aria's toast region, a Button and the status icons),
+// createToastQueue 3 779, ProgressBar 13 670, Spinner 13 288, Skeleton 3 928, SkeletonShape 1 283, the whole
+// library 367 313 (budget 362 000 -> 405 000). The strings of part 6 in strings.js: AppearanceSwitch 54 500,
+// Dialog 101 287, NavigationSidebar 87 132, AccountSwitcher 169 378, within their budgets; every other export
+// unchanged.
 const BUDGETS = {
   Button: 46000,
   Card: 1000,
@@ -80,7 +86,16 @@ const BUDGETS = {
   AccountSwitcher: 187000,
   Avatar: 2000,
   AppHeader: 2000,
-  '*': 362000,
+  TagGroup: 129000,
+  Tag: 95000,
+  Notification: 55000,
+  ToastRegion: 79000,
+  createToastQueue: 5000,
+  ProgressBar: 16000,
+  Spinner: 15000,
+  Skeleton: 5000,
+  SkeletonShape: 2000,
+  '*': 405000,
 };
 // Each <Name>Icon alone.
 const NAMED_ICON_BUDGET = 6000;
@@ -97,7 +112,8 @@ const NAMED_ICON_BUDGET = 6000;
 // sets CSS_BUDGET = CSS_CAP and says so in its PR body; when the measured size passes CSS_CAP, the part
 // stops and asks for a plan revision.
 // Part 5 measured: 37 359 (as shipped 42 620, gzip of the minified file 4 289); budget 26 000 -> 42 000.
-export const CSS_BUDGET = 42000;
+// Part 6 measured: 45 929 (as shipped 52 560, gzip of the minified file 5 310); budget 41 000 -> 51 000.
+export const CSS_BUDGET = 51000;
 export const CSS_CAP = 80000;
 export const cssSize = (css) => Buffer.byteLength(esbuild.transformSync(css, { loader: 'css', minify: true }).code);
 export const cssOverBudget = (css, budget = CSS_BUDGET) => cssSize(css) > budget;
@@ -143,6 +159,9 @@ const USES = {
   ListItem: ['ChevronRightIcon'],
   NavigationSidebar: ['Button', 'PanelLeftIcon', 'XIcon'],
   AccountSwitcher: ['MenuTrigger', 'Menu', 'MenuItem', 'MenuSection', 'MenuSeparator', 'CheckIcon', 'ChevronDownIcon', 'PlusIcon', 'UsersIcon'],
+  Tag: ['XIcon'],
+  Notification: ['Button', 'XIcon', 'InfoIcon', 'CircleCheckIcon', 'TriangleAlertIcon', 'CircleAlertIcon'],
+  ToastRegion: ['Button', 'XIcon', 'InfoIcon', 'CircleCheckIcon', 'TriangleAlertIcon', 'CircleAlertIcon'],
 };
 const declared = (code, name) => new RegExp(`^(?:var|let|const|function|class)\\s+${name}\\d*\\b`, 'm').test(code);
 
@@ -184,7 +203,7 @@ export async function keptUnused(name, module, all, root = ROOT) {
 
 test('ui-size: each export bundled alone keeps no other export of the library it does not draw (forwardRef and memo are /* @__PURE__ */; issue 124)', async () => {
   const byModule = await exportsByModule();
-  assert.deepEqual(Object.keys(byModule).sort(), ['./AccountSwitcher.js', './AppHeader.js', './AppearanceSwitch.js', './Avatar.js', './Button.js', './Card.js', './Checkbox.js', './Dialog.js', './List.js', './Menu.js', './NavigationSidebar.js', './Popover.js', './RadioGroup.js', './SearchField.js', './SegmentedControl.js', './Select.js', './Switch.js', './Tabs.js', './TextField.js', './colorScheme.js', './icons.js']);
+  assert.deepEqual(Object.keys(byModule).sort(), ['./AccountSwitcher.js', './AppHeader.js', './AppearanceSwitch.js', './Avatar.js', './Button.js', './Card.js', './Checkbox.js', './Dialog.js', './List.js', './Menu.js', './NavigationSidebar.js', './Notification.js', './Popover.js', './ProgressBar.js', './RadioGroup.js', './SearchField.js', './SegmentedControl.js', './Select.js', './Skeleton.js', './Spinner.js', './Switch.js', './Tabs.js', './Tag.js', './TextField.js', './Toast.js', './colorScheme.js', './icons.js']);
   assert.equal(byModule['./icons.js'].length, 62, 'the named icons and Icon');
   const all = Object.values(byModule).flat();
   for (const [name, uses] of Object.entries(USES)) assert.deepEqual(uses.filter((u) => !all.includes(u)), [], `USES.${name}: exports of the library`);

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Feedback" height=320 subtitle="Placeholder shapes in the fill while a list loads: circle, lines, rect; aria-busy" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Skeleton</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px;max-width:680px}.row{display:flex;gap:12px;align-items:center}.row>.pklnx-skeleton-lines{flex:1}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var row = function (key) {
+  return h('div', { key: key, className: 'row' }, h(P.SkeletonShape, { variant: 'circle' }), h(P.SkeletonShape, { lines: 2 }));
+};
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'wrap' },
+  h(P.Card, null, h(P.Skeleton, { label: 'Nachrichten werden geladen', shapes: [row('a'), row('b'), row('c')] })),
+  h(P.Card, null, h(P.Skeleton, { shapes: [h(P.SkeletonShape, { key: 'r', variant: 'rect', height: 96 }), h(P.SkeletonShape, { key: 't', lines: 3 })] }))
+)));
+</script>
+</body>
+</html>
