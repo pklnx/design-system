@@ -1,0 +1,17 @@
+{
+  "name": "@pklnx/design-system",
+  "version": "0.4.0",
+  "exports": {
+    "./theme/pklnx-carbon.css": "./theme/pklnx-carbon.css",
+    "./theme": {
+      "sass": "./theme/_index.scss"
+    },
+    "./theme/tokens.json": "./theme/tokens.json",
+    "./ui": {
+      "types": "./ui/index.d.ts",
+      "default": "./ui/index.js"
+    },
+    "./fonts/*": "./assets/fonts/*",
+    "./package.json": "./package.json"
+  }
+}
