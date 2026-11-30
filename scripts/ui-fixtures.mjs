@@ -139,12 +139,17 @@ export function fixtures(ui, h) {
 // element the component draws (null for a trigger, which draws none): ui-csp also checks that no other
 // component's root is in the document, so a library component drawn inside (a Button, an icon) cannot set
 // the marker in its place. The named icons are checked from src/ui/icons.list.json (root `pklnx-icon`).
-//   isolated(h, aria): { <export name>: { root, inside?, fixtures: [(Component) => element, ...] } }, aria = React Aria Components
+//   isolated(h, aria): { <export name>: { root, inside?, elementless?, fixtures: [(Component) => element, ...] } }, aria = React Aria Components
 // `inside` names the roots of library parts a component always draws inside itself (the search field's
 // icons, the select's chevron): ui-csp requires them to be there (so the entry has to change when the part
-// goes) and lets them be. ui-csp neutralizes the marker call of every part but the component's own (the call
-// on its element with the class `root`; a trigger's call without an element), so the marker cannot come from
-// such a part, and a component that does not call useAriaStyleMarker itself fails whether it draws one or not.
+// goes) and lets them be. ui-csp attributes every useAriaStyleMarker call to the component function that
+// made it and neutralizes every call the component under test did not make itself, with or without an
+// element (a part on its `inside` list, a library trigger or collection item drawn inside it), so the marker
+// cannot come from such a part; it requires at least one call of the component's own, on its element with
+// the class `root`. `elementless` (the reason) marks a component whose own call has no element: a trigger,
+// which draws none, and a collection item, section or separator, whose ref holds no element yet when its
+// layout effect runs; ui-csp requires that call to have none, so the entry has to change when it gets one.
+// A component that does not call useAriaStyleMarker itself fails whatever it draws.
 // Marks drawn only in a state (the check mark of a chosen option or a checked box) are left out by the
 // fixtures, so those components are checked on their own.
 // An export that is neither here nor in ISOLATION_EXEMPT fails ui-csp.
@@ -167,18 +172,18 @@ export function isolated(h, aria) {
     Icon: { root: 'pklnx-icon', fixtures: [(C) => h(aria.Button, { 'aria-label': 'Suchen' }, h(C, { name: 'search' }))] },
     Popover: { root: 'pklnx-popover--dialog', fixtures: [(C) => h(aria.DialogTrigger, { defaultOpen: true }, own('Speicher'), h(C, { 'aria-label': 'Speicherplatz' }, h('p', null, '4,2 GB von 5 GB belegt'), own()))] },
     Menu: { root: 'pklnx-menu', fixtures: [(C) => h(aria.MenuTrigger, { defaultOpen: true }, own('Mehr'), h(C, null, h(aria.MenuItem, { id: 'a' }, 'Archivieren')))] },
-    MenuItem: { root: 'pklnx-menu-item', fixtures: [(C) => inMenu(h(C, { id: 'a', shortcut: '⌘A' }, 'Archivieren'), h(C, { id: 'd', variant: 'danger' }, 'Löschen'))] },
-    MenuSection: { root: 'pklnx-menu-section', fixtures: [(C) => inMenu(h(C, { title: 'Ablage' }, h(aria.MenuItem, { id: 'a' }, 'Archivieren')))] },
-    MenuSeparator: { root: 'pklnx-menu-separator', fixtures: [(C) => inMenu(h(aria.MenuItem, { id: 'a' }, 'Archivieren'), h(C), h(aria.MenuItem, { id: 'd' }, 'Löschen'))] },
-    MenuTrigger: { root: null, fixtures: [(C) => h(C, null, own('Mehr'), h(aria.Popover, null, h(aria.Menu, { 'aria-label': 'Aktionen' }, h(aria.MenuItem, { id: 'a' }, 'Archivieren'))))] },
+    MenuItem: { root: 'pklnx-menu-item', elementless: 'a collection item: its ref holds no element yet when its layout effect runs', fixtures: [(C) => inMenu(h(C, { id: 'a', shortcut: '⌘A' }, 'Archivieren'), h(C, { id: 'd', variant: 'danger' }, 'Löschen'))] },
+    MenuSection: { root: 'pklnx-menu-section', elementless: 'a collection section: its ref holds no element yet when its layout effect runs', fixtures: [(C) => inMenu(h(C, { title: 'Ablage' }, h(aria.MenuItem, { id: 'a' }, 'Archivieren')))] },
+    MenuSeparator: { root: 'pklnx-menu-separator', elementless: 'a collection separator: its ref holds no element yet when its layout effect runs', fixtures: [(C) => inMenu(h(aria.MenuItem, { id: 'a' }, 'Archivieren'), h(C), h(aria.MenuItem, { id: 'd' }, 'Löschen'))] },
+    MenuTrigger: { root: null, elementless: 'a trigger: it draws no element', fixtures: [(C) => h(C, null, own('Mehr'), h(aria.Popover, null, h(aria.Menu, { 'aria-label': 'Aktionen' }, h(aria.MenuItem, { id: 'a' }, 'Archivieren'))))] },
     // The Dialog without its close button and actions (both library Buttons): the case of issue 125.
     Dialog: { root: 'pklnx-dialog', fixtures: [dialog({ presentation: 'dialog' }), dialog({ presentation: 'sheet' }), dialog({ role: 'alertdialog' })] },
-    DialogTrigger: { root: null, fixtures: [(C) => h(C, null, own('Öffnen'), h(aria.Popover, null, h(aria.Dialog, { 'aria-label': 'Info' }, 'Text')))] },
+    DialogTrigger: { root: null, elementless: 'a trigger: it draws no element', fixtures: [(C) => h(C, null, own('Öffnen'), h(aria.Popover, null, h(aria.Dialog, { 'aria-label': 'Info' }, 'Text')))] },
     // Part 4. An unchecked checkbox and a Select option that is not chosen draw no check mark.
     TextField: { root: 'pklnx-text-field', fixtures: [(C) => next(h(C, { label: 'Name', description: 'Hilfe', error: 'Fehler' })), (C) => next(h(C, { label: 'Notiz', multiline: true }))] },
     SearchField: { root: 'pklnx-search-field', inside: ['pklnx-icon'], fixtures: [(C) => next(h(C, { 'aria-label': 'Suchen', defaultValue: 'Rechnung' }))] },
     Select: { root: 'pklnx-select', inside: ['pklnx-icon'], fixtures: [(C) => next(h(C, { label: 'Ordner' }, h(aria.ListBoxItem, { id: 'a' }, 'Archiv'), h(aria.ListBoxItem, { id: 'b' }, 'Belege')))] },
-    SelectItem: { root: 'pklnx-select-item', fixtures: [(C) => next(h(aria.ListBox, { 'aria-label': 'Ordner' }, h(C, { id: 'a' }, 'Archiv'), h(C, { id: 'b' }, 'Belege')))] },
+    SelectItem: { root: 'pklnx-select-item', elementless: 'a collection item: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(h(aria.ListBox, { 'aria-label': 'Ordner' }, h(C, { id: 'a' }, 'Archiv'), h(C, { id: 'b' }, 'Belege')))] },
     Checkbox: { root: 'pklnx-checkbox', fixtures: [(C) => next(h(C, { description: 'Hilfe' }, 'Merken'))] },
     RadioGroup: { root: 'pklnx-radio-group', fixtures: [(C) => next(h(C, { label: 'Ansicht' }, h(aria.Radio, { value: 'a' }, 'A'), h(aria.Radio, { value: 'b' }, 'B')))] },
     Radio: { root: 'pklnx-radio', fixtures: [(C) => next(h(aria.RadioGroup, { 'aria-label': 'Ansicht' }, h(C, { value: 'a' }, 'A'), h(C, { value: 'b', description: 'Hilfe' }, 'B')))] },

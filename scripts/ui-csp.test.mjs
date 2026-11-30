@@ -8,10 +8,13 @@
 //   (e) every exported component alone (issue 125; scripts/ui-fixtures.mjs, isolated): with only a bare React
 //       Aria pressable inside or next to it and no other library component (but the parts it always draws
 //       inside itself, its `inside` list), it adds no <style> and the head holds the marker; an export
-//       without such a check (or an exemption with its reason) fails. Every marker call but the
-//       component's own is neutralized meanwhile (onlyOwnMarker): the parts on its `inside` list (an icon)
-//       cannot set the marker in its place, so a component that does not call useAriaStyleMarker itself
-//       fails, whether or not it draws such a part.
+//       without such a check (or an exemption with its reason) fails. Meanwhile every marker call the
+//       component did not make itself is neutralized, with or without an element (onlyOwnMarker attributes
+//       each call to the component function that made it), so no part it draws (an icon on its `inside`
+//       list, a library trigger or collection item) can set the marker in its place; at least one call of
+//       its own is required, on its root element, or without an element for an entry marked `elementless`
+//       (a trigger, a collection item). A component that does not call useAriaStyleMarker itself fails,
+//       whatever it draws.
 //   (b) canary: a bare React Aria Button, without any library component, inserts exactly one
 //       style#react-aria-pressable-style, so the observer works and the id is the one React Aria checks.
 //   (c) React Aria's source (react-aria/dist/private/interactions/usePress.mjs) has the marker's id and
@@ -80,45 +83,111 @@ function recorder(doc) {
   };
 }
 
-// Neutralizes every call of useAriaStyleMarker but the one of the component under test, without changing
-// ui/: the hook's layout effect passes the ownerDocument of the element its ref holds (the root element of
-// the component that called it) to ensureMarker, and with no document ensureMarker does nothing. While this
-// runs, a read of `ownerDocument` made by ui/internal/useAriaStyleMarker.js on an element without the class
-// `root` returns null; a call without an element (a trigger's: root null) uses `document` and stays.
-// `neutralized` lists the classes of the elements whose call was neutralized, `own` counts the calls kept.
+// Neutralizes every call of useAriaStyleMarker but the ones made by the component under test, with or
+// without an element, without changing ui/. Each call is attributed to the component function that made it:
+// the hook's first statement is `useRef(null)`, so while this runs React's hook dispatcher gets a test-only
+// useRef that, when the caller below React's useRef is ui/internal/useAriaStyleMarker.js, takes the frame
+// below the hook (the component: its module and function name) and gives the hook's ref object an accessor
+// for `current`. The hook's layout effect reads `own.current` and passes `own.current.ownerDocument`, or
+// `document` when the ref holds no element (a trigger's call, a collection item's), to ensureMarker, which
+// does nothing without a document. That read, made by the hook module, decides the call: for a call by
+// `owner` it returns what the ref holds (kept); for any other it returns `{ ownerDocument: null }`
+// (neutralized), whether the ref holds an element or not.
+// `owner` is `<module path from the repository root>#<function name>`, e.g. `ui/Menu.js#MenuTrigger`.
+// `calls.own` and `calls.neutralized` list the decided calls as { by, element, cls }: the caller, whether the
+// ref held an element, and that element's class attribute (null without one).
+// React 18 (the devDependency the tests run on) keeps its dispatcher in ReactCurrentDispatcher.current.
 const MARKER_MODULE = new URL('../ui/internal/useAriaStyleMarker.js', import.meta.url).href;
-function onlyOwnMarker(root) {
-  const proto = Node.prototype;
-  const original = Object.getOwnPropertyDescriptor(proto, 'ownerDocument');
-  const calls = { own: 0, neutralized: [] };
-  // The file of the function that read the getter (the frame below it).
-  const reader = (getter) => {
-    const { prepareStackTrace, stackTraceLimit } = Error;
-    const at = {};
-    try {
-      Error.prepareStackTrace = (_, frames) => frames;
-      Error.stackTraceLimit = 1;
-      Error.captureStackTrace(at, getter);
-      return at.stack[0]?.getFileName();
-    } finally {
-      Error.prepareStackTrace = prepareStackTrace;
-      Error.stackTraceLimit = stackTraceLimit;
-    }
+const DISPATCHER = React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED?.ReactCurrentDispatcher;
+// The frames below `fn` (the function that called it first), at most `n`.
+function framesBelow(fn, n) {
+  const { prepareStackTrace, stackTraceLimit } = Error;
+  const at = {};
+  try {
+    Error.prepareStackTrace = (_, frames) => frames;
+    Error.stackTraceLimit = n;
+    Error.captureStackTrace(at, fn);
+    return at.stack;
+  } finally {
+    Error.prepareStackTrace = prepareStackTrace;
+    Error.stackTraceLimit = stackTraceLimit;
+  }
+}
+const callerId = (frame) => `${path.relative(ROOT, fileURLToPath(frame.getFileName())).split(path.sep).join('/')}#${frame.getFunctionName()}`;
+function onlyOwnMarker(owner) {
+  assert.ok(DISPATCHER && Object.hasOwn(DISPATCHER, 'current'), 'React 18\'s ReactCurrentDispatcher (the hook dispatcher onlyOwnMarker instruments)');
+  const original = Object.getOwnPropertyDescriptor(DISPATCHER, 'current');
+  const calls = { own: [], neutralized: [] };
+  const patched = new Map();
+  const refs = new WeakSet();
+  const attribute = (ref, by) => {
+    let value = ref.current;
+    let decided = null;
+    Object.defineProperty(ref, 'current', {
+      configurable: true,
+      enumerable: true,
+      set(v) { value = v; },
+      get: function readCurrent() {
+        if (framesBelow(readCurrent, 1)[0]?.getFileName() !== MARKER_MODULE) return value;
+        if (decided === null) {
+          const element = value !== null && value !== undefined;
+          const call = { by, element, cls: element && typeof value.getAttribute === 'function' ? value.getAttribute('class') : null };
+          decided = by === owner ? 'own' : 'neutralized';
+          calls[decided].push(call);
+        }
+        return decided === 'own' ? value : { ownerDocument: null };
+      },
+    });
   };
-  Object.defineProperty(proto, 'ownerDocument', {
-    ...original,
-    get: function ownerDocument() {
-      const doc = original.get.call(this);
-      if (this.nodeType !== 1 || reader(ownerDocument) !== MARKER_MODULE) return doc;
-      if (root && this.classList.contains(root)) {
-        calls.own += 1;
-        return doc;
+  const wrap = (dispatcher) => {
+    if (!dispatcher || typeof dispatcher.useRef !== 'function' || patched.has(dispatcher)) return;
+    const useRef = dispatcher.useRef;
+    patched.set(dispatcher, useRef);
+    dispatcher.useRef = function useRefOnlyOwnMarker(initial) {
+      const ref = useRef.call(this, initial);
+      if (refs.has(ref)) return ref;
+      // React's useRef, the hook, the component that called the hook.
+      const [, hook, component] = framesBelow(useRefOnlyOwnMarker, 3);
+      if (hook?.getFileName() === MARKER_MODULE && component) {
+        refs.add(ref);
+        attribute(ref, callerId(component));
       }
-      calls.neutralized.push(this.getAttribute('class'));
-      return null;
+      return ref;
+    };
+  };
+  let dispatcherNow = original.value;
+  wrap(dispatcherNow);
+  Object.defineProperty(DISPATCHER, 'current', {
+    configurable: true,
+    enumerable: original.enumerable,
+    get: () => dispatcherNow,
+    set(d) {
+      wrap(d);
+      dispatcherNow = d;
     },
   });
-  return { calls, stop: () => Object.defineProperty(proto, 'ownerDocument', original) };
+  return {
+    calls,
+    stop() {
+      Object.defineProperty(DISPATCHER, 'current', { ...original, value: dispatcherNow });
+      for (const [dispatcher, useRef] of patched) dispatcher.useRef = useRef;
+    },
+  };
+}
+// The owner of each export's own marker call: `<module>#<function name>` of the export itself (a forwardRef's
+// render function), found among the modules of ui/. The named icons and Icon draw SvgIcon, which makes their
+// call (ICON_OWNER).
+const ICON_OWNER = 'ui/internal/SvgIcon.js#SvgIcon';
+async function ownerOf(name, icons) {
+  if (name === 'Icon' || icons.includes(name)) return ICON_OWNER;
+  const fn = ui[name].render ?? ui[name];
+  const found = [];
+  for (const f of readdirSync(path.join(ROOT, 'ui')).filter((f) => f.endsWith('.js') && f !== 'index.js')) {
+    const mod = await import(new URL(`../ui/${f}`, import.meta.url).href);
+    if (Object.values(mod).includes(ui[name])) found.push(`ui/${f}#${fn.name}`);
+  }
+  assert.equal(found.length, 1, `${name}: defined in exactly one module of ui/ (${found.join(', ')})`);
+  return found[0];
 }
 
 // A fresh document head: what earlier tests left there (the marker) is removed.
@@ -166,26 +235,39 @@ test('ui-csp (e): every exported component alone, with only a bare React Aria pr
   assert.deepEqual(Object.keys(ui).filter((n) => !icons.includes(n) && !Object.hasOwn(table, n) && !Object.hasOwn(ISOLATION_EXEMPT, n)), [], 'exports without a check of their own');
   assert.deepEqual([...Object.keys(table), ...Object.keys(ISOLATION_EXEMPT)].filter((n) => !(n in ui)), [], 'entries that are no export');
   assert.deepEqual(Object.keys(table).filter((n) => Object.hasOwn(ISOLATION_EXEMPT, n)), [], 'checked and exempt at once');
+  // A component whose own call has no element says so in its entry (`elementless`, with the reason); a trigger
+  // (root null) draws no element and must say so too.
+  assert.deepEqual(Object.entries(table).filter(([, e]) => e.root === null && typeof e.elementless !== 'string').map(([n]) => n), [], 'triggers without `elementless`');
   const cases = [
-    ...Object.entries(table).flatMap(([name, { root, inside = [], fixtures: list }]) => list.map((f, i) => [`${name} alone, fixture ${i}`, root, () => f(ui[name]), inside])),
-    ...icons.map((n) => [`${n} alone`, 'pklnx-icon', () => h(Aria.Button, { 'aria-label': n }, h(ui[n])), []]),
+    ...Object.entries(table).flatMap(([name, { root, inside = [], elementless, fixtures: list }]) => list.map((f, i) => [`${name} alone, fixture ${i}`, name, root, () => f(ui[name]), inside, elementless])),
+    ...icons.map((n) => [`${n} alone`, n, 'pklnx-icon', () => h(Aria.Button, { 'aria-label': n }, h(ui[n])), [], undefined]),
   ];
   const roots = [...new Set([...Object.values(table).map((e) => e.root).filter(Boolean), 'pklnx-icon'])];
   assert.ok(cases.length > 70 && roots.length >= 10, 'the table is read');
-  for (const [name, root, fixture, inside] of cases) {
+  const classes = (call, name) => {
+    assert.equal(typeof call.cls, 'string', `${name}: a neutralized element without a class attribute (the call of ${call.by})`);
+    return call.cls.split(/\s+/);
+  };
+  for (const [name, exported, root, fixture, inside, elementless] of cases) {
+    const owner = await ownerOf(exported, icons);
     freshHead();
     const rec = recorder(document);
-    const marker = onlyOwnMarker(root);
+    const marker = onlyOwnMarker(owner);
     try {
       const { container, unmount } = render(fixture());
       if (root) assert.ok(document.querySelector(`.${root}`) !== null, `${name}: draws .${root}`);
+      // Its own call is there (else the component does not call useAriaStyleMarker itself, or onlyOwnMarker no
+      // longer sees the hook's calls): on its root element, or, for an entry with `elementless`, without one.
+      assert.ok(marker.calls.own.length >= 1, `${name}: no marker call of its own (${owner}); neutralized: ${marker.calls.neutralized.map((c) => c.by).join(', ') || 'none'}`);
+      if (elementless !== undefined) assert.deepEqual(marker.calls.own.filter((c) => c.element), [], `${name}: \`elementless\`, but its own call has an element (the entry is out of date)`);
+      else assert.ok(marker.calls.own.some((c) => c.element && typeof c.cls === 'string' && c.cls.split(/\s+/).includes(root)), `${name}: its own call is on its .${root} element (${JSON.stringify(marker.calls.own)})`);
       // The parts it always draws inside itself are there, inside its root (else the entry is out of date),
       // and their marker calls were neutralized (else onlyOwnMarker no longer sees the hook's call).
       for (const r of inside) assert.ok(document.querySelector(`.${root} .${r}`) !== null, `${name}: draws .${r} inside .${root}`);
-      for (const r of inside) assert.ok(marker.calls.neutralized.some((c) => c.split(/\s+/).includes(r)), `${name}: the marker call of .${r} is neutralized`);
+      for (const r of inside) assert.ok(marker.calls.neutralized.some((c) => c.element && classes(c, name).includes(r)), `${name}: the marker call of .${r} is neutralized`);
       const others = roots.filter((r) => r !== root && !inside.includes(r) && document.querySelector(`.${r}`) !== null);
       assert.deepEqual(others, [], `${name}: no other library component in the document`);
-      assert.deepEqual(rec.styles(), [], `${name}: added on render (does it call useAriaStyleMarker itself, on its root element?)`);
+      assert.deepEqual(rec.styles(), [], `${name}: added on render (does it call useAriaStyleMarker itself?)`);
       assert.ok(document.head.querySelector(`meta#${MARKER_ID}`) !== null, `${name}: meta#${MARKER_ID} in the head`);
       await operate(container);
       assert.deepEqual(rec.styles(), [], `${name}: added while operated`);
@@ -198,21 +280,70 @@ test('ui-csp (e): every exported component alone, with only a bare React Aria pr
   }
 });
 
-test('ui-csp (e): canary: with its marker call neutralized, an icon inside a bare React Aria Button lets React Aria insert its <style>; its own call is kept', () => {
-  for (const [root, kept] of [['pklnx-other', false], ['pklnx-icon', true]]) {
+test('ui-csp (e): canary: with its marker call neutralized, an icon inside a bare React Aria Button lets React Aria insert its <style>; its own call is kept', async () => {
+  const icon = { by: ICON_OWNER, element: true, cls: 'pklnx-icon' };
+  assert.equal(await ownerOf('SearchIcon', ICONS.map(iconComponentName)), ICON_OWNER);
+  for (const [owner, kept] of [[await ownerOf('Card', []), false], [ICON_OWNER, true]]) {
     freshHead();
     const rec = recorder(document);
-    const marker = onlyOwnMarker(root);
+    const marker = onlyOwnMarker(owner);
     try {
-      render(h(Aria.Button, { 'aria-label': 'Suchen' }, h(ui.SearchIcon)));
-      assert.deepEqual(rec.styles(), kept ? [] : [`STYLE#${MARKER_ID}`], `root ${root}`);
-      assert.deepEqual(marker.calls, kept ? { own: 1, neutralized: [] } : { own: 0, neutralized: ['pklnx-icon'] }, `root ${root}`);
+      const { unmount } = render(h(Aria.Button, { 'aria-label': 'Suchen' }, h(ui.SearchIcon)));
+      assert.deepEqual(rec.styles(), kept ? [] : [`STYLE#${MARKER_ID}`], `owner ${owner}`);
+      assert.deepEqual(marker.calls, kept ? { own: [icon], neutralized: [] } : { own: [], neutralized: [icon] }, `owner ${owner}`);
+      unmount();
     } finally {
       marker.stop();
       rec.stop();
     }
   }
-  assert.equal(Object.getOwnPropertyDescriptor(Node.prototype, 'ownerDocument').get.name, 'get ownerDocument', 'restored');
+  assert.equal(Object.getOwnPropertyDescriptor(DISPATCHER, 'current').get, undefined, 'restored');
+});
+
+// The element-less calls (a review finding of PR 26, probe P2): a component without a marker call of its own
+// (Bare, a stand-in) around a library MenuTrigger with a bare React Aria Button, and the library MenuItems of an
+// open menu inside it. With only Bare's calls kept, the trigger's and the items' calls (no element) are
+// neutralized and React Aria inserts its <style>; with the trigger as the owner its call is kept, without an
+// element, and the items' calls are neutralized.
+test('ui-csp (e): canary: the element-less marker calls of a library trigger and its items are neutralized too, unless they are the owner\'s', async () => {
+  function Bare({ children }) {
+    return h('div', { className: 'bare' }, children);
+  }
+  const trigger = await ownerOf('MenuTrigger', []);
+  const item = await ownerOf('MenuItem', []);
+  assert.match(trigger, /^ui\/Menu\.js#MenuTrigger\d*$/);
+  assert.match(item, /^ui\/Menu\.js#MenuItem\d*$/);
+  const fixture = (open) => h(Bare, null, h(ui.MenuTrigger, { defaultOpen: open }, h(Aria.Button, null, 'Mehr'), h(Aria.Popover, null, h(Aria.Menu, { 'aria-label': 'Aktionen' }, h(ui.MenuItem, { id: 'a' }, 'Archivieren'), h(ui.MenuItem, { id: 'd' }, 'Löschen')))));
+  const by = (calls) => calls.map((c) => `${c.by}${c.element ? ' (element)' : ''}`).sort();
+  for (const [owner, open, styles, own, neutralized] of [
+    ['scripts/ui-csp.test.mjs#Bare', false, [`STYLE#${MARKER_ID}`], [], [trigger]],
+    ['scripts/ui-csp.test.mjs#Bare', true, [`STYLE#${MARKER_ID}`], [], [item, item, trigger]],
+    [trigger, true, [], [trigger], [item, item]],
+  ]) {
+    freshHead();
+    const rec = recorder(document);
+    const marker = onlyOwnMarker(owner);
+    try {
+      const { unmount } = render(fixture(open));
+      assert.ok(document.querySelector('.bare') !== null && (!open || document.querySelectorAll('.pklnx-menu-item').length === 2), `owner ${owner}, open ${open}: drawn`);
+      assert.deepEqual(rec.styles(), styles, `owner ${owner}, open ${open}`);
+      assert.deepEqual(by(marker.calls.own), own, `owner ${owner}, open ${open}: kept`);
+      assert.deepEqual(by(marker.calls.neutralized), neutralized, `owner ${owner}, open ${open}: neutralized`);
+      unmount();
+    } finally {
+      marker.stop();
+      rec.stop();
+    }
+  }
+  // Once stopped, nothing is neutralized: the dispatcher's useRef is React's again.
+  freshHead();
+  const rec = recorder(document);
+  try {
+    render(fixture(false));
+    assert.deepEqual(rec.styles(), [], 'restored: the trigger sets the marker');
+  } finally {
+    rec.stop();
+  }
 });
 
 test('ui-csp (a): every overlay, opened from its trigger, operated with the keyboard and closed, adds no <style> or <link> and writes no style attribute', async () => {
