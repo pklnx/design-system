@@ -51,9 +51,12 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // Part 7 measured: Table 167 561 (React Aria's table), TableHeader 112 416 and TableRow 136 215 (each with the
 // library Checkbox), TableColumn 94 667, TableBody 23 880, TableCell 63 151, DatePicker 259 918 (React Aria's date
 // field, calendar and popover, and @internationalized/date), Tree 152 810, TreeItem 106 141, the whole library
-// 609 600 (budget 405 000 -> 671 000). The string of part 7 in strings.js: AppearanceSwitch 54 553, Dialog 101 340,
+// 609 623 (budget 405 000 -> 671 000). The string of part 7 in strings.js: AppearanceSwitch 54 553, Dialog 101 340,
 // NavigationSidebar 87 276, AccountSwitcher 169 431, Notification 49 299, ToastRegion 71 744, Spinner 13 341,
-// Skeleton 3 981, within their budgets; every other export unchanged.
+// Skeleton 3 981, within their budgets. Measured on main after the part 6 fix round and the dependency updates,
+// each within its budget: Tag 85 809, Icon 14 379, MenuItem 60 911, SearchField 61 998, Select
+// 180 307, SelectItem 56 969, Checkbox 51 773, a named icon at most 5 055 (ReceiptIcon); every other export
+// unchanged.
 const BUDGETS = {
   Button: 46000,
   Card: 1000,
@@ -130,7 +133,8 @@ const NAMED_ICON_BUDGET = 6000;
 // Part 6 measured: 45 988 (as shipped 52 614, gzip of the minified file 5 316); budget 42 000 -> 51 000.
 // Part 6 fix round (the toast region's focus ring) measured: 46 041 (as shipped 52 668, gzip of the minified
 // file 5 327); the budget stays 51 000 (46 041 + 10 % = 50 646, rounded up).
-// Part 7 measured: 57 674 (as shipped 65 910, gzip of the minified file 6 261); budget 51 000 -> 64 000.
+// Part 7 measured: 57 727 (as shipped 65 964, gzip of the minified file 6 272); budget 51 000 -> 64 000
+// (57 727 + 10 % = 63 500, rounded up).
 export const CSS_BUDGET = 64000;
 export const CSS_CAP = 80000;
 export const cssSize = (css) => Buffer.byteLength(esbuild.transformSync(css, { loader: 'css', minify: true }).code);
