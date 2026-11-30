@@ -12,22 +12,37 @@ import { Select, SelectItem } from "./Select.js";
 import { Checkbox } from "./Checkbox.js";
 import { Radio, RadioGroup } from "./RadioGroup.js";
 import { Switch } from "./Switch.js";
+import { List, ListItem, ListSection } from "./List.js";
+import { Tab, TabList, TabPanel, Tabs } from "./Tabs.js";
+import { NavigationLink, NavigationSection, NavigationSidebar } from "./NavigationSidebar.js";
+import { AccountSwitcher } from "./AccountSwitcher.js";
+import { Avatar } from "./Avatar.js";
+import { AppHeader } from "./AppHeader.js";
 import { setColorScheme, useColorScheme } from "./colorScheme.js";
 export * from "./icons.js";
 import { I18nProvider } from "react-aria-components";
 export {
+  AccountSwitcher,
+  AppHeader,
   AppearanceSwitch,
+  Avatar,
   Button,
   Card,
   Checkbox,
   Dialog,
   DialogTrigger,
   I18nProvider,
+  List,
+  ListItem,
+  ListSection,
   Menu,
   MenuItem,
   MenuSection,
   MenuSeparator,
   MenuTrigger,
+  NavigationLink,
+  NavigationSection,
+  NavigationSidebar,
   Popover,
   Radio,
   RadioGroup,
@@ -36,6 +51,10 @@ export {
   Select,
   SelectItem,
   Switch,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
   TextField,
   setColorScheme,
   useColorScheme

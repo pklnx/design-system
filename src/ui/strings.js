@@ -5,8 +5,8 @@
 import { useLocale } from 'react-aria-components';
 
 export const STRINGS = {
-  de: { appearance: 'Darstellung', system: 'System', light: 'Hell', dark: 'Dunkel', close: 'Schließen' },
-  en: { appearance: 'Appearance', system: 'System', light: 'Light', dark: 'Dark', close: 'Close' },
+  de: { appearance: 'Darstellung', system: 'System', light: 'Hell', dark: 'Dunkel', close: 'Schließen', openNavigation: 'Navigation öffnen', accounts: 'Konten', allAccounts: 'Alle Konten', addAccount: 'Konto hinzufügen' },
+  en: { appearance: 'Appearance', system: 'System', light: 'Light', dark: 'Dark', close: 'Close', openNavigation: 'Open navigation', accounts: 'Accounts', allAccounts: 'All accounts', addAccount: 'Add account' },
 };
 
 export const languageOf = (locale) => (/^de(-|$)/i.test(locale || '') ? 'de' : 'en');

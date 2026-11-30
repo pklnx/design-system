@@ -1,28 +1,65 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildNotes, diffTokens, findPreviousTag, integrityOf } from './release-notes.mjs';
+import {
+  BASELINE,
+  ROOT,
+  assertNewer,
+  baselineReader,
+  buildNotes,
+  diffTokens,
+  findPreviousTag,
+  git,
+  gitBlobSha,
+  integrityOf,
+  previousRelease,
+  tagReader,
+} from './release-notes.mjs';
 
-const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
+const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url));
+const fixture = (name) => join(FIXTURES, name);
 const previousTokensText = readFileSync(fixture('tokens-previous.json'), 'utf8');
 
 // sha512 of the three bytes "abc", base64 (openssl dgst -sha512 -binary | openssl base64 -A).
 const ABC_INTEGRITY = 'sha512-3a81oZNherrMQXNJriBBMRLm+k6JqX6iCp7u5ktV05ohkpkqJ0/BqDa6PCOj/uu9RU1EI2Q86A4qmslPpUyknw==';
 
-function withTarball(fn) {
-  const dir = mkdtempSync(join(tmpdir(), 'release-notes-test-'));
+// The real baseline's source with the previous tokens fixture as its
+// theme/tokens.json (git hash-object scripts/fixtures/tokens-previous.json).
+const FIXTURE_BASELINE = {
+  ...BASELINE,
+  dir: FIXTURES,
+  files: { 'theme/tokens.json': { file: 'tokens-previous.json', blob: '24a093ec65459a42b9e685d65928b1eff10304fc' } },
+};
+
+// A baseline that fails as soon as anything reads it.
+const UNREADABLE_BASELINE = new Proxy(
+  {},
+  {
+    get(_, key) {
+      throw new Error(`baseline read: ${String(key)}`);
+    },
+  },
+);
+
+function withTempDir(prefix, fn) {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
   try {
-    const path = join(dir, 'pklnx-design-system-0.2.0.tgz');
-    writeFileSync(path, 'abc');
-    return fn(path);
+    return fn(dir);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
+
+const withTarball = (fn) =>
+  withTempDir('release-notes-test-', (dir) => {
+    const path = join(dir, 'pklnx-design-system-0.4.0.tgz');
+    writeFileSync(path, 'abc');
+    return fn(path);
+  });
 
 // An error shaped like the one execFileSync throws when git exits non-zero.
 function gitError(args, stderr) {
@@ -30,8 +67,9 @@ function gitError(args, stderr) {
 }
 
 // A git stand-in: `describe` answers with `previousTag` (or fails like git does
-// without a tag), `show` returns the previous tokens fixture.
-function fakeGit(previousTag) {
+// without a tag); `ls-tree --full-tree` and `show` answer for the files at that
+// tag, where a file mapped to null (or not listed) is missing.
+function fakeGit(previousTag, files = { 'theme/tokens.json': previousTokensText }) {
   const calls = [];
   const run = (args) => {
     calls.push(args);
@@ -39,14 +77,64 @@ function fakeGit(previousTag) {
       if (!previousTag) throw gitError(args, 'fatal: No names found, cannot describe anything.\n');
       return previousTag + '\n';
     }
-    if (args[0] === 'show' && args[1] === `${previousTag}:theme/tokens.json`) return previousTokensText;
+    if (args[0] === 'ls-tree' && args[1] === '--full-tree' && args[2] === previousTag && args[3] === '--' && args.length === 5) {
+      const text = files[args[4]];
+      return text == null ? '' : `100644 blob ${gitBlobSha(Buffer.from(text))}\t${args[4]}\n`;
+    }
+    if (args[0] === 'show' && args.length === 2 && args[1].startsWith(`${previousTag}:`)) {
+      const text = files[args[1].slice(previousTag.length + 1)];
+      if (text != null) return text;
+    }
     throw new Error(`unexpected git call: ${args.join(' ')}`);
   };
   return { run, calls };
 }
 
+// The Tokens section of the notes for the fixtures, against `since`.
+const fixtureTokensSection = (since) =>
+  [
+    '## Tokens',
+    '',
+    `Changes to \`theme/tokens.json\` since ${since}:`,
+    '',
+    '### White (light)',
+    '',
+    '- added `new-token`: `#abcdef`',
+    '- removed `old-token` (was `#123456`)',
+    '- changed `interactive`: `#7c3aed` → `#6929c4`',
+    '',
+    '### G100 (dark)',
+    '',
+    'No changes.',
+    '',
+  ].join('\n');
+
+const tokensSection = (notes) => notes.slice(notes.indexOf('## Tokens'));
+
 test('integrityOf is the sha512 of the bytes, base64', () => {
   assert.equal(integrityOf(Buffer.from('abc')), ABC_INTEGRITY);
+});
+
+test('gitBlobSha is what git hash-object prints', () => {
+  assert.equal(gitBlobSha(Buffer.alloc(0)), 'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391', 'the empty blob');
+  withTempDir('release-notes-blob-', (dir) => {
+    const bytes = Buffer.from('{\n "größe": "#abcdef"\n}\n\u0000ÿ', 'utf8');
+    const path = join(dir, 'blob.bin');
+    writeFileSync(path, bytes);
+    assert.equal(gitBlobSha(bytes), execFileSync('git', ['hash-object', path], { encoding: 'utf8' }).trim());
+  });
+});
+
+test('git runs in the repository that holds the script, whatever the current directory', () => {
+  const cwd = process.cwd();
+  withTempDir('release-notes-cwd-', (away) => {
+    process.chdir(away);
+    try {
+      assert.equal(realpathSync(git(['rev-parse', '--show-toplevel']).trim()), realpathSync(ROOT));
+    } finally {
+      process.chdir(cwd);
+    }
+  });
 });
 
 test('findPreviousTag asks for the newest v* tag reachable from the built commit', () => {
@@ -82,12 +170,11 @@ test('findPreviousTag rethrows every git error except "no names found"', () => {
 });
 
 test('findPreviousTag with real git: no tag, a v* tag, a bad revision', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'release-notes-git-'));
-  const run = (args) =>
-    execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const commit = () =>
-    run(['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', 'x']);
-  try {
+  withTempDir('release-notes-git-', (dir) => {
+    const run = (args) =>
+      execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const commit = () =>
+      run(['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', 'x']);
     run(['init', '-q']);
     commit();
     run(['tag', 'not-a-release']);
@@ -96,9 +183,184 @@ test('findPreviousTag with real git: no tag, a v* tag, a bad revision', () => {
     commit();
     assert.equal(findPreviousTag('HEAD', run), 'v0.1.0');
     assert.throws(() => findPreviousTag('nosuchrev', run), /Not a valid object name/);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+test('previousRelease with real git reads the files at the tag, also from a subdirectory', () => {
+  withTempDir('release-notes-tree-', (dir) => {
+    const top = (args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const commit = () =>
+      top(['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', 'x']);
+    top(['init', '-q']);
+    mkdirSync(join(dir, 'theme'));
+    mkdirSync(join(dir, 'sub'));
+    writeFileSync(join(dir, 'theme/tokens.json'), previousTokensText);
+    writeFileSync(join(dir, 'package.json'), '{"version":"0.1.0"}\n');
+    top(['add', 'theme/tokens.json', 'package.json']);
+    commit();
+    top(['tag', 'v0.1.0']);
+    commit();
+
+    // Every call runs in sub/, so the reader's own pathspec has to reach the root.
+    const calls = [];
+    const run = (args) => {
+      calls.push(args);
+      return execFileSync('git', ['-C', join(dir, 'sub'), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    };
+    const previous = previousRelease({ run, baseline: UNREADABLE_BASELINE });
+    assert.equal(previous.tag, 'v0.1.0');
+    assert.equal(previous.repo, null);
+    assert.equal(previous.read('theme/tokens.json'), previousTokensText);
+    assert.equal(previous.read('package.json'), '{"version":"0.1.0"}\n');
+    // Counter-proof: without --full-tree the same listing from sub/ is empty.
+    assert.equal(run(['ls-tree', 'v0.1.0', '--', 'theme/tokens.json']), '');
+
+    calls.length = 0;
+    assert.equal(previous.read('theme/pklnx-tokens.json'), null, 'a file missing at the tag');
+    assert.deepEqual(calls, [['ls-tree', '--full-tree', 'v0.1.0', '--', 'theme/pklnx-tokens.json']], 'no git show for a missing file');
+
+    assert.throws(() => previous.read('theme'), /theme at v0\.1\.0 is not a file/);
+    assert.throws(() => tagReader('v9.9.9', run)('theme/tokens.json'), /Not a valid object name v9\.9\.9/);
+  });
+});
+
+test('at a tag, a missing theme/tokens.json or package.json throws; only theme/pklnx-tokens.json may be missing', () => {
+  const { run } = fakeGit('v0.4.0', { 'theme/tokens.json': null, 'package.json': null, 'theme/pklnx-tokens.json': null });
+  const read = tagReader('v0.4.0', run);
+  assert.throws(() => read('theme/tokens.json'), /^Error: theme\/tokens\.json is missing at v0\.4\.0$/);
+  assert.throws(() => read('package.json'), /^Error: package\.json is missing at v0\.4\.0$/);
+  assert.equal(read('theme/pklnx-tokens.json'), null);
+  assert.throws(
+    () =>
+      buildNotes({ tag: 'v0.5.0', tarballPath: '/nonexistent.tgz', tokensPath: fixture('tokens-current.json'), run, baseline: UNREADABLE_BASELINE }),
+    /theme\/tokens\.json is missing at v0\.4\.0/,
+  );
+});
+
+test('the committed baseline copies have the pinned blob SHAs of legacy v0.3.0', () => {
+  assert.deepEqual(
+    { tag: BASELINE.tag, repo: BASELINE.repo, commit: BASELINE.commit, absent: BASELINE.absent },
+    { tag: 'v0.3.0', repo: 'pklnx/design-system-legacy', commit: 'be097d011366eeced49fcce6752af54bf5b508ea', absent: ['theme/pklnx-tokens.json'] },
+  );
+  assert.deepEqual(BASELINE.files, {
+    'theme/tokens.json': { file: 'tokens-v0.3.0.json', blob: 'cb6bf6604c0d847668fbe558ae62746d9f7dc8e4' },
+    'package.json': { file: 'package-v0.3.0.json', blob: 'ccc594b16c8892a379e372c10b7de2ae36a97cca' },
+  });
+  for (const { file, blob } of Object.values(BASELINE.files)) {
+    assert.equal(gitBlobSha(readFileSync(join(BASELINE.dir, file))), blob, file);
   }
+});
+
+test('a baseline copy that differs from its pin fails the notes', () => {
+  withTempDir('release-notes-baseline-', (dir) => {
+    const bytes = readFileSync(fixture('tokens-previous.json'));
+    bytes[bytes.indexOf('#7c3aed') + 1] = '8'.charCodeAt(0); // one byte
+    writeFileSync(join(dir, 'tokens-previous.json'), bytes);
+    assert.throws(
+      () =>
+        withTarball((tarballPath) =>
+          buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), run: fakeGit(null).run, baseline: { ...FIXTURE_BASELINE, dir } }),
+        ),
+      /tokens-previous\.json does not match theme\/tokens\.json at v0\.3\.0 of pklnx\/design-system-legacy/,
+    );
+  });
+});
+
+test('the baseline pin is checked on the bytes of the copy, before any decoding', () => {
+  withTempDir('release-notes-bytes-', (dir) => {
+    // Not valid UTF-8: decoding and encoding again would change these bytes.
+    const path = join(dir, 'tokens.json');
+    writeFileSync(path, Buffer.from([0x7b, 0x22, 0xff, 0xfe, 0x22, 0x7d, 0x0a]));
+    const blob = execFileSync('git', ['hash-object', path], { encoding: 'utf8' }).trim();
+    const read = baselineReader({ ...FIXTURE_BASELINE, dir, files: { 'theme/tokens.json': { file: 'tokens.json', blob } } });
+    assert.equal(read('theme/tokens.json'), '{"��"}\n');
+  });
+});
+
+test('without a v* tag the token diff runs against the baseline and names it', () => {
+  const { run, calls } = fakeGit(null);
+  const notes = withTarball((tarballPath) =>
+    buildNotes({ tag: 'v0.4.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), run, baseline: FIXTURE_BASELINE }),
+  );
+  assert.deepEqual(calls, [['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'cafe1234']], 'no ls-tree or show without a tag');
+  assert.equal(tokensSection(notes), fixtureTokensSection('v0.3.0 (pklnx/design-system-legacy)'));
+});
+
+test('without a v* tag the baseline reads its files and absent list, and throws for any other file', () => {
+  const previous = previousRelease({ run: fakeGit(null).run, baseline: FIXTURE_BASELINE });
+  assert.deepEqual([previous.tag, previous.repo], ['v0.3.0', 'pklnx/design-system-legacy']);
+  assert.equal(previous.read('theme/tokens.json'), previousTokensText);
+  assert.equal(previous.read('theme/pklnx-tokens.json'), null);
+  for (const path of ['package.json', 'theme/other.json', 'toString', '__proto__']) {
+    assert.throws(() => previous.read(path), new RegExp(`^Error: ${path.replace('.', '\\.')} is not in the baseline v0\\.3\\.0 of pklnx/design-system-legacy$`), path);
+  }
+});
+
+test('without a v* tag and without a baseline the notes fail', () => {
+  const { run } = fakeGit(null);
+  assert.throws(
+    () => withTarball((tarballPath) => buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), run, baseline: null })),
+    /no v\* tag is reachable from HEAD and there is no baseline: no previous release to compare against/,
+  );
+});
+
+test('with a v* tag the baseline is never read', () => {
+  const { run, calls } = fakeGit('v0.4.1');
+  const notes = withTarball((tarballPath) =>
+    buildNotes({ tag: 'v0.5.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), run, baseline: UNREADABLE_BASELINE }),
+  );
+  assert.deepEqual(calls, [
+    ['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'cafe1234'],
+    ['ls-tree', '--full-tree', 'v0.4.1', '--', 'theme/tokens.json'],
+    ['show', 'v0.4.1:theme/tokens.json'],
+  ]);
+  assert.equal(tokensSection(notes), fixtureTokensSection('v0.4.1'));
+});
+
+test('the release tag must be vX.Y.Z and newer than the previous release, compared per number', () => {
+  assertNewer('v0.4.0', 'v0.3.0');
+  assertNewer('v0.3.1', 'v0.3.0');
+  assertNewer('v1.0.0', 'v0.99.99');
+  assertNewer('v0.10.0', 'v0.9.0'); // a string comparison says no
+  assertNewer('v0.3.10', 'v0.3.9');
+  for (const [tag, previous] of [
+    ['v0.3.0', 'v0.3.0'],
+    ['v0.2.9', 'v0.3.0'],
+    ['v0.9.0', 'v0.10.0'],
+    ['v0.3.0', 'v1.0.0'],
+  ]) {
+    assert.throws(() => assertNewer(tag, previous), new RegExp(`^Error: the release tag ${tag} is not newer than the previous release ${previous}$`), `${tag} after ${previous}`);
+  }
+  for (const [tag, previous, bad] of [
+    ['v0.4.0', 'v1.0.0-rc.1', "the previous release tag 'v1.0.0-rc.1' is not vX.Y.Z"],
+    ['v0.4.0', 'v1', "the previous release tag 'v1' is not vX.Y.Z"],
+    ['v0.4.0', 'v1-test', "the previous release tag 'v1-test' is not vX.Y.Z"],
+    ['v0.4', 'v0.3.0', "the release tag 'v0.4' is not vX.Y.Z"],
+    ['0.4.0', 'v0.3.0', "the release tag '0.4.0' is not vX.Y.Z"],
+    ['v0.4.0-rc.1', 'v0.3.0', "the release tag 'v0.4.0-rc.1' is not vX.Y.Z"],
+  ]) {
+    assert.throws(() => assertNewer(tag, previous), (err) => err.message === bad, `${tag} after ${previous}`);
+  }
+});
+
+test('buildNotes applies the tag guard against the baseline and against a git tag', () => {
+  const build = (tag, run) =>
+    withTarball((tarballPath) => buildNotes({ tag, tarballPath, tokensPath: fixture('tokens-current.json'), run, baseline: FIXTURE_BASELINE }));
+  assert.throws(() => build('v0.3.0', fakeGit(null).run), /release tag v0\.3\.0 is not newer than the previous release v0\.3\.0$/);
+  assert.throws(() => build('v0.2.9', fakeGit(null).run), /release tag v0\.2\.9 is not newer than the previous release v0\.3\.0$/);
+  assert.match(build('v0.4.0', fakeGit(null).run), /since v0\.3\.0 \(pklnx\/design-system-legacy\):/);
+  assert.throws(() => build('v0.4.0', fakeGit('v0.4.0').run), /release tag v0\.4\.0 is not newer than the previous release v0\.4\.0$/);
+  assert.throws(() => build('v0.5.0', fakeGit('v1.0.0-rc.1').run), /previous release tag 'v1\.0\.0-rc\.1' is not vX\.Y\.Z/);
+  assert.match(build('v0.10.0', fakeGit('v0.9.0').run), /since v0\.9\.0:/);
+});
+
+test('the real baseline: theme/tokens.json and package.json of v0.3.0 parse', () => {
+  const read = baselineReader(BASELINE);
+  const tokens = JSON.parse(read('theme/tokens.json'));
+  for (const key of ['light', 'dark', 'changed']) assert.equal(typeof tokens[key], 'object', key);
+  const pkg = JSON.parse(read('package.json'));
+  assert.deepEqual([pkg.name, pkg.version], ['@pklnx/design-system', '0.3.0']);
+  assert.equal(read('theme/pklnx-tokens.json'), null);
 });
 
 test('diffTokens lists added, removed and changed tokens per theme', () => {
@@ -111,53 +373,15 @@ test('diffTokens lists added, removed and changed tokens per theme', () => {
   assert.deepEqual(diff.dark, { added: [], removed: [], changed: [] });
 });
 
-test('the first release has the header and no diff', () => {
-  const { run, calls } = fakeGit(null);
-  const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.1.0', tarballPath, rev: 'deadbeef', tokensPath: fixture('tokens-current.json'), run }),
-  );
-  assert.equal(calls.length, 1, 'no git show without a previous tag');
-  assert.match(notes, /First release, so there is no token diff\. The theme overrides 2 White \(light\) and 1 G100 \(dark\) Carbon tokens/);
-  assert.doesNotMatch(notes, /### /);
-});
-
 test('the header names the install URL, the integrity of the tarball bytes and the verify commands', () => {
   const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.2.0', tarballPath, tokensPath: fixture('tokens-current.json'), run: fakeGit(null).run }),
+    buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
   );
   const lines = notes.split('\n');
-  assert.ok(lines.includes('pnpm add https://github.com/pklnx/design-system/releases/download/v0.2.0/pklnx-design-system-0.2.0.tgz'));
+  assert.ok(lines.includes('pnpm add https://github.com/pklnx/design-system/releases/download/v0.4.0/pklnx-design-system-0.4.0.tgz'));
   assert.ok(lines.includes(ABC_INTEGRITY));
-  assert.ok(lines.includes('gh release download v0.2.0 --repo pklnx/design-system'));
-  assert.ok(lines.includes('gh attestation verify pklnx-design-system-0.2.0.tgz --repo pklnx/design-system \\'));
+  assert.ok(lines.includes('gh release download v0.4.0 --repo pklnx/design-system'));
+  assert.ok(lines.includes('gh attestation verify pklnx-design-system-0.4.0.tgz --repo pklnx/design-system \\'));
   assert.ok(lines.includes('  --signer-workflow pklnx/design-system/.github/workflows/release.yml --source-ref refs/heads/main'));
-});
-
-test('a later release lists the token diff against the previous tag', () => {
-  const { run, calls } = fakeGit('v0.1.0');
-  const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.2.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), run }),
-  );
-  assert.deepEqual(calls[0].at(-1), 'cafe1234');
-  assert.deepEqual(calls[1], ['show', 'v0.1.0:theme/tokens.json']);
-  const tokens = notes.slice(notes.indexOf('## Tokens'));
-  assert.equal(
-    tokens,
-    [
-      '## Tokens',
-      '',
-      'Changes to `theme/tokens.json` since v0.1.0:',
-      '',
-      '### White (light)',
-      '',
-      '- added `new-token`: `#abcdef`',
-      '- removed `old-token` (was `#123456`)',
-      '- changed `interactive`: `#7c3aed` → `#6929c4`',
-      '',
-      '### G100 (dark)',
-      '',
-      'No changes.',
-      '',
-    ].join('\n'),
-  );
+  assert.deepEqual(lines.filter((l) => l.startsWith('## ')), ['## Install', '## Verify', '## Tokens']);
 });
