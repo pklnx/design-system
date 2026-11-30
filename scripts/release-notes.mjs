@@ -3,12 +3,21 @@
 //   node scripts/release-notes.mjs <tag> <tarball>
 //
 // The header names the install command, the tarball's sha512 integrity (what a
-// consumer's pnpm-lock.yaml must show) and the verify commands. Then follow the
-// token diffs against the previous release: theme/tokens.json per theme
-// ("Tokens"), then theme/pklnx-tokens.json per group, value by value at its
-// dotted leaf path ("Foundation tokens"). If theme/pklnx-tokens.json did not
-// exist at the previous release, that section is one line with the number of
-// values per group instead of a list.
+// consumer's pnpm-lock.yaml must show) and the verify commands. Then follow,
+// each against the previous release:
+// - "Breaking changes": every removed export entry (see Exports) and every
+//   removed token of theme/tokens.json and value of theme/pklnx-tokens.json,
+//   the removals README "Version policy" calls breaking; or that none was
+//   found and what is checked.
+// - "Exports": the `exports` of package.json, flattened to one entry per
+//   subpath, or per subpath and condition path ("./theme [sass]"), with its
+//   target; added, removed and changed entries. A subpath whose string target
+//   becomes a conditions object is a removed entry plus added ones. The order
+//   of the conditions is not compared.
+// - "Tokens": theme/tokens.json per theme.
+// - "Foundation tokens": theme/pklnx-tokens.json per group, value by value at
+//   its dotted leaf path. If the file did not exist at the previous release,
+//   that section is one line with the number of values per group instead.
 //
 // The previous release is the newest v* tag reachable from the checked-out
 // commit (HEAD): the release workflow runs this before the new tag exists.
@@ -182,13 +191,20 @@ export function diffTokens(previous, current) {
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 // The leaves of a nested object as a Map from the dotted path to the value.
-// Objects are descended into; arrays and scalars are leaves.
+// Objects are descended into; arrays and scalars are leaves. A key that is
+// empty or contains "." throws: its path could equal a nested one ({"a.b": 1}
+// and {"a": {"b": 1}}) and hide a change.
 export function leaves(value, prefix = '', out = new Map()) {
   if (!isObject(value)) {
     out.set(prefix, value);
     return out;
   }
-  for (const [key, child] of Object.entries(value)) leaves(child, prefix ? `${prefix}.${key}` : key, out);
+  for (const [key, child] of Object.entries(value)) {
+    if (key === '' || key.includes('.')) {
+      throw new Error(`the key ${JSON.stringify(key)}${prefix ? ` under ${prefix}` : ''} is empty or contains "."`);
+    }
+    leaves(child, prefix ? `${prefix}.${key}` : key, out);
+  }
   return out;
 }
 
@@ -241,6 +257,29 @@ export function diffFoundation(previous, current) {
   return { new: false, groups };
 }
 
+// The `exports` of a package.json as a Map from the entry to its target: the
+// subpath for a string target ("./theme/tokens.json"), the subpath and the
+// condition path in brackets for a target in a conditions object
+// ("./theme [sass]", nested ones as "./x [node > import]"). `which` names the
+// file in errors. Throws on what the notes do not read: an `exports` that is
+// not an object (a string, an array, none), a subpath key that does not start
+// with ".", a target that is neither a string nor an object (an array, null).
+export function exportEntries(exports, which = 'package.json') {
+  if (!isObject(exports)) throw new Error(`\`exports\` of the ${which} is not an object`);
+  const entries = new Map();
+  const add = (subpath, conditions, target) => {
+    const name = conditions.length ? `${subpath} [${conditions.join(' > ')}]` : subpath;
+    if (typeof target === 'string') entries.set(name, target);
+    else if (isObject(target)) for (const [condition, inner] of Object.entries(target)) add(subpath, [...conditions, condition], inner);
+    else throw new Error(`the target of ${name} in \`exports\` of the ${which} is not a string or an object: ${JSON.stringify(target)}`);
+  };
+  for (const [subpath, target] of Object.entries(exports)) {
+    if (!subpath.startsWith('.')) throw new Error(`the key ${JSON.stringify(subpath)} in \`exports\` of the ${which} is not a subpath`);
+    add(subpath, [], target);
+  }
+  return entries;
+}
+
 // A value in the notes: a string as it is, anything else as JSON.
 const code = (value) => `\`${typeof value === 'string' ? value : JSON.stringify(value)}\``;
 
@@ -268,9 +307,46 @@ function foundationLines(since, foundation) {
 
 const THEME_TITLE = { light: 'White (light)', dark: 'G100 (dark)' };
 
-// `since` names the previous release (sinceText); `diff` is the diffTokens of
+// The removals README "Version policy" calls breaking: every removed export
+// entry, every removed token of theme/tokens.json and every removed value of
+// theme/pklnx-tokens.json.
+function breakingLines(since, exportsDiff, diff, foundation) {
+  const items = [];
+  for (const e of exportsDiff.removed) items.push(`- export \`${e.name}\` (was \`${e.value}\`)`);
+  for (const theme of THEMES) {
+    for (const t of diff[theme].removed) {
+      items.push(`- token \`${t.name}\` of \`theme/tokens.json\`, ${THEME_TITLE[theme]} (was \`${t.value}\`)`);
+    }
+  }
+  if (!foundation.new) {
+    for (const { group, removed } of foundation.groups) {
+      for (const t of removed) {
+        items.push(`- value \`${t.name}\` of \`theme/pklnx-tokens.json\`, group \`${group}\` (was ${code(t.value)})`);
+      }
+    }
+  }
+  const lines = ['', '## Breaking changes', ''];
+  if (!items.length) {
+    lines.push('None found. The notes check removed exports, export conditions and tokens; other breaking changes are not detected.');
+  } else {
+    lines.push(`Removed since ${since}; each is a breaking change by README "Version policy":`, '', ...items);
+  }
+  return lines;
+}
+
+function exportsLines(since, { added, removed, changed }) {
+  const lines = ['', '## Exports', '', `Changes to \`exports\` in \`package.json\` since ${since}:`, ''];
+  if (!added.length && !removed.length && !changed.length) lines.push('No changes.');
+  for (const e of added) lines.push(`- added \`${e.name}\`: \`${e.value}\``);
+  for (const e of removed) lines.push(`- removed \`${e.name}\` (was \`${e.value}\`)`);
+  for (const e of changed) lines.push(`- changed \`${e.name}\`: \`${e.from}\` → \`${e.to}\``);
+  return lines;
+}
+
+// `since` names the previous release (sinceText); `exportsDiff` is the diffFlat
+// of the exportEntries of package.json, `diff` the diffTokens of
 // theme/tokens.json, `foundation` the diffFoundation of theme/pklnx-tokens.json.
-export function renderNotes({ tag, repo = DEFAULT_REPO, tarball, integrity, since, diff, foundation }) {
+export function renderNotes({ tag, repo = DEFAULT_REPO, tarball, integrity, since, exportsDiff, diff, foundation }) {
   const url = `https://github.com/${repo}/releases/download/${tag}/${tarball}`;
   const lines = [
     '## Install',
@@ -293,11 +369,10 @@ export function renderNotes({ tag, repo = DEFAULT_REPO, tarball, integrity, sinc
     `gh attestation verify ${tarball} --repo ${repo} \\`,
     `  --signer-workflow ${repo}/.github/workflows/release.yml --source-ref refs/heads/main`,
     '```',
-    '',
-    '## Tokens',
-    '',
   ];
-  lines.push(`Changes to \`theme/tokens.json\` since ${since}:`);
+  lines.push(...breakingLines(since, exportsDiff, diff, foundation));
+  lines.push(...exportsLines(since, exportsDiff));
+  lines.push('', '## Tokens', '', `Changes to \`theme/tokens.json\` since ${since}:`);
   for (const theme of THEMES) {
     const { added, removed, changed } = diff[theme];
     lines.push('', `### ${THEME_TITLE[theme]}`, '');
@@ -313,8 +388,9 @@ export function renderNotes({ tag, repo = DEFAULT_REPO, tarball, integrity, sinc
   return lines.join('\n') + '\n';
 }
 
-// Builds the notes. `run` runs git; the tests inject it, the paths of both
-// token files and the baseline. A missing current token file throws.
+// Builds the notes. `run` runs git; the tests inject it, the paths of
+// package.json and of both token files, and the baseline. A missing current
+// file throws.
 export function buildNotes({
   tag,
   tarballPath,
@@ -322,6 +398,7 @@ export function buildNotes({
   repo = DEFAULT_REPO,
   tokensPath = new URL('../theme/tokens.json', import.meta.url),
   foundationPath = new URL('../theme/pklnx-tokens.json', import.meta.url),
+  packagePath = new URL('../package.json', import.meta.url),
   run = git,
   baseline = BASELINE,
 }) {
@@ -332,12 +409,15 @@ export function buildNotes({
   const previousTokens = JSON.parse(previous.read('theme/tokens.json'));
   const previousFoundationText = previous.read('theme/pklnx-tokens.json');
   const previousFoundation = previousFoundationText === null ? null : JSON.parse(previousFoundationText);
+  const currentExports = exportEntries(JSON.parse(readFileSync(packagePath, 'utf8')).exports, 'current package.json');
+  const previousExports = exportEntries(JSON.parse(previous.read('package.json')).exports, 'previous package.json');
   return renderNotes({
     tag,
     repo,
     tarball: basename(tarballPath),
     integrity: integrityOf(readFileSync(tarballPath)),
     since: sinceText(previous),
+    exportsDiff: diffFlat(previousExports, currentExports),
     diff: diffTokens(previousTokens, current),
     foundation: diffFoundation(previousFoundation, currentFoundation),
   });
