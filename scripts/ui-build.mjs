@@ -1,6 +1,6 @@
 // The build of the component library ui/ (pklnx/design-system-legacy#92, plan A2), as pure functions; scripts/build.mjs
 // reads the sources, calls these and writes the results:
-//   - UI_CSS_ORDER, UI_CSS_HEADER, stripCssComments, resolveCustomMedia: ui/pklnx-ui.css from src/ui/*.css
+//   - UI_CSS_ORDER, UI_CSS_HEADER, stripCssComments, stripCssFile, resolveCustomMedia: ui/pklnx-ui.css from src/ui/*.css
 //     in a fixed order, without their comments (legal /*! comments stay), the custom media
 //     (--pklnx-compact) and (--pklnx-medium) replaced by the breakpoints of theme/foundation.json
 //   - importProblems: the imports a ui/ module may have (bare: UI_BARE_IMPORTS; relative: with .js)
@@ -93,6 +93,16 @@ export function stripCssComments(css) {
     }
   }
   return out + css.slice(at);
+}
+
+// stripCssComments for the file src/ui/<name>: an error names the file (`src/ui/<name>: <message>`,
+// the original error as its cause).
+export function stripCssFile(name, css) {
+  try {
+    return stripCssComments(css);
+  } catch (e) {
+    throw new Error(`src/ui/${name}: ${e.message}`, { cause: e });
+  }
 }
 
 // Replaces the custom media `(--pklnx-<breakpoint>)` in the preludes of @media rules with

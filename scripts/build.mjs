@@ -14,7 +14,7 @@ import * as esbuild from 'esbuild';
 import { noteFor, samples } from './token-notes.mjs';
 import { blueSwap, contrastReport, deriveScale, logoColour, visited } from './palette.mjs';
 import { PREFIX, foundationBridge, foundationCss, foundationFontsCss, foundationReport, foundationTokens, resolveFoundation } from './foundation.mjs';
-import { UI_CSS_HEADER, UI_CSS_ORDER, dtsBlock, iconNodes, iconsModule, importProblems, pascal, projectDts, purityProblems, resolveCustomMedia, stripCssComments, uiDts } from './ui-build.mjs';
+import { UI_CSS_HEADER, UI_CSS_ORDER, dtsBlock, iconNodes, iconsModule, importProblems, pascal, projectDts, purityProblems, resolveCustomMedia, stripCssFile, uiDts } from './ui-build.mjs';
 
 const require = createRequire(import.meta.url);
 const themes = require('@carbon/themes');
@@ -323,7 +323,7 @@ const uiCssFiles = uiSources('').filter((f) => f.endsWith('.css')).sort();
 if (JSON.stringify(uiCssFiles) !== JSON.stringify([...UI_CSS_ORDER].sort())) throw new Error(`src/ui: the CSS files ${uiCssFiles.join(', ')} are not UI_CSS_ORDER (scripts/ui-build.mjs)`);
 // Each file without its comments (stripped first, so text in a comment never reaches the custom media).
 const uiCss = UI_CSS_HEADER
-  + UI_CSS_ORDER.map((f) => resolveCustomMedia(stripCssComments(fs.readFileSync(P('src/ui', f), 'utf8')), foundation.breakpoints).trim()).join('\n\n') + '\n';
+  + UI_CSS_ORDER.map((f) => resolveCustomMedia(stripCssFile(f, fs.readFileSync(P('src/ui', f), 'utf8')), foundation.breakpoints).trim()).join('\n\n') + '\n';
 if (/<\/style/i.test(uiCss)) throw new Error('ui/pklnx-ui.css contains </style');
 uiOut.set('pklnx-ui.css', uiCss);
 const uiDtsSource = fs.readFileSync(P('src/ui/index.d.ts'), 'utf8');

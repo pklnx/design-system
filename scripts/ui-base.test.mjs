@@ -17,7 +17,7 @@ import userEvent from '@testing-library/user-event';
 import * as esbuild from 'esbuild';
 import * as ui from '../ui/index.js';
 import { EXPECTED_FILES } from './check-pack.mjs';
-import { DTS_BLOCK_END, DTS_BLOCK_START, UI_BARE_IMPORTS, UI_CSS_HEADER, UI_CSS_ORDER, cssComments, dtsBlock, iconComponentName, iconNodes, importProblems, importsOf, pascal, purityProblems, resolveCustomMedia, stripCssComments, uiDts } from './ui-build.mjs';
+import { DTS_BLOCK_END, DTS_BLOCK_START, UI_BARE_IMPORTS, UI_CSS_HEADER, UI_CSS_ORDER, cssComments, dtsBlock, iconComponentName, iconNodes, importProblems, importsOf, pascal, purityProblems, resolveCustomMedia, stripCssComments, stripCssFile, uiDts } from './ui-build.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -418,6 +418,17 @@ test('stripCssComments: strings, unquoted url(), legal comments, a comment betwe
   assert.throws(() => stripCssComments('a/**/:hover {}'), /comment between two tokens at offset 1/);
   assert.equal(stripCssComments('a { margin: 1px/**/ 2px; }'), 'a { margin: 1px 2px; }');
   assert.equal(stripCssComments('a { margin: 1px /**/2px; }'), 'a { margin: 1px 2px; }');
+});
+
+test('stripCssFile: the error names the file src/ui/<name> and keeps the original message and error', () => {
+  assert.equal(stripCssFile('Button.css', 'a {}\n/* drop */\nb {}\n'), 'a {}\nb {}\n');
+  let error;
+  try { stripCssFile('Button.css', 'a/**/b {}'); } catch (e) { error = e; }
+  assert.ok(error, 'throws');
+  assert.match(error.message, /^src\/ui\/Button\.css: css: a comment between two tokens at offset 1: /);
+  assert.ok(error.cause instanceof Error);
+  assert.equal(error.message, `src/ui/Button.css: ${error.cause.message}`);
+  assert.throws(() => stripCssFile('Card.css', 'a {} /* open'), /^Error: src\/ui\/Card\.css: .*unterminated comment at offset 5/);
 });
 
 test('ui/index.d.ts is src/ui/index.d.ts plus the icon names; project/components/index.d.ts carries the shared part between the markers', () => {
