@@ -13,8 +13,9 @@
 // `onDrawerOpenChange` control the drawer, and `hideDrawerButton` leaves the button out (the app opens the
 // drawer from a button of its own, in the AppHeader for example).
 // Keyboard: Tab and Shift+Tab move through the links (native links); Enter follows one.
-// Refs: forwardRef to the `<nav>` (React 18.3 and 19).
-import { createContext, forwardRef, useContext, useId, useState } from 'react';
+// Refs: forwardRef to the `<nav>` (React 18.3 and 19): in the sidebar layout and while the drawer is open; `null`
+// while the drawer is closed (the `<nav>` is mounted only inside the open drawer).
+import { createContext, forwardRef, useContext, useEffect, useId, useRef, useState } from 'react';
 import { Dialog as AriaDialog, Link as AriaLink, Modal, ModalOverlay } from 'react-aria-components';
 import { Button } from './Button.js';
 import { PanelLeftIcon, XIcon } from './icons.js';
@@ -44,6 +45,15 @@ export const NavigationSidebar = /* @__PURE__ */ forwardRef(function NavigationS
     if (isDrawerOpen === undefined) setOwnOpen(next);
     if (onDrawerOpenChange) onDrawerOpenChange(next);
   };
+  // When the layout leaves the drawer while it is open (`presentation="auto"`, the viewport grows past
+  // `compact`), the drawer closes: its own state is reset and a controlled drawer reports the close through
+  // `onDrawerOpenChange(false)`, as for every other way it closes. Coming back below `compact` shows it
+  // closed instead of opening it again by itself.
+  const wasDrawer = useRef(drawer);
+  useEffect(() => {
+    if (wasDrawer.current && !drawer && open) setOpen(false);
+    wasDrawer.current = drawer;
+  });
   const nav = (
     <nav {...rest} ref={markerRef} aria-label={ariaLabel} className={cx('pklnx-sidebar', drawer && 'pklnx-sidebar--drawer', className)}>
       {children}

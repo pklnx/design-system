@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.3.0",
     "name": "@pklnx/design-system",
     "version": "0.3.0",
-    "size": 574668,
-    "unpackedSize": 838500,
-    "shasum": "d58198d4ff3553ee9c7775e72e38ec3169a70fc9",
-    "integrity": "sha512-WiaZYLzxQYNU8rZaZut6+VCOp8BX03l3205XbV4cvTPauTJp5M3dyuFBvsVKbKF9UbnDHEMF2O4AaQYswJkTjQ==",
+    "size": 574968,
+    "unpackedSize": 839654,
+    "shasum": "7ee13af70a03abfae4866d0c5a649f138693f37e",
+    "integrity": "sha512-HtfLjsTKBqHecrGfE2ZeqXu1oM2RDbgZss7rW3zVGmOxf87R35hosCqylL1y5V+0kJSDPWGN6oqATAeO2eO/tA==",
     "filename": "pklnx-design-system-0.3.0.tgz",
     "files": [
       {
@@ -21,7 +21,7 @@
       },
       {
         "path": "README.md",
-        "size": 71439,
+        "size": 72205,
         "mode": 420
       },
       {
@@ -116,7 +116,7 @@
       },
       {
         "path": "ui/AccountSwitcher.js",
-        "size": 3725,
+        "size": 3692,
         "mode": 420
       },
       {
@@ -166,7 +166,7 @@
       },
       {
         "path": "ui/index.d.ts",
-        "size": 33623,
+        "size": 33768,
         "mode": 420
       },
       {
@@ -211,12 +211,12 @@
       },
       {
         "path": "ui/NavigationSidebar.js",
-        "size": 4801,
+        "size": 4976,
         "mode": 420
       },
       {
         "path": "ui/pklnx-ui.css",
-        "size": 42519,
+        "size": 42620,
         "mode": 420
       },
       {

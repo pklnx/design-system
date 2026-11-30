@@ -11,6 +11,7 @@
 import { media } from './ui-dom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import React from 'react';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -61,6 +62,17 @@ test('List: a named grid with sections named by their headers; rows named by the
   assert.equal(rows[0].querySelector('.pklnx-list-item__count').textContent, '12');
   assert.ok(rows[1].querySelector('.pklnx-list-item__chevron') === null, 'no chevron unless asked');
   assert.equal(rows[2].getAttribute('aria-disabled'), 'true');
+});
+
+test('List: a string count joins the row name like a number does (the message list: time); an empty string does not', () => {
+  render(de(h(ui.List, { 'aria-label': 'Nachrichten' },
+    h(ui.ListItem, { id: 'receipts', count: '38' }, 'Belege'),
+    h(ui.ListItem, { id: 'mail', count: '09:41', description: 'Ihre Abrechnung' }, 'Stadtwerke'),
+    h(ui.ListItem, { id: 'empty', count: '' }, 'Leer'))));
+  const rows = screen.getAllByRole('row');
+  assert.deepEqual(rows.map((r) => r.getAttribute('aria-label')), ['Belege 38', 'Stadtwerke 09:41', 'Leer']);
+  assert.ok(screen.getByRole('row', { name: /^Stadtwerke 09:41/ }), 'the message row is named by sender and time, then its second line');
+  assert.ok(screen.getByRole('row', { name: 'Leer' }));
 });
 
 test('List: Tab enters at the first row and leaves to the next control; the arrow keys move across sections and skip a disabled row; Home, End and typeahead jump', async () => {
@@ -306,6 +318,46 @@ test('NavigationSidebar: presentation="auto" follows the breakpoint; the drawer 
   assert.ok(screen.queryByRole('dialog') === null);
 });
 
+test('NavigationSidebar: a drawer left open when the layout leaves it closes and does not reopen by itself below the breakpoint; a controlled one reports the close', async () => {
+  media.set(COMPACT_QUERY, true);
+  const changes = [];
+  const { unmount } = render(sidebarApp({ onDrawerOpenChange: (open) => changes.push(open) }));
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Navigation öffnen' }));
+  assert.ok(screen.getByRole('dialog', { name: 'Postfächer' }), 'open below the breakpoint');
+  await act(async () => media.set(COMPACT_QUERY, false));
+  assert.ok(screen.queryByRole('dialog') === null, 'wide: no drawer');
+  assert.ok(screen.getByRole('navigation', { name: 'Postfächer' }), 'wide: the sidebar');
+  await act(async () => media.set(COMPACT_QUERY, true));
+  await frame();
+  assert.ok(screen.queryByRole('dialog') === null, 'compact again: the drawer stays closed');
+  assert.equal(screen.getByRole('button', { name: 'Navigation öffnen' }).getAttribute('aria-expanded'), 'false');
+  assert.deepEqual(changes, [true, false], 'the close is reported once');
+  unmount();
+  // Controlled: the app hears onDrawerOpenChange(false) and closes it; a controlled drawer that the app keeps
+  // open is the app's decision.
+  const reported = [];
+  function App() {
+    const [open, setOpen] = React.useState(true);
+    return sidebarApp({ isDrawerOpen: open, onDrawerOpenChange: (o) => { reported.push(o); setOpen(o); } });
+  }
+  render(h(App));
+  assert.ok(screen.getByRole('dialog', { name: 'Postfächer' }), 'controlled: open');
+  await act(async () => media.set(COMPACT_QUERY, false));
+  assert.deepEqual(reported, [false], 'leaving the drawer reports the close');
+  await act(async () => media.set(COMPACT_QUERY, true));
+  await frame();
+  assert.ok(screen.queryByRole('dialog') === null, 'controlled: closed when it comes back');
+  assert.deepEqual(reported, [false]);
+});
+
+test('NavigationSidebar: the drawer keeps its content clear of the top, bottom and left safe areas', () => {
+  const css = readFileSync(new URL('../ui/pklnx-ui.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.pklnx-drawer__dialog \{([^}]*)\}/);
+  assert.ok(rule, 'the drawer dialog rule');
+  for (const side of ['top', 'bottom', 'left']) assert.match(rule[1], new RegExp(`env\\(safe-area-inset-${side}`), `pads safe-area-inset-${side}`);
+});
+
 test('NavigationSidebar: the built-in labels are German under de-DE and English under en-US; props override them', async () => {
   const drawer = (locale, props = {}) => h(ui.I18nProvider, { locale }, h(ui.NavigationSidebar, { 'aria-label': 'Nav', presentation: 'drawer', defaultDrawerOpen: true, ...props }, h(ui.NavigationSection, { title: 'Mail' }, h(ui.NavigationLink, { href: '#a' }, 'A'))));
   for (const [locale, props, open, close] of [['de-DE', {}, 'Navigation öffnen', 'Schließen'], ['en-US', {}, 'Open navigation', 'Close'], ['fr-FR', {}, 'Open navigation', 'Close'], ['de-DE', { openLabel: 'Menü', closeLabel: 'Zu' }, 'Menü', 'Zu']]) {
@@ -451,19 +503,21 @@ test('AppHeader: a banner landmark with the brand, the search and the actions in
 
 test('refs reach the elements of the navigation components on React 18.3', () => {
   assert.match(React.version, /^18\./);
-  const refs = Object.fromEntries(['list', 'item', 'tabs', 'tabList', 'nav', 'link', 'section', 'card', 'avatar', 'header'].map((k) => [k, React.createRef()]));
+  const refs = Object.fromEntries(['list', 'listSection', 'item', 'tabs', 'tabList', 'tabPanel', 'nav', 'link', 'section', 'card', 'avatar', 'header'].map((k) => [k, React.createRef()]));
   render(de(h('div', null,
-    h(ui.List, { ref: refs.list, 'aria-label': 'Ordner' }, h(ui.ListItem, { ref: refs.item, id: 'a' }, 'A')),
-    h(ui.Tabs, { ref: refs.tabs }, h(ui.TabList, { ref: refs.tabList, 'aria-label': 'Ansicht' }, h(ui.Tab, { id: 't' }, 'T')), h(ui.TabPanel, { id: 't' }, 'P')),
+    h(ui.List, { ref: refs.list, 'aria-label': 'Ordner' }, h(ui.ListSection, { ref: refs.listSection, title: 'Postfächer' }, h(ui.ListItem, { ref: refs.item, id: 'a' }, 'A'))),
+    h(ui.Tabs, { ref: refs.tabs }, h(ui.TabList, { ref: refs.tabList, 'aria-label': 'Ansicht' }, h(ui.Tab, { id: 't' }, 'T')), h(ui.TabPanel, { ref: refs.tabPanel, id: 't' }, 'P')),
     h(ui.NavigationSidebar, { ref: refs.nav, 'aria-label': 'Nav', presentation: 'sidebar' }, h(ui.NavigationSection, { ref: refs.section, title: 'Mail' }, h(ui.NavigationLink, { ref: refs.link, href: '#a' }, 'A'))),
     h(ui.AccountSwitcher, { ref: refs.card, accounts: ACCOUNTS }),
     h(ui.Avatar, { ref: refs.avatar, name: 'A B' }),
     h(ui.AppHeader, { ref: refs.header }),
   )));
   same(refs.list.current, screen.getByRole('grid'), 'List');
+  same(refs.listSection.current, screen.getByRole('rowgroup'), 'ListSection');
   same(refs.item.current, screen.getByRole('row', { name: 'A' }), 'ListItem');
   same(refs.tabs.current, document.querySelector('.pklnx-tabs'), 'Tabs');
   same(refs.tabList.current, screen.getByRole('tablist'), 'TabList');
+  same(refs.tabPanel.current, screen.getByRole('tabpanel'), 'TabPanel');
   same(refs.nav.current, screen.getByRole('navigation'), 'NavigationSidebar');
   same(refs.section.current, document.querySelector('.pklnx-sidebar-section'), 'NavigationSection');
   same(refs.link.current, screen.getByRole('link', { name: 'A' }), 'NavigationLink');

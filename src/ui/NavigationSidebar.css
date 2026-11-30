@@ -8,7 +8,9 @@
    keyboard ring is `on-selected` (`focus` on `selected` is 2.95 in dark), every other link's ring the inset
    `focus` ring of rows.
    The drawer (below `compact`): the scrim over the page, the panel from the left (`surface`, the sidebar's
-   width, at most the viewport less 40px, shadow-dialog), a close button at its top. */
+   width, at most the viewport less 40px, shadow-dialog), a close button at its top. Its content keeps clear of
+   the safe areas at the top, the bottom (the home indicator, as the sheet) and the left (the notch in
+   landscape); the panel's surface reaches the edges and is wider by the left safe area. */
 .pklnx-sidebar {
   box-sizing: border-box;
   display: flex;
@@ -128,7 +130,7 @@
   left: 0;
   box-sizing: border-box;
   display: flex;
-  width: var(--pklnx-size-sidebar);
+  width: calc(var(--pklnx-size-sidebar) + env(safe-area-inset-left, 0px));
   max-width: calc(100vw - 40px);
   background-color: var(--pklnx-surface);
   color: var(--pklnx-text);
@@ -151,7 +153,7 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   outline: none;
 }
 .pklnx-drawer__header {

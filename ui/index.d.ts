@@ -267,7 +267,7 @@ export interface TabPanelProps { id: Key; children: React.ReactNode; shouldForce
 export declare function TabPanel(props: TabPanelProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
 
 export type SidebarPresentation = 'auto' | 'sidebar' | 'drawer';
-/** NavigationSidebar: a `<nav>` landmark with NavigationSections of NavigationLinks; below 640px (`presentation="auto"`, the default) a drawer from the left, opened by its button. Needs `aria-label`. The ref reaches the `<nav>`. */
+/** NavigationSidebar: a `<nav>` landmark with NavigationSections of NavigationLinks; below 640px (`presentation="auto"`, the default) a drawer from the left, opened by its button. Needs `aria-label`. The ref reaches the `<nav>` in the sidebar layout and while the drawer is open; it is `null` while the drawer is closed (the `<nav>` is mounted only inside the open drawer). */
 export interface NavigationSidebarProps {
   children: React.ReactNode;
   'aria-label': string;

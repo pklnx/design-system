@@ -37,9 +37,9 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // popover), SelectItem 56 970, Checkbox 51 774, RadioGroup 32 403, Radio 41 227, Switch 45 202, the whole
 // library 275 823 (budget 233 000 -> 304 000); every other export unchanged.
 // Part 5 measured: List 124 292, ListSection 19 026, ListItem 95 462 (React Aria's grid list), Tabs 46 528,
-// TabList 48 365, Tab 49 007, TabPanel 30 640, NavigationSidebar 86 962 (with its drawer on React Aria's Modal,
-// a Button and two icons), NavigationSection 1 156, NavigationLink 35 087, AccountSwitcher 169 217 (with the
-// Menu of part 3), Avatar 1 039, AppHeader 1 081, the whole library 328 558 (budget 304 000 -> 362 000). The
+// TabList 48 365, Tab 49 007, TabPanel 30 640, NavigationSidebar 87 053 (with its drawer on React Aria's Modal,
+// a Button and two icons), NavigationSection 1 183, NavigationLink 35 116, AccountSwitcher 169 208 (with the
+// Menu of part 3), Avatar 1 039, AppHeader 1 081, the whole library 328 636 (budget 304 000 -> 362 000). The
 // strings of part 5 in strings.js: AppearanceSwitch 54 330, Dialog 101 117, within their budgets; every
 // other export unchanged.
 const BUDGETS = {
@@ -96,8 +96,8 @@ const NAMED_ICON_BUDGET = 6000;
 // PR. When the measured size + 10 % would pass CSS_CAP but the measured size is still under it, the part
 // sets CSS_BUDGET = CSS_CAP and says so in its PR body; when the measured size passes CSS_CAP, the part
 // stops and asks for a plan revision.
-// Part 5 measured: 37 261 (as shipped 42 519, gzip of the minified file 4 273); budget 26 000 -> 41 000.
-export const CSS_BUDGET = 41000;
+// Part 5 measured: 37 359 (as shipped 42 620, gzip of the minified file 4 289); budget 26 000 -> 42 000.
+export const CSS_BUDGET = 42000;
 export const CSS_CAP = 80000;
 export const cssSize = (css) => Buffer.byteLength(esbuild.transformSync(css, { loader: 'css', minify: true }).code);
 export const cssOverBudget = (css, budget = CSS_BUDGET) => cssSize(css) > budget;
