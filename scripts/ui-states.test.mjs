@@ -17,7 +17,13 @@
 //     link everything is `on-selected`, the keyboard ring too (SELECTED_RINGS: `focus` on `selected` is 2.95
 //     in dark); a selected row is told apart by weight 600 as well (its fill is below 3:1 against the
 //     list); the header's labels lie on `header@ground`, and its actions under the pointer on highlight over
-//     it (a translucent over a translucent, computed in its own test).
+//     it (a translucent over a translucent, computed in its own test);
+//   - part 6: a tag is `tag` on its opaque `tag-fill`, a selected one `on-accent` on the `accent` (3:1 and more
+//     against the grounds and an unselected tag); the status word and icon of a notification (on its own
+//     `surface`) and of a toast (on its own `surface-raised`) are in the status colour; the progress bar and
+//     the spinner's arc are `accent` on their `fill` track and the grounds around; a toast's keyboard ring is
+//     inset (what lies behind a toast is unknown), and so is the ring every toast draws while the region
+//     itself has the keyboard focus (F6). Skeleton shapes are exempt (hidden, plan A5).
 // Every state rule of the stylesheet is in the table, so a new state cannot go unchecked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -95,6 +101,12 @@ const ROW_HOVER = ['highlight@surface'];
 const ROW_SELECTED = ['selected'];
 const MESSAGE_SELECTED = ['accent-subtle@surface'];
 const HEADER = ['header@ground'];
+// Part 6. A notification brings its own surface, a toast its own surface-raised (both opaque).
+const NOTE = ['surface'];
+const TOAST = ['surface-raised'];
+const STATUS_COLOURS = { info: 'accent', success: 'success', warning: 'warning', danger: 'danger' };
+// The status word of a notification or a toast: the base rule, then the status's own (info has none).
+const statusChain = (base, part, status) => [`.${base}__${part}`, ...(status === 'info' ? [] : [`.${base}--${status} .${base}__${part}`])];
 const button = (v) => {
   const base = ['.pklnx-button', `.pklnx-button--${v}`];
   return [
@@ -186,6 +198,16 @@ const LABELS = [
   { name: 'AppHeader', state: 'default', chain: ['.pklnx-app-header'], containers: ['ground'] },
   // A plain Button in the header's actions (its default label; under the pointer: its own test below).
   { name: 'Button plain in the AppHeader', state: 'default', chain: ['.pklnx-button', '.pklnx-button--plain'], containers: HEADER },
+  // Part 6: feedback. A tag brings its own opaque tag-fill (accent when selected); the status word is in the
+  // status colour; the value of a progress bar is text-secondary on the grounds around it. The close button of
+  // a notification and a toast is a plain Button (its rows above cover surface and surface-raised).
+  { name: 'Tag', state: 'default', chain: ['.pklnx-tag'], containers: ON },
+  { name: 'Tag', state: 'selected', chain: ['.pklnx-tag', '.pklnx-tag[data-selected]'], containers: ON },
+  { name: 'Notification', state: 'default', chain: ['.pklnx-notification'], containers: ['ground'] },
+  ...Object.keys(STATUS_COLOURS).map((st) => ({ name: `Notification status word (${st})`, state: 'default', chain: statusChain('pklnx-notification', 'status', st), containers: NOTE })),
+  { name: 'Toast', state: 'default', chain: ['.pklnx-toast'], containers: ['ground'] },
+  ...Object.keys(STATUS_COLOURS).map((st) => ({ name: `Toast status word (${st})`, state: 'default', chain: statusChain('pklnx-toast', 'status', st), containers: TOAST })),
+  { name: 'ProgressBar value', state: 'default', chain: ['.pklnx-progress__value'], containers: ON },
 ];
 // Focus rings: outside on controls, on the grounds around the control; inset on rows, on the row's own
 // ground (a menu item with keyboard focus is also data-focused, so it lies on its highlight).
@@ -230,6 +252,15 @@ const FOCUS = [
   { name: 'AccountSwitcher', selector: '.pklnx-account-switcher[data-focus-visible]', containers: ON },
   { name: 'Button in the AppHeader', selector: '.pklnx-button[data-focus-visible]', containers: HEADER },
   { name: 'SearchField in the AppHeader', selector: '.pklnx-search-field__box[data-focus-within]', containers: HEADER },
+  // Part 6. A tag is a control (outside); a toast floats over whatever the page shows, so its ring is inset on its
+  // own surface-raised.
+  { name: 'Tag', selector: '.pklnx-tag[data-focus-visible]', containers: ON, beyond: [
+    // A neighbouring tag: its tag-fill, or the accent when it is selected.
+    { name: 'the gap between tags', selector: '.pklnx-tag-group__list', prop: 'gap', grounds: ['tag-fill', 'accent'] },
+  ] },
+  { name: 'Toast', selector: '.pklnx-toast[data-focus-visible]', containers: TOAST, inset: true },
+  // The region itself after F6: it has no ground of its own, so each toast draws the inset ring.
+  { name: 'ToastRegion', selector: '.pklnx-toast-region[data-focus-visible] .pklnx-toast', containers: TOAST, inset: true },
 ];
 // The keyboard ring of a `selected` row and of the current link (plan A5, "State rules"): inset, in
 // `on-selected`, never `focus` (dark `focus` on `selected` is 2.95). `chain` is the ring's rules in cascade order.
@@ -247,6 +278,10 @@ const SELECTED = [
   { name: 'List row', selector: '.pklnx-list--default .pklnx-list-item[data-selected]', around: 'surface', cue: [['font-weight', 'var(--pklnx-row-font-weight-selected)']] },
   { name: 'List row (message)', selector: '.pklnx-list--message .pklnx-list-item[data-selected]', around: 'surface', cue: [['font-weight', 'var(--pklnx-row-font-weight-selected)']] },
   { name: 'Sidebar link', selector: '.pklnx-sidebar-link[aria-current="page"]', around: 'surface', cue: [['font-weight', 'var(--pklnx-row-font-weight-selected)']] },
+  // Part 6: a selected tag is filled with the accent, 3:1 and more against the grounds and an unselected tag.
+  { name: 'Tag', selector: '.pklnx-tag[data-selected]', around: 'ground', cue: [] },
+  { name: 'Tag', selector: '.pklnx-tag[data-selected]', around: 'surface', cue: [] },
+  { name: 'Tag', selector: '.pklnx-tag[data-selected]', around: 'tag-fill', cue: [] },
 ];
 // Selected states told apart by a mark alone (no fill): the mark is hidden by default and shown when
 // selected; its colour is a label of LABELS above.
@@ -256,7 +291,8 @@ const MARKS = [
 ];
 // (The check mark of a chosen Select option and of a checkbox are drawn only in that state: ui-forms.)
 const DISABLED = ['.pklnx-button[data-disabled]', '.pklnx-segment[data-disabled]', '.pklnx-menu-item[data-disabled]', '.pklnx-field[data-disabled]', '.pklnx-select-item[data-disabled]', '.pklnx-checkbox[data-disabled]', '.pklnx-radio[data-disabled]', '.pklnx-switch[data-disabled]',
-  '.pklnx-list-item[data-disabled]', '.pklnx-tab[data-disabled]', '.pklnx-sidebar-link[data-disabled]', '.pklnx-account-switcher[data-disabled]'];
+  '.pklnx-list-item[data-disabled]', '.pklnx-tab[data-disabled]', '.pklnx-sidebar-link[data-disabled]', '.pklnx-account-switcher[data-disabled]',
+  '.pklnx-tag[data-disabled]'];
 // Boundaries and fills of part 4 (Q-P4: 3:1 for every field, the search field included; plan A5): the colour
 // `prop` of the chain holds 3:1 on every ground next to it, a FOUNDATION_PAIRS pair. A boundary
 // (border-color) lies between the control's own ground (its background-color, when it has one) and the
@@ -301,6 +337,13 @@ const GRAPHICS = [
   { name: 'Sidebar link icon', state: 'current', chain: ['.pklnx-sidebar-link__icon', '.pklnx-sidebar-link[aria-current="page"] .pklnx-sidebar-link__icon'], prop: 'color', containers: ROW_SELECTED },
   { name: 'AccountSwitcher chevron', state: 'default', chain: ['.pklnx-account-switcher__chevron'], prop: 'color', containers: [...LIST, ...ROW_HOVER] },
   { name: 'AccountSwitcher tile', state: 'default', chain: ['.pklnx-account-switcher__tile'], prop: 'background-color', containers: LIST },
+  // Part 6. The status icons (the word next to them says the same); the selected tag's fill; the progress bar on
+  // its track and, at its edges, on the grounds around it; the spinner's arc on its ring and the grounds.
+  ...Object.keys(STATUS_COLOURS).map((st) => ({ name: `Notification status icon (${st})`, state: 'default', chain: statusChain('pklnx-notification', 'icon', st), prop: 'color', containers: NOTE })),
+  ...Object.keys(STATUS_COLOURS).map((st) => ({ name: `Toast status icon (${st})`, state: 'default', chain: statusChain('pklnx-toast', 'icon', st), prop: 'color', containers: TOAST })),
+  { name: 'Tag fill', state: 'selected', chain: ['.pklnx-tag', '.pklnx-tag[data-selected]'], prop: 'background-color', containers: ON },
+  { name: 'ProgressBar bar', state: 'default', chain: ['.pklnx-progress__bar'], prop: 'background-color', containers: ['fill', ...ON] },
+  { name: 'Spinner arc', state: 'default', chain: ['.pklnx-spinner__arc'], prop: 'stroke', containers: ['fill', ...ON] },
 ];
 // State rules that set no colour (what hides the clear button of an empty search field; a disabled radio in a
 // disabled group, which the group already draws at the disabled opacity; Carbon's invalid outline taken off the
@@ -334,7 +377,7 @@ function labelProblems(rulesIn, table = LABELS) {
 }
 
 test('ui-states: every label of every component state holds 4.5:1 in both themes and is a FOUNDATION_PAIRS pair', () => {
-  assert.equal(LABELS.length, 87);
+  assert.equal(LABELS.length, 100);
   assert.deepEqual(labelProblems(rules), []);
 });
 
@@ -428,6 +471,19 @@ test('ui-states: the label pairs are the ones the plan names (A5, "Button varian
     'Avatar default: on-accent on accent',
     'AppHeader default: text on header@ground',
     'Button plain in the AppHeader default: accent on header@ground',
+    'Tag default: tag on tag-fill',
+    'Tag selected: on-accent on accent',
+    'Notification default: text on surface',
+    'Notification status word (info) default: accent on surface',
+    'Notification status word (success) default: success on surface',
+    'Notification status word (warning) default: warning on surface',
+    'Notification status word (danger) default: danger on surface',
+    'Toast default: text on surface-raised',
+    'Toast status word (info) default: accent on surface-raised',
+    'Toast status word (success) default: success on surface-raised',
+    'Toast status word (warning) default: warning on surface-raised',
+    'Toast status word (danger) default: danger on surface-raised',
+    'ProgressBar value default: text-secondary on ground, surface, surface-raised',
   ]);
 });
 
@@ -479,6 +535,9 @@ test('ui-states: controls draw the focus ring outside and rows inset, in `focus`
     'AccountSwitcher: ground, surface, surface-raised',
     'Button in the AppHeader: header@ground',
     'SearchField in the AppHeader: header@ground',
+    'Tag: ground, surface, surface-raised',
+    'Toast: surface-raised',
+    'ToastRegion: surface-raised',
   ]);
   // The checker against the layout of issue 119: a 2px gap puts the ring on a selected neighbour.
   const css = read('ui/pklnx-ui.css');
@@ -587,6 +646,8 @@ const RING_ROOM = [
   { name: 'Dialog actions', selector: '.pklnx-dialog__actions', prop: 'gap' },
   { name: 'Dialog header (title, close button)', selector: '.pklnx-dialog__header', prop: 'gap' },
   { name: 'Dialog body', selector: '.pklnx-dialog__body', prop: 'padding' },
+  // Part 6: tags side by side.
+  { name: 'Tags', selector: '.pklnx-tag-group__list', prop: 'gap' },
 ];
 const px = (value) => {
   const token = tokenOf(value);
@@ -641,6 +702,17 @@ test('ui-states: icons, chevrons and indicators of the navigation hold 3:1 on ev
     'Sidebar link icon current: on-selected on selected',
     'AccountSwitcher chevron default: text-secondary on surface, highlight@surface',
     'AccountSwitcher tile default: accent on surface',
+    'Notification status icon (info) default: accent on surface',
+    'Notification status icon (success) default: success on surface',
+    'Notification status icon (warning) default: warning on surface',
+    'Notification status icon (danger) default: danger on surface',
+    'Toast status icon (info) default: accent on surface-raised',
+    'Toast status icon (success) default: success on surface-raised',
+    'Toast status icon (warning) default: warning on surface-raised',
+    'Toast status icon (danger) default: danger on surface-raised',
+    'Tag fill selected: accent on ground, surface, surface-raised',
+    'ProgressBar bar default: accent on fill, ground, surface, surface-raised',
+    'Spinner arc default: accent on fill, ground, surface, surface-raised',
   ]);
   // The indicator shows only on the selected tab, and it is 2px high.
   assert.equal(effective(rules, ['.pklnx-tab::after'], 'background-color'), 'transparent');

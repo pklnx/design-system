@@ -11,7 +11,7 @@
 //     of project/components/index.d.ts (the part of the declarations that is on window.Pklnx)
 // No file access here.
 
-export const UI_CSS_ORDER = ['base.css', 'Icon.css', 'Button.css', 'Card.css', 'SegmentedControl.css', 'Popover.css', 'Menu.css', 'Dialog.css', 'Field.css', 'SearchField.css', 'Select.css', 'Checkbox.css', 'RadioGroup.css', 'Switch.css', 'List.css', 'Tabs.css', 'NavigationSidebar.css', 'AccountSwitcher.css', 'Avatar.css', 'AppHeader.css'];
+export const UI_CSS_ORDER = ['base.css', 'Icon.css', 'Button.css', 'Card.css', 'SegmentedControl.css', 'Popover.css', 'Menu.css', 'Dialog.css', 'Field.css', 'SearchField.css', 'Select.css', 'Checkbox.css', 'RadioGroup.css', 'Switch.css', 'List.css', 'Tabs.css', 'NavigationSidebar.css', 'AccountSwitcher.css', 'Avatar.css', 'AppHeader.css', 'Tag.css', 'Notification.css', 'Toast.css', 'ProgressBar.css', 'Spinner.css', 'Skeleton.css'];
 export const UI_BARE_IMPORTS = ['react', 'react/jsx-runtime', 'react-dom', 'react-aria-components'];
 export const DTS_PACKAGE_ONLY = '// --- package only (not on window.Pklnx) ---';
 export const DTS_BLOCK_START = '// --- generated from src/ui/index.d.ts ---';

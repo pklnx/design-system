@@ -323,7 +323,7 @@ test('ui/: every forwardRef and memo call carries /* @__PURE__ */, so bundlers d
     calls += [...code.matchAll(/\/\* @__PURE__ \*\/ forwardRef\(/g)].length;
     assert.deepEqual(purityProblems(code, f), [], f);
   }
-  assert.equal(calls, 28, 'PopoverSurface, Popover, Menu, MenuItem, MenuSection, MenuSeparator, Dialog; TextField, SearchField, Select, SelectItem, Checkbox, RadioGroup, Radio, Switch; List, ListSection, ListItem, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader');
+  assert.equal(calls, 36, 'PopoverSurface, Popover, Menu, MenuItem, MenuSection, MenuSeparator, Dialog; TextField, SearchField, Select, SelectItem, Checkbox, RadioGroup, Radio, Switch; List, ListSection, ListItem, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader; TagGroup, Tag, Notification, ToastRegion, ProgressBar, Spinner, Skeleton, SkeletonShape');
   // The checker itself: esbuild's two spellings pass, a bare call, React.memo and a second call on one line fail.
   assert.deepEqual(purityProblems('const A = /* @__PURE__ */ forwardRef(f);\nconst B = /*#__PURE__*/ memo(g);\nconst C = useMemo(h);', 'f'), []);
   assert.deepEqual(purityProblems('const A = forwardRef(f);\nconst B = React.memo(g); const C = /* @__PURE__ */ memo(h), D = memo (i);', 'f'), [

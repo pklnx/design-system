@@ -1,0 +1,66 @@
+/* Notification (plan, part 6; A5): an inline message on its own `surface`, with a 1px `separator` hairline
+   (so it also stands out on a surface), radius-l, padding 12px 14px, gap 10px, `pklnx-control` type. The
+   status icon (20px) and the status word (weight 600) are in the status colour: `accent` for info,
+   `success`, `warning`, `danger` (4.5:1 on surface, FOUNDATION_PAIRS; the icon 3:1); the message is
+   `text`. The action and the close button (a plain Button, 36px) sit at the end; the close button reaches
+   6px into the padding, so the notification keeps its height, and its outside focus ring (4px) stays on the
+   notification's own surface. */
+.pklnx-notification {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pklnx-space-10);
+  min-width: 0;
+  padding: var(--pklnx-space-12) var(--pklnx-space-14);
+  border: 1px solid var(--pklnx-separator);
+  border-radius: var(--pklnx-radius-l);
+  background-color: var(--pklnx-surface);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+}
+.pklnx-notification__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--pklnx-accent);
+}
+.pklnx-notification__icon > .pklnx-icon {
+  width: var(--pklnx-size-icon);
+  height: var(--pklnx-size-icon);
+}
+.pklnx-notification__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pklnx-notification__status {
+  color: var(--pklnx-accent);
+  font-weight: var(--pklnx-control-font-weight-label);
+}
+.pklnx-notification--success .pklnx-notification__icon,
+.pklnx-notification--success .pklnx-notification__status {
+  color: var(--pklnx-success);
+}
+.pklnx-notification--warning .pklnx-notification__icon,
+.pklnx-notification--warning .pklnx-notification__status {
+  color: var(--pklnx-warning);
+}
+.pklnx-notification--danger .pklnx-notification__icon,
+.pklnx-notification--danger .pklnx-notification__status {
+  color: var(--pklnx-danger);
+}
+.pklnx-notification__action {
+  display: flex;
+  flex: none;
+  align-self: center;
+  gap: var(--pklnx-space-8);
+  margin: calc(-1 * var(--pklnx-space-6)) 0;
+}
+.pklnx-notification__close {
+  flex: none;
+  margin: calc(-1 * var(--pklnx-space-8)) calc(-1 * var(--pklnx-space-6)) calc(-1 * var(--pklnx-space-8)) 0;
+}

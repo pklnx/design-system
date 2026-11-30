@@ -4,7 +4,8 @@
 //       adds no <style> and no <link> element and writes no `style` attribute (setAttribute), and the
 //       head holds the marker meta#react-aria-pressable-style; so does every overlay (part 3, the
 //       Select of part 4, the drawer and the AccountSwitcher's menu of part 5) opened from its trigger,
-//       operated and closed; a component rendered into another
+//       operated and closed; so does a toast (part 6) added to a mounted region, closed and added again; a
+//       component rendered into another
 //       document (an iframe's) puts the marker into that document. (React Aria's iOS scroll-lock <style>: ui-csp-ios.test.mjs.)
 //   (e) every exported component alone (issue 125; scripts/ui-fixtures.mjs, isolated): with only a bare React
 //       Aria pressable inside or next to it and no other library component (but the parts it always draws
@@ -231,7 +232,7 @@ test('ui-csp (a): every component, rendered and operated in a fresh document, ad
 });
 
 test('ui-csp (e): every exported component alone, with only a bare React Aria pressable and no other library component, sets the marker and adds no <style> (issue 125)', async () => {
-  const table = isolated(h, Aria);
+  const table = isolated(h, Aria, { createToastQueue: ui.createToastQueue });
   const icons = ICONS.map(iconComponentName);
   assert.deepEqual(Object.keys(ui).filter((n) => !icons.includes(n) && !Object.hasOwn(table, n) && !Object.hasOwn(ISOLATION_EXEMPT, n)), [], 'exports without a check of their own');
   assert.deepEqual([...Object.keys(table), ...Object.keys(ISOLATION_EXEMPT)].filter((n) => !(n in ui)), [], 'entries that are no export');
@@ -373,6 +374,31 @@ test('ui-csp (a): every overlay, opened from its trigger, operated with the keyb
     } finally {
       rec.stop();
     }
+  }
+});
+
+test('ui-csp (a): a toast added to a mounted, empty ToastRegion, focused, closed with the keyboard and added again, adds no <style> or <link> and writes no style attribute (part 6)', async () => {
+  freshHead();
+  const rec = recorder(document);
+  try {
+    const queue = ui.createToastQueue();
+    const { unmount } = render(h(ui.I18nProvider, { locale: 'de-DE' }, h(ui.ToastRegion, { queue })));
+    assert.ok(document.querySelector('.pklnx-toast-region') === null, 'empty: no region');
+    await act(async () => { queue.add({ status: 'warning', title: 'Speicher', description: 'Fast voll.' }); });
+    assert.ok(document.querySelector('.pklnx-toast') !== null, 'the toast');
+    const user = userEvent.setup();
+    await user.keyboard('{F6}');
+    await user.tab();
+    await user.tab();
+    await user.keyboard('{Enter}');
+    assert.ok(document.querySelector('.pklnx-toast') === null, 'closed');
+    await act(async () => { queue.add({ status: 'success', title: 'Gesendet' }); });
+    assert.deepEqual(rec.styles(), []);
+    assert.ok(document.head.querySelector(`meta#${MARKER_ID}`) !== null, 'the marker');
+    unmount();
+    assert.deepEqual(rec.styleWrites, [], 'setAttribute(\'style\', ...)');
+  } finally {
+    rec.stop();
   }
 });
 

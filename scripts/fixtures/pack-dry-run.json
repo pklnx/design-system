@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.3.0",
     "name": "@pklnx/design-system",
     "version": "0.3.0",
-    "size": 574968,
-    "unpackedSize": 839654,
-    "shasum": "7ee13af70a03abfae4866d0c5a649f138693f37e",
-    "integrity": "sha512-HtfLjsTKBqHecrGfE2ZeqXu1oM2RDbgZss7rW3zVGmOxf87R35hosCqylL1y5V+0kJSDPWGN6oqATAeO2eO/tA==",
+    "size": 582529,
+    "unpackedSize": 873696,
+    "shasum": "46a034a606325b275f22b3d71f363497de17c30e",
+    "integrity": "sha512-ZWVvRO/tVm0eUZvExbZyqP76vXPU+3JOsR1ofrFmLnu6XVxRvZ5HDiOuczfR3ejeMFHOM6kU5TvAEHiEHmNrcg==",
     "filename": "pklnx-design-system-0.3.0.tgz",
     "files": [
       {
@@ -21,7 +21,7 @@
       },
       {
         "path": "README.md",
-        "size": 72205,
+        "size": 76394,
         "mode": 420
       },
       {
@@ -31,7 +31,7 @@
       },
       {
         "path": "package.json",
-        "size": 2812,
+        "size": 2813,
         "mode": 420
       },
       {
@@ -166,12 +166,12 @@
       },
       {
         "path": "ui/index.d.ts",
-        "size": 33768,
+        "size": 40232,
         "mode": 420
       },
       {
         "path": "ui/index.js",
-        "size": 1705,
+        "size": 2127,
         "mode": 420
       },
       {
@@ -182,6 +182,11 @@
       {
         "path": "ui/internal/Field.js",
         "size": 1021,
+        "mode": 420
+      },
+      {
+        "path": "ui/internal/Status.js",
+        "size": 984,
         "mode": 420
       },
       {
@@ -215,13 +220,23 @@
         "mode": 420
       },
       {
+        "path": "ui/Notification.js",
+        "size": 1840,
+        "mode": 420
+      },
+      {
         "path": "ui/pklnx-ui.css",
-        "size": 42620,
+        "size": 52668,
         "mode": 420
       },
       {
         "path": "ui/Popover.js",
         "size": 1271,
+        "mode": 420
+      },
+      {
+        "path": "ui/ProgressBar.js",
+        "size": 1505,
         "mode": 420
       },
       {
@@ -245,8 +260,18 @@
         "mode": 420
       },
       {
+        "path": "ui/Skeleton.js",
+        "size": 2171,
+        "mode": 420
+      },
+      {
+        "path": "ui/Spinner.js",
+        "size": 1490,
+        "mode": 420
+      },
+      {
         "path": "ui/strings.js",
-        "size": 812,
+        "size": 1002,
         "mode": 420
       },
       {
@@ -260,12 +285,22 @@
         "mode": 420
       },
       {
+        "path": "ui/Tag.js",
+        "size": 1915,
+        "mode": 420
+      },
+      {
         "path": "ui/TextField.js",
         "size": 1395,
         "mode": 420
+      },
+      {
+        "path": "ui/Toast.js",
+        "size": 2823,
+        "mode": 420
       }
     ],
-    "entryCount": 51,
+    "entryCount": 58,
     "bundled": []
   }
 ]

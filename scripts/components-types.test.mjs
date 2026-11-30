@@ -80,9 +80,14 @@ test('every `export function` of components.jsx and every name it imports from u
   assert.equal(new Set(declaredFunctions(dts)).size, declaredFunctions(dts).length);
 });
 
-test('every declared function has a Props interface or type of the same name', () => {
+// A component (a capitalized name) declares its props; a function that is no component (createToastQueue of
+// #4 part 6) declares its options as `<Name>Options`, the name capitalized.
+test('every declared component has a Props interface or type of the same name, every other function an Options one', () => {
+  const functions = declaredFunctions(dts).filter((n) => /^[a-z]/.test(n));
+  assert.deepEqual(functions, ['createToastQueue'], 'the functions on window.Pklnx that are no component');
   for (const name of declaredFunctions(dts)) {
-    assert.match(dts, new RegExp(`^export (interface|type) ${name}Props\\b`, 'm'), `${name}: no \`export interface ${name}Props\``);
+    const type = /^[a-z]/.test(name) ? `${name[0].toUpperCase()}${name.slice(1)}Options` : `${name}Props`;
+    assert.match(dts, new RegExp(`^export (interface|type) ${type}\\b`, 'm'), `${name}: no \`export interface ${type}\``);
   }
 });
 

@@ -1,0 +1,18 @@
+<!-- @dsCard group="Feedback" height=260 subtitle="Accent bar on the fill track with label and value; a value label; indeterminate" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>ProgressBar</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.wrap{display:flex;flex-direction:column;gap:24px;padding:24px;max-width:460px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'wrap' },
+  h(P.ProgressBar, { label: 'Anhang hochladen', value: 40 }),
+  h(P.Card, null, h(P.ProgressBar, { label: 'Speicher', value: 4.2, maxValue: 5, valueLabel: '4,2 GB von 5 GB' })),
+  h(P.ProgressBar, { label: 'Postfach synchronisieren', isIndeterminate: true })
+)));
+</script>
+</body>
+</html>

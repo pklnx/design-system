@@ -1,0 +1,103 @@
+/* ToastRegion (plan, part 6; A5): a column of toasts at the bottom right, 16px from the edges, at most 380px
+   wide (below the compact breakpoint the full width less 16px on each side), above the page (z-index 200:
+   over the header and the drawer); the newest toast is the lowest, next to the corner (React Aria lists it
+   first, so the column is reversed). A toast is `surface-raised` with radius-xl and shadow-popover, padding
+   12px 14px, gap 10px, `pklnx-control` type: the status icon and word in the status colour (`accent` for
+   info, `success`, `warning`, `danger`; 4.5:1 on surface-raised, FOUNDATION_PAIRS), an optional title
+   (`text`, weight 600) and the description (`text`). The close button is a plain Button; it reaches 6px into
+   the padding, and its outside ring stays on the toast. Keyboard focus on a toast draws the inset ring of
+   rows on its own `surface-raised`; keyboard focus on the region itself (F6) draws that ring on every toast
+   (the region has no ground of its own: what lies behind it is unknown). A toast fades and rises in (duration-base; 0ms under reduced motion,
+   theme/pklnx.css). */
+.pklnx-toast-region {
+  position: fixed;
+  right: var(--pklnx-space-16);
+  bottom: var(--pklnx-space-16);
+  z-index: 200;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--pklnx-space-8);
+  width: min(380px, calc(100vw - 2 * var(--pklnx-space-16)));
+  outline: none;
+}
+.pklnx-toast {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pklnx-space-10);
+  padding: var(--pklnx-space-12) var(--pklnx-space-14);
+  border-radius: var(--pklnx-radius-xl);
+  background-color: var(--pklnx-surface-raised);
+  color: var(--pklnx-text);
+  box-shadow: var(--pklnx-shadow-popover);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  outline: none;
+  animation: pklnx-toast-in var(--pklnx-duration-base) var(--pklnx-ease);
+}
+@keyframes pklnx-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.pklnx-toast[data-focus-visible],
+.pklnx-toast-region[data-focus-visible] .pklnx-toast {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-toast__content {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: var(--pklnx-space-10);
+  min-width: 0;
+}
+.pklnx-toast__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--pklnx-accent);
+}
+.pklnx-toast__icon > .pklnx-icon {
+  width: var(--pklnx-size-icon);
+  height: var(--pklnx-size-icon);
+}
+.pklnx-toast__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pklnx-toast__title {
+  font-weight: var(--pklnx-control-font-weight-label);
+}
+.pklnx-toast__status {
+  color: var(--pklnx-accent);
+}
+.pklnx-toast--success .pklnx-toast__icon,
+.pklnx-toast--success .pklnx-toast__status {
+  color: var(--pklnx-success);
+}
+.pklnx-toast--warning .pklnx-toast__icon,
+.pklnx-toast--warning .pklnx-toast__status {
+  color: var(--pklnx-warning);
+}
+.pklnx-toast--danger .pklnx-toast__icon,
+.pklnx-toast--danger .pklnx-toast__status {
+  color: var(--pklnx-danger);
+}
+.pklnx-toast__close {
+  flex: none;
+  margin: calc(-1 * var(--pklnx-space-8)) calc(-1 * var(--pklnx-space-6)) calc(-1 * var(--pklnx-space-8)) 0;
+}
+
+/* compact: centred, the full width less 16px on each side. */
+@media (--pklnx-compact) {
+  .pklnx-toast-region {
+    left: var(--pklnx-space-16);
+    width: auto;
+  }
+}

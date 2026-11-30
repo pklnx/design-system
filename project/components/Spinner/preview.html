@@ -1,0 +1,20 @@
+<!-- @dsCard group="Feedback" height=160 subtitle="A turning accent arc for work of unknown length; 16, 20 and 32px; next to text" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Spinner</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.row{display:flex;gap:28px;align-items:center;padding:24px}.with{display:flex;gap:10px;align-items:center}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'row' },
+  h(P.Spinner, { size: 's' }),
+  h(P.Spinner),
+  h(P.Spinner, { size: 'l' }),
+  h('span', { className: 'with pklnx-control' }, h(P.Spinner, { 'aria-label': 'Nachrichten werden geladen' }), 'Nachrichten werden geladen …'),
+  h(P.Card, null, h(P.Spinner, { size: 'l' }))
+)));
+</script>
+</body>
+</html>

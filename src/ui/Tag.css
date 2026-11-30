@@ -1,0 +1,100 @@
+/* TagGroup and Tag (plan, part 6; A5): the group is a column with the field label (Field.css), the tags and
+   an optional description. The tags wrap in a row with 6px between them. A tag is a pill (radius-full),
+   24px high at least, padding 2px 10px (2px 4px 2px 10px with the remove button), `pklnx-footnote` type at
+   weight 600, `tag` on `tag-fill` (4.5:1 in both themes; tag-fill is opaque, so the tag reads on every row
+   and ground). A selected tag (with `selectionMode`) is filled with `accent`, its label and x `on-accent`
+   (4.5:1; the fill holds 4.5:1 and more on ground, surface and surface-raised). The remove button is an x in
+   the tag's colour, 18px; it is out of the tab order and takes no keyboard focus (Delete or Backspace
+   removes the focused tag), so it has no ring and no fill of its own. The focus ring lies outside the tag
+   (a control); 6px between tags keep it off the next one. Disabled: pklnx-opacity-disabled. On a touch
+   screen a tag is 32px high and its remove button 28px. */
+.pklnx-tag-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pklnx-space-6);
+  min-width: 0;
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+}
+.pklnx-tag-group__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pklnx-space-6);
+  outline: none;
+}
+.pklnx-tag {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pklnx-space-2);
+  min-height: 24px;
+  max-width: 100%;
+  padding: var(--pklnx-space-2) var(--pklnx-space-10);
+  border-radius: var(--pklnx-radius-full);
+  background-color: var(--pklnx-tag-fill);
+  color: var(--pklnx-tag);
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  line-height: var(--pklnx-footnote-line-height);
+  font-weight: var(--pklnx-control-font-weight-label);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+  cursor: default;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-tag[data-allows-removing] {
+  padding-right: var(--pklnx-space-4);
+}
+.pklnx-tag__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pklnx-tag[data-selected] {
+  background-color: var(--pklnx-accent);
+  color: var(--pklnx-on-accent);
+}
+.pklnx-tag[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-tag[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-tag__remove {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pklnx-radius-full);
+  background-color: transparent;
+  color: currentColor;
+  cursor: default;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-tag__remove > .pklnx-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Touch: 32px tags with a 28px remove button. */
+@media (pointer: coarse) {
+  .pklnx-tag {
+    min-height: 32px;
+  }
+  .pklnx-tag__remove {
+    width: 28px;
+    height: 28px;
+  }
+}

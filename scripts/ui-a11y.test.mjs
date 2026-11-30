@@ -17,8 +17,9 @@ import { iconComponentName } from './ui-build.mjs';
 const h = React.createElement;
 const ICONS = JSON.parse(readFileSync(new URL('../src/ui/icons.list.json', import.meta.url), 'utf8'));
 const NAMED_ICONS = ICONS.map(iconComponentName);
-// The roles a user operates or that name a group of controls.
-const ROLES = ['button', 'link', 'radio', 'radiogroup', 'checkbox', 'switch', 'textbox', 'searchbox', 'combobox', 'listbox', 'option', 'menu', 'menuitem', 'menuitemradio', 'menuitemcheckbox', 'tab', 'tablist', 'slider', 'spinbutton', 'grid', 'gridcell', 'row', 'treeitem', 'dialog', 'alertdialog', 'img', 'group', 'toolbar'];
+// The roles a user operates or that name a group of controls; a progress bar and a region (the toast region, a
+// landmark) need a name too.
+const ROLES = ['button', 'link', 'radio', 'radiogroup', 'checkbox', 'switch', 'textbox', 'searchbox', 'combobox', 'listbox', 'option', 'menu', 'menuitem', 'menuitemradio', 'menuitemcheckbox', 'tab', 'tablist', 'slider', 'spinbutton', 'grid', 'gridcell', 'row', 'treeitem', 'dialog', 'alertdialog', 'img', 'group', 'toolbar', 'progressbar', 'region'];
 const components = Object.keys(ui).filter((n) => /^[A-Z]/.test(n) && !NAMED_ICONS.includes(n)).sort();
 
 // Renders `element` with console.warn and console.error recorded; returns { container, logged }.
@@ -55,8 +56,9 @@ for (const [name, list] of Object.entries(fixtures(ui, h))) {
         count += all.length;
         assert.equal(named.length, all.length, `${name} fixture ${i}: ${all.length - named.length} of ${all.length} elements with role ${role} have no accessible name`);
       }
-      // A Card and an AppHeader hold what they are given; an icon or an avatar without a label is decorative and hidden.
-      assert.ok(count > 0 || ['Card', 'Icon', 'Avatar', 'AppHeader'].includes(name), `${name} fixture ${i}: no interactive element rendered`);
+      // A Card, an AppHeader and a loaded Skeleton hold what they are given; an icon or an avatar without a label is
+      // decorative and hidden; a Notification without an action is text in a live region; skeleton shapes are hidden.
+      assert.ok(count > 0 || ['Card', 'Icon', 'Avatar', 'AppHeader', 'Notification', 'Skeleton', 'SkeletonShape'].includes(name), `${name} fixture ${i}: no interactive element rendered`);
       for (const svg of baseElement.querySelectorAll('svg:not([aria-label])')) assert.equal(svg.getAttribute('aria-hidden'), 'true', `${name} fixture ${i}: an icon without a label is hidden`);
       assert.deepEqual(logged, [], `${name} fixture ${i}: logged`);
       unmount();
