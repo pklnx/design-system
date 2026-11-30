@@ -60,11 +60,13 @@ export function cssComments(css) {
   return comments;
 }
 
-// `css` without its comments, except the legal ones (`/*! … */`, kept as they are). A comment between
-// two non-whitespace characters becomes one space (in CSS a comment separates tokens: 1px/**/2px is two
-// values); a comment alone on its lines goes with those lines, and a blank line after it goes too when one
-// is already before it; a comment at the end of a line goes with the spaces before it. Strings and
-// unquoted url(…) are left alone (see cssComments). Throws on an unterminated comment.
+// `css` without its comments, except the legal ones (`/*! … */`, kept as they are). A comment alone on
+// its lines goes with those lines, and a blank line after it goes too when one is already before it; a
+// comment at the end of a line goes with the spaces before it; a comment next to whitespace goes, the
+// whitespace stays. A comment between two non-whitespace characters is refused (throws with its offset):
+// no replacement is neutral there (1px/**/2px is two values, .x/**/.y is one compound selector), so the
+// author moves it to its own line or after a `;`. Strings and unquoted url(…) are left alone (see
+// cssComments). Throws on an unterminated comment.
 export function stripCssComments(css) {
   let out = '';
   let at = 0;
@@ -86,7 +88,9 @@ export function stripCssComments(css) {
         }
       } else at = k;
     } else if (out === '' || /\s$/.test(out)) at = k;
-    else if (!/\s/.test(css[end])) out += ' ';
+    else if (!/\s/.test(css[end])) {
+      throw new Error(`css: a comment between two tokens at offset ${start}: ${JSON.stringify(css.slice(Math.max(0, start - 20), end + 20))}; put it on its own line or after a \`;\``);
+    }
   }
   return out + css.slice(at);
 }

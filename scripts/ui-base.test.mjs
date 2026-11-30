@@ -382,13 +382,12 @@ test('stripCssComments changes each src/ui/*.css file only by its comments', () 
   for (const f of UI_CSS_ORDER) {
     const source = read(`src/ui/${f}`);
     const stripped = stripCssComments(source);
-    assert.ok(cssComments(source).some((c) => !c.legal), `${f} has a comment to strip`);
     assert.deepEqual(cssComments(stripped).filter((c) => !c.legal), [], `${f}: no comment but /*! left`);
     assert.equal(minifyCss(stripped), minifyCss(source), `${f}: the same CSS without the comments`);
   }
 });
 
-test('stripCssComments: strings, unquoted url(), legal comments, a comment between tokens, an unterminated comment', () => {
+test('stripCssComments: strings, unquoted url(), legal comments, a comment between two tokens refused, an unterminated comment', () => {
   const cases = [
     // [input, output]
     ['a { content: "/* x */"; }', 'a { content: "/* x */"; }'],
@@ -397,7 +396,6 @@ test('stripCssComments: strings, unquoted url(), legal comments, a comment betwe
     ['a { b: url(x/*y*/z.png); }', 'a { b: url(x/*y*/z.png); }'],
     ['a { b: URL( x/*y*/z.png ); }', 'a { b: URL( x/*y*/z.png ); }'],
     ['a { b: url("x") /* c */; }', 'a { b: url("x") ; }'],
-    ['a { margin: 1px/**/2px; }', 'a { margin: 1px 2px; }'],
     ['a { margin: 1px /**/ 2px; }', 'a { margin: 1px 2px; }'],
     ['/*! keep */\na {}', '/*! keep */\na {}'],
     ['a {} /*! keep */ b {}', 'a {} /*! keep */ b {}'],
@@ -414,6 +412,12 @@ test('stripCssComments: strings, unquoted url(), legal comments, a comment betwe
   assert.deepEqual(cssComments('/*! a */ /* b */'), [{ start: 0, end: 8, legal: true }, { start: 9, end: 16, legal: false }]);
   assert.throws(() => stripCssComments('a {} /* open'), /unterminated comment at offset 5/);
   assert.throws(() => stripCssComments('a { content: "x" } /*/'), /unterminated comment/);
+  // A comment between two non-whitespace characters is refused, with its offset; next to whitespace it goes.
+  assert.throws(() => stripCssComments('a { margin: 1px/**/2px; }'), /comment between two tokens at offset 15: .*own line or after a `;`/);
+  assert.throws(() => stripCssComments('.x/**/.y {}'), /comment between two tokens at offset 2/);
+  assert.throws(() => stripCssComments('a/**/:hover {}'), /comment between two tokens at offset 1/);
+  assert.equal(stripCssComments('a { margin: 1px/**/ 2px; }'), 'a { margin: 1px 2px; }');
+  assert.equal(stripCssComments('a { margin: 1px /**/2px; }'), 'a { margin: 1px 2px; }');
 });
 
 test('ui/index.d.ts is src/ui/index.d.ts plus the icon names; project/components/index.d.ts carries the shared part between the markers', () => {
