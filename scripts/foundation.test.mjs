@@ -450,6 +450,19 @@ test('project/tokens.css carries the foundation as the page compiles it: colours
   ]);
 });
 
+test('project/tokens.css: no type class or @font-face declares a property as "undefined"', () => {
+  const t = parseCss(read('project/tokens.css'));
+  const classes = t.rules.filter((r) => r.selector.startsWith('.'));
+  assert.deepEqual(classes.map((r) => r.selector), json('project/tokens.json').type.groups.flatMap((g) => g.styles.map((st) => `.${st.name}`)), 'one class per type style');
+  const bad = [...classes.map((r) => [r.selector, r.decls]), ...t.atRules.map((a) => [`@${a.name}`, a.decls || []])]
+    .flatMap(([where, decls]) => decls.filter((d) => /\bundefined\b/.test(d.value)).map((d) => `${where} ${d.prop}: ${d.value}`));
+  assert.deepEqual(bad, [], 'a style without a value for a property gets no declaration for it');
+  // The two styles that have no value for one property: the declaration is left out, the others stay.
+  const props = (sel) => t.rules.find((r) => r.selector === sel).decls.map((d) => d.prop);
+  assert.deepEqual(props(`.${P('wordmark')}`), ['font-family', 'font-size', 'font-weight', 'letter-spacing']);
+  assert.deepEqual(props('.helper-text-01'), ['font-family', 'font-size', 'line-height', 'letter-spacing']);
+});
+
 // ---------------------------------------------------------------- fonts and licence
 
 test('the Inter files equal the @fontsource-variable/inter files, and the licence ships with them', () => {

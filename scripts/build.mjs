@@ -240,7 +240,10 @@ tcss += `:root, [data-theme="dark"] {\n${decl(themed('dark'))}\n}\n[data-theme="
 tcss += `:root {\n${decl({ ...flat(spacing), ...flat(size), ...flat(radius), ...flat(blur), ...flat(opacity), ...Object.fromEntries(Object.entries(typeTokens.families).map(([k, v]) => [`font-${k}`, v])) })}\n}\n`;
 for (const g of typeTokens.groups) for (const s of g.styles) {
   const fam = s.family || g.family;
-  tcss += `.${s.name} { font-family: var(--font-${fam}); font-size: ${s.fontSize}; line-height: ${s.lineHeight}; font-weight: ${s.fontWeight};${s.letterSpacing ? ` letter-spacing: ${s.letterSpacing};` : ''} }\n`;
+  // A style without a value for a property (the wordmark has no line height, Carbon's helper-text-01 no
+  // weight) gets no declaration for it, rather than "undefined".
+  const props = [['font-family', `var(--font-${fam})`], ['font-size', s.fontSize], ['line-height', s.lineHeight], ['font-weight', s.fontWeight], ['letter-spacing', s.letterSpacing || undefined]];
+  tcss += `.${s.name} { ${props.filter(([, v]) => v != null).map(([k, v]) => `${k}: ${v};`).join(' ')} }\n`;
 }
 for (const f of typeTokens.fonts) tcss += `@font-face { font-family: "${f.family}"; src: url("${f.file}") format("woff2"); font-weight: ${f.weight}; font-style: ${f.style || 'normal'}; font-display: swap;${f.unicodeRange ? ` unicode-range: ${f.unicodeRange};` : ''} }\n`;
 write(P('project/tokens.css'), tcss);
