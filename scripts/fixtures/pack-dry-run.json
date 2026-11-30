@@ -1,13 +1,13 @@
 [
   {
-    "id": "@pklnx/design-system@0.3.0",
+    "id": "@pklnx/design-system@0.4.0",
     "name": "@pklnx/design-system",
-    "version": "0.3.0",
-    "size": 588718,
-    "unpackedSize": 909670,
-    "shasum": "a5c1e51970e58a498782805b249792359943db68",
-    "integrity": "sha512-u2ot2cbuBi+pKCLZk8ykK475aUJonSauDTnohCgHgapbUJ6mzG6Htqx4tgRo7n3Awa3qKl+qDimkFQxEYgIttA==",
-    "filename": "pklnx-design-system-0.3.0.tgz",
+    "version": "0.4.0",
+    "size": 588804,
+    "unpackedSize": 910172,
+    "shasum": "41e93c5ea3d5caac795e1ff36f95564f8b61ae3b",
+    "integrity": "sha512-u9uJOz3KJDLq+U17Pzfcd2whtzNbG9d96pyb1lYC/Nwo3dg28DLvJXsZTjfggpUTWWYTOZYzqca/Mfjm7r9/AQ==",
+    "filename": "pklnx-design-system-0.4.0.tgz",
     "files": [
       {
         "path": "LICENSE",
@@ -21,12 +21,12 @@
       },
       {
         "path": "README.md",
-        "size": 80940,
+        "size": 81007,
         "mode": 420
       },
       {
         "path": "THIRD_PARTY_NOTICES.md",
-        "size": 54385,
+        "size": 54447,
         "mode": 420
       },
       {
@@ -231,7 +231,7 @@
       },
       {
         "path": "ui/pklnx-ui.css",
-        "size": 65964,
+        "size": 66160,
         "mode": 420
       },
       {
@@ -276,7 +276,7 @@
       },
       {
         "path": "ui/strings.js",
-        "size": 1059,
+        "size": 1105,
         "mode": 420
       },
       {
@@ -286,7 +286,7 @@
       },
       {
         "path": "ui/Table.js",
-        "size": 4144,
+        "size": 4275,
         "mode": 420
       },
       {
