@@ -48,7 +48,10 @@ function withDir(fn) {
   return Promise.resolve(fn(dir)).finally(() => rmSync(dir, { recursive: true, force: true }));
 }
 
-// A tarball like npm pack writes it: package/package.json (and a file), gzip.
+// A tarball like npm pack writes it: package/package.json (and a file), gzip. Deterministic, as
+// npm pack is: fixed entry times, owners and order, and gzip without a name or time, so the same
+// content gives the same bytes (and integrity) whenever it is packed.
+const TAR_FIXED = ['--sort=name', '--mtime=@0', '--owner=0', '--group=0', '--numeric-owner', '--use-compress-program=gzip -n'];
 async function makeTarball(dir, manifest, file = `pklnx-design-system-${manifest.version}.tgz`) {
   const src = path.join(dir, 'src');
   mkdirSync(path.join(src, 'package'), { recursive: true });
@@ -56,7 +59,7 @@ async function makeTarball(dir, manifest, file = `pklnx-design-system-${manifest
   writeFileSync(path.join(src, 'package', 'README.md'), `# ${manifest.name} ${manifest.version}\n`);
   const dist = path.join(dir, 'dist');
   mkdirSync(dist, { recursive: true });
-  await run('tar', ['-czf', path.join(dist, file), '-C', src, 'package']);
+  await run('tar', [...TAR_FIXED, '-cf', path.join(dist, file), '-C', src, 'package']);
   return { dist, file, bytes: readFileSync(path.join(dist, file)) };
 }
 
