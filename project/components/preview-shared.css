@@ -1,0 +1,5 @@
+/* Shared by every components/<Name>/preview.html: the page the preview is drawn on.
+   Linked with <link rel="stylesheet" href="../preview-shared.css"> in the <head>. */
+body{margin:0;background:var(--background);color:var(--text-primary);font-family:var(--font-sans)}
+/* The previews of the component library of #92: <body class="pklnx"> draws them on the foundation's ground. */
+body.pklnx{background:var(--pklnx-ground);color:var(--pklnx-text);font-family:var(--pklnx-font-sans)}

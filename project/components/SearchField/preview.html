@@ -1,0 +1,18 @@
+<!-- @dsCard group="Forms" height=260 subtitle="Search icon and clear button on the fill ground; Escape clears; with a label and an error" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>SearchField</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.col{display:flex;flex-direction:column;gap:20px;padding:24px;max-width:420px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'col' },
+  h(P.SearchField, { 'aria-label': 'Nachrichten durchsuchen', placeholder: 'Suchen' }),
+  h(P.SearchField, { 'aria-label': 'Nachrichten durchsuchen', placeholder: 'Suchen', defaultValue: 'Rechnung 2026' }),
+  h(P.SearchField, { label: 'Konten', defaultValue: 'xyz', description: 'Name oder Adresse', error: 'Kein Konto gefunden.' })
+)));
+</script>
+</body>
+</html>

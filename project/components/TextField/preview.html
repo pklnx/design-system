@@ -1,0 +1,19 @@
+<!-- @dsCard group="Forms" height=420 subtitle="Label, description and error; placeholder; multiline; disabled" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>TextField</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px 24px;padding:24px;align-items:start}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'grid' },
+  h(P.TextField, { label: 'Name', placeholder: 'Vor- und Nachname', description: 'So erscheint er beim Empfänger.' }),
+  h(P.TextField, { label: 'E-Mail', type: 'email', defaultValue: 'robert@', error: 'Bitte die vollständige Adresse angeben, zum Beispiel robert@pklnx.space.' }),
+  h(P.TextField, { label: 'Notiz', multiline: true, rows: 3, placeholder: 'Ein paar Worte zum Ordner' }),
+  h(P.TextField, { label: 'Server', defaultValue: 'imap.pklnx.space', isDisabled: true })
+)));
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!-- @dsCard group="Overlays" height=250 subtitle="A floating card next to its trigger; opened here, Escape or a press outside closes it" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Popover</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.row{display:flex;gap:12px;align-items:center;padding:24px}.t{margin:0 0 4px;font-weight:600}.s{margin:0 0 12px;color:var(--pklnx-text-secondary);font-size:var(--pklnx-footnote-font-size)}.pop{width:260px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'row' },
+  h(P.DialogTrigger, { defaultOpen: true },
+    h(P.Button, { icon: h(P.Icon, { name: 'hard-drive' }) }, 'Speicher'),
+    h(P.Popover, { 'aria-label': 'Speicherplatz', className: 'pop' },
+      h('p', { className: 't' }, '4,2 GB von 5 GB belegt'),
+      h('p', { className: 's' }, 'Anhänge belegen 3,1 GB. Alte Nachrichten lassen sich archivieren.'),
+      h(P.Button, { variant: 'primary' }, 'Speicher verwalten')
+    )
+  ),
+  h(P.DialogTrigger, null,
+    h(P.Button, { variant: 'plain', icon: h(P.Icon, { name: 'info' }), 'aria-label': 'Hinweis' }),
+    h(P.Popover, { 'aria-label': 'Hinweis', placement: 'bottom', className: 'pop' }, h('p', { className: 's' }, 'Die Suche durchsucht Betreff, Absender und Text.'))
+  )
+)));
+</script>
+</body>
+</html>

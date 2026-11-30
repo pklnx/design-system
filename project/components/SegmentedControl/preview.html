@@ -1,0 +1,19 @@
+<!-- @dsCard group="Forms" height=330 subtitle="One of a few choices: text or icon segments, sizes m and l" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>SegmentedControl</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.col{display:flex;flex-direction:column;gap:20px;padding:24px;align-items:flex-start}.l{font-size:var(--pklnx-footnote-font-size);color:var(--pklnx-text-secondary);margin:0 0 6px}</style></head>
+<body class="pklnx">
+<div id="root" class="col"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h(React.Fragment, null,
+  h(P.SegmentedControl, { 'aria-label': 'Ansicht', defaultValue: 'list', items: [{ id: 'list', label: 'Liste' }, { id: 'grid', label: 'Raster' }, { id: 'cols', label: 'Spalten' }] }),
+  h(P.SegmentedControl, { 'aria-label': 'Ansicht', items: [{ id: 'list', icon: h(P.Icon, { name: 'text-align-start' }), 'aria-label': 'Liste' }, { id: 'grid', icon: h(P.Icon, { name: 'layout-grid' }), 'aria-label': 'Raster' }] }),
+  h('div', null, h('p', { className: 'l', id: 'period' }, 'Zeitraum'), h(P.SegmentedControl, { 'aria-labelledby': 'period', size: 'l', defaultValue: 'week', items: [{ id: 'day', label: 'Tag' }, { id: 'week', label: 'Woche' }, { id: 'month', label: 'Monat' }, { id: 'year', label: 'Jahr', isDisabled: true }] })),
+  h(P.Card, null, h(P.SegmentedControl, { 'aria-label': 'Filter', defaultValue: 'all', items: [{ id: 'all', label: 'Alle' }, { id: 'unread', label: 'Ungelesen' }, { id: 'flagged', label: 'Markiert' }] }))
+)));
+</script>
+</body>
+</html>

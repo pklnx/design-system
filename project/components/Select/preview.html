@@ -1,0 +1,31 @@
+<!-- @dsCard group="Forms" height=380 subtitle="A field that opens its list in the popover card; check mark on the chosen option; placeholder, error, disabled" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Select</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px 24px;padding:24px;align-items:start}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var folders = function () {
+  return [
+    h(P.SelectItem, { key: 'inbox', id: 'inbox' }, 'Posteingang'),
+    h(P.SelectItem, { key: 'archive', id: 'archive' }, 'Archiv'),
+    h(P.SelectItem, { key: 'receipts', id: 'receipts' }, 'Belege'),
+    h(P.SelectItem, { key: 'news', id: 'news', isDisabled: true }, 'Newsletter')
+  ];
+};
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'grid' },
+  h(P.Select, { label: 'Verschieben nach', defaultValue: 'archive', defaultOpen: true, description: 'Der Ordner im Konto „Privat“' }, folders()),
+  h(P.Select, { label: 'Sortieren nach', placeholder: 'Bitte wählen', error: 'Bitte eine Sortierung wählen.' },
+    h(P.SelectItem, { id: 'date' }, 'Datum'),
+    h(P.SelectItem, { id: 'sender' }, 'Absender')
+  ),
+  h(P.Select, { label: 'Konto', defaultValue: 'work', isDisabled: true },
+    h(P.SelectItem, { id: 'work' }, 'Arbeit')
+  )
+)));
+</script>
+</body>
+</html>

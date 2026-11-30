@@ -1,0 +1,223 @@
+name: Publish package
+
+# Publishes the tarball of an existing release to GitHub Packages
+# (npm.pkg.github.com), byte for byte, so a consumer's lockfile integrity is
+# the same as for the release asset. release.yml calls it after a release;
+# run it by hand (Actions → Publish package → Run workflow) for an older tag.
+# See "Releasing" in README.md.
+#
+# The tarball's package.json has "private": true, which npm publish refuses
+# for every tarball (EPRIVATE, no flag overrides it), and the tarball must not
+# be repacked. So the publish step sends the same request npm publish sends
+# (PUT of the package document with the tarball as attachment) with curl.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag to publish, vX.Y.Z
+        type: string
+        required: true
+      dry_run:
+        description: Download and verify, but publish nothing
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag to publish, vX.Y.Z
+        type: string
+        required: true
+      dry_run:
+        description: Download and verify, but publish nothing
+        type: boolean
+        default: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Runs no repository or dependency code: no checkout, only gh, curl, jq,
+  # tar and coreutils on the release assets.
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+      packages: write
+    concurrency:
+      group: publish-package
+      cancel-in-progress: false
+    env:
+      TAG: ${{ inputs.tag }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      REPO: pklnx/design-system
+      PACKAGE: '@pklnx/design-system'
+      REGISTRY: https://npm.pkg.github.com
+    steps:
+      - name: Tag
+        id: tag
+        run: |
+          re='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          if [[ ! "$TAG" =~ $re ]]; then
+            echo "::error::tag '$TAG' does not match vX.Y.Z"
+            exit 1
+          fi
+          version="${TAG#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tarball=pklnx-design-system-$version.tgz" >> "$GITHUB_OUTPUT"
+          echo "dist=$RUNNER_TEMP/dist" >> "$GITHUB_OUTPUT"
+
+      - name: Download the release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARBALL: ${{ steps.tag.outputs.tarball }}
+          DIST: ${{ steps.tag.outputs.dist }}
+        run: |
+          mkdir "$DIST"
+          gh release download "$TAG" --repo "$REPO" --dir "$DIST" \
+            --pattern "$TARBALL" --pattern SHA256SUMS
+
+      - name: Checksum
+        env:
+          TARBALL: ${{ steps.tag.outputs.tarball }}
+          DIST: ${{ steps.tag.outputs.dist }}
+        working-directory: ${{ steps.tag.outputs.dist }}
+        run: |
+          listed="$(awk '{ print $2 }' SHA256SUMS)"
+          if [ "$listed" != "$TARBALL" ]; then
+            echo "::error::SHA256SUMS lists '$listed', expected only $TARBALL"
+            exit 1
+          fi
+          sha256sum --strict -c SHA256SUMS
+
+      # The tarball was attested by release.yml run on main of this repository.
+      - name: Attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARBALL: ${{ steps.tag.outputs.tarball }}
+          DIST: ${{ steps.tag.outputs.dist }}
+        run: |
+          gh attestation verify "$DIST/$TARBALL" --repo "$REPO" \
+            --signer-workflow "$REPO/.github/workflows/release.yml" \
+            --source-ref refs/heads/main
+
+      - name: Package name and version
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+          TARBALL: ${{ steps.tag.outputs.tarball }}
+          DIST: ${{ steps.tag.outputs.dist }}
+        run: |
+          tar -xzOf "$DIST/$TARBALL" package/package.json > "$DIST/package.json"
+          name="$(jq -r .name "$DIST/package.json")"
+          version="$(jq -r .version "$DIST/package.json")"
+          if [ "$name" != "$PACKAGE" ] || [ "$version" != "$VERSION" ]; then
+            echo "::error::the tarball holds '$name@$version', expected $PACKAGE@$VERSION"
+            exit 1
+          fi
+
+      # The request npm publish sends (libnpmpublish): the package document
+      # with the version's manifest, its integrity and the tarball as base64.
+      # A version that is already in the registry with the same integrity is
+      # a success (a re-run); with another integrity it is an error. Then the
+      # step downloads the published tarball and compares it with the release.
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.tag.outputs.version }}
+          TARBALL: ${{ steps.tag.outputs.tarball }}
+          DIST: ${{ steps.tag.outputs.dist }}
+        run: |
+          file="$DIST/$TARBALL"
+          url="$REGISTRY/${PACKAGE/\//%2f}"
+          integrity="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+          shasum="$(sha1sum "$file" | cut -d ' ' -f 1)"
+          auth() { printf 'Authorization: Bearer %s\n' "$NODE_AUTH_TOKEN"; }
+
+          # Prints the integrity of $VERSION in the registry (empty if absent)
+          # and keeps the package document in $DIST/registry.json.
+          registry_integrity() {
+            local code
+            code="$(curl -sS -o "$DIST/registry.json" -w '%{http_code}' \
+              -H @<(auth) -H 'Accept: application/json' "$url")"
+            case "$code" in
+              200) jq -r --arg v "$VERSION" '.versions[$v].dist.integrity // ""' "$DIST/registry.json" ;;
+              404) echo '{}' > "$DIST/registry.json" ;;
+              *) echo "::error::GET $url answered HTTP $code" >&2; return 1 ;;
+            esac
+          }
+          same_or_fail() {
+            if [ "$1" = "$integrity" ]; then
+              echo "::notice::$PACKAGE@$VERSION is already in $REGISTRY with the release's integrity; nothing to do"
+              exit 0
+            fi
+            if [ -n "$1" ]; then
+              echo "::error::$PACKAGE@$VERSION is in $REGISTRY with integrity $1, not the release's $integrity"
+              exit 1
+            fi
+          }
+
+          existing="$(registry_integrity)"
+          same_or_fail "$existing"
+
+          # An older tag published after a newer one does not take "latest".
+          latest="$(jq -r '."dist-tags".latest // ""' "$DIST/registry.json")"
+          dist_tag=latest
+          if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "$VERSION" | sort -V | tail -n 1)" != "$VERSION" ]; then
+            dist_tag=backfill
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "::notice::dry run: would publish $PACKAGE@$VERSION ($integrity) to $REGISTRY with dist-tag $dist_tag"
+            exit 0
+          fi
+
+          base64 -w 0 "$file" > "$DIST/tarball.b64"
+          jq -n \
+            --slurpfile manifest "$DIST/package.json" \
+            --rawfile data "$DIST/tarball.b64" \
+            --arg integrity "$integrity" \
+            --arg shasum "$shasum" \
+            --arg tag "$dist_tag" \
+            --arg registry "$REGISTRY" \
+            --argjson length "$(stat -c %s "$file")" \
+            '($manifest[0] | del(.private)) as $m
+            | "\($m.name)-\($m.version).tgz" as $file
+            | {
+                _id: $m.name,
+                name: $m.name,
+                description: $m.description,
+                "dist-tags": { ($tag): $m.version },
+                versions: { ($m.version): ($m + {
+                  _id: "\($m.name)@\($m.version)",
+                  dist: { integrity: $integrity, shasum: $shasum, tarball: "\($registry)/\($m.name)/-/\($file)" }
+                }) },
+                access: null,
+                _attachments: { ($file): { content_type: "application/octet-stream", data: $data, length: $length } }
+              }' > "$DIST/publish.json"
+
+          if ! curl -sS --fail-with-body -o "$DIST/put.out" -X PUT \
+            -H @<(auth) -H 'Content-Type: application/json' \
+            --data-binary "@$DIST/publish.json" "$url"; then
+            cat "$DIST/put.out" || true
+            # Another run may have published it in the meantime.
+            same_or_fail "$(registry_integrity)"
+            echo "::error::PUT $url failed"
+            exit 1
+          fi
+
+          published="$(registry_integrity)"
+          if [ "$published" != "$integrity" ]; then
+            echo "::error::after the publish, $REGISTRY lists integrity '$published', expected $integrity"
+            exit 1
+          fi
+          tarball_url="$(jq -r --arg v "$VERSION" '.versions[$v].dist.tarball' "$DIST/registry.json")"
+          curl -sS --fail -L -o "$DIST/published.tgz" -H @<(auth) "$tarball_url"
+          if ! cmp -s "$file" "$DIST/published.tgz"; then
+            echo "::error::the tarball $REGISTRY serves differs from the release asset"
+            exit 1
+          fi
+          echo "::notice::published $PACKAGE@$VERSION ($integrity) to $REGISTRY with dist-tag $dist_tag"

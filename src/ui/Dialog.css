@@ -1,0 +1,120 @@
+/* Dialog and sheet (plan, part 3; geometry A5): behind both the scrim (`pklnx-scrim`, decorative). The
+   dialog is 520px wide (`pklnx-size-dialog`), 110px from the top, `surface` with radius-2xl,
+   shadow-dialog and padding 18px 24px 24px; the sheet comes from the bottom up to 46px below the top
+   edge, radius 20px 20px 0 0, padding 18px 20px (plus the safe area). Title `pklnx-headline`, body
+   `pklnx-body`, both `text` on `surface`. The body scrolls inside itself with
+   `overscroll-behavior: contain` (plan A8); it reaches 4px into the dialog's padding, so the outside
+   focus ring of a control at its edge is not clipped. The actions keep 12px between buttons, so an
+   outside ring (4px) never reaches the next one (issue 119). */
+.pklnx-scrim {
+  background-color: var(--pklnx-scrim);
+}
+.pklnx-modal-overlay {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 110px var(--pklnx-space-16) var(--pklnx-space-24);
+}
+.pklnx-modal-overlay[data-entering] {
+  animation: pklnx-fade-in var(--pklnx-duration-base) var(--pklnx-ease);
+}
+.pklnx-modal-overlay[data-exiting] {
+  animation: pklnx-fade-in var(--pklnx-duration-fast) var(--pklnx-ease) reverse;
+}
+.pklnx-modal {
+  display: flex;
+  width: var(--pklnx-size-dialog);
+  max-width: 100%;
+  max-height: 100%;
+  outline: none;
+}
+.pklnx-modal[data-entering] {
+  animation: pklnx-dialog-in var(--pklnx-duration-base) var(--pklnx-ease);
+}
+@keyframes pklnx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pklnx-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.pklnx-dialog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  padding: 18px var(--pklnx-space-24) var(--pklnx-space-24);
+  background-color: var(--pklnx-surface);
+  color: var(--pklnx-text);
+  border-radius: var(--pklnx-radius-2xl);
+  box-shadow: var(--pklnx-shadow-dialog);
+  font-family: var(--pklnx-body-font-family);
+  font-size: var(--pklnx-body-font-size);
+  line-height: var(--pklnx-body-line-height);
+  letter-spacing: var(--pklnx-body-letter-spacing);
+  outline: none;
+}
+.pklnx-dialog__header {
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-12);
+  flex: none;
+}
+.pklnx-dialog__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--pklnx-headline-font-family);
+  font-size: var(--pklnx-headline-font-size);
+  line-height: var(--pklnx-headline-line-height);
+  font-weight: var(--pklnx-headline-font-weight);
+  letter-spacing: var(--pklnx-headline-letter-spacing);
+}
+.pklnx-dialog__close {
+  flex: none;
+  margin-right: calc(-1 * var(--pklnx-space-8));
+}
+.pklnx-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: var(--pklnx-space-8) calc(-1 * var(--pklnx-space-4)) 0;
+  padding: var(--pklnx-space-4);
+}
+.pklnx-dialog__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--pklnx-space-12);
+  margin-top: var(--pklnx-space-20);
+}
+
+/* The sheet: React Aria's Sheet slides it in from the bottom (a native scroll, swipe down to close). */
+.pklnx-sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - 46px);
+  outline: none;
+}
+.pklnx-sheet-backdrop[data-entering] {
+  animation: pklnx-fade-in var(--pklnx-duration-sheet) var(--pklnx-ease);
+}
+.pklnx-dialog--sheet {
+  flex: 0 1 auto;
+  padding: 18px var(--pklnx-space-20) calc(var(--pklnx-space-20) + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--pklnx-radius-2xl) var(--pklnx-radius-2xl) 0 0;
+}

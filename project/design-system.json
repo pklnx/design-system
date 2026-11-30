@@ -1,0 +1,512 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-23T10:57:01Z"
+ },
+ "title": "pklnx design system",
+ "namespace": "Pklnx",
+ "libraries": [
+  {
+   "name": "react",
+   "version": "18"
+  },
+  {
+   "name": "react-dom",
+   "version": "18"
+  }
+ ],
+ "sections": {},
+ "groups": [
+  "Logos",
+  "Icons",
+  "Patterns",
+  "Social"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "pklnx-wordmark-dark.svg",
+    "pklnx-wordmark-light.svg",
+    "pklnx-mark-dark.svg",
+    "pklnx-mark-light.svg",
+    "pklnx-favicon.svg",
+    "pklnx-avatar.svg",
+    "pklnx-wordmark-black.svg",
+    "pklnx-wordmark-white.svg",
+    "pklnx-mark-black.svg",
+    "pklnx-mark-white.svg",
+    "pklnx-lockup-dark.svg",
+    "pklnx-lockup-light.svg",
+    "pklnx-lockup-black.svg",
+    "pklnx-lockup-white.svg",
+    "pklnx-app-icon-default.svg",
+    "pklnx-app-icon-dark.svg",
+    "pklnx-app-icon-tinted.svg",
+    "products/dokumentum-mark-light.svg",
+    "products/dokumentum-mark-dark.svg",
+    "products/dokumentum-mark-black.svg",
+    "products/dokumentum-mark-white.svg",
+    "products/dokumentum-mark-small-light.svg",
+    "products/dokumentum-mark-small-dark.svg",
+    "products/dokumentum-lockup-light.svg",
+    "products/dokumentum-lockup-dark.svg",
+    "products/dokumentum-lockup-black.svg",
+    "products/dokumentum-lockup-white.svg",
+    "products/dokumentum-favicon.svg",
+    "products/dokumentum-app-icon-default.svg",
+    "products/dokumentum-app-icon-dark.svg",
+    "products/dokumentum-app-icon-tinted.svg",
+    "products/dokumentum-apple-touch-icon.svg",
+    "products/dokumentum-icon-maskable.svg",
+    "products/dokumentum-favicon-32.png",
+    "products/dokumentum-icon-192.png",
+    "products/dokumentum-icon-512.png",
+    "products/dokumentum-apple-touch-icon.png",
+    "products/dokumentum-icon-maskable-512.png",
+    "products/dokumentum-icon-layer-back.svg",
+    "products/dokumentum-icon-layer-front.svg",
+    "products/dokumentum-icon-layer-fold.svg",
+    "products/dokumentum-icon-layer-lines.svg",
+    "products/dokumentum-icon-layer-bookmark.svg"
+   ],
+   "files": {
+    "pklnx-wordmark-dark.svg": {
+     "name": "pklnx-wordmark-dark.svg",
+     "blob": "25316a18758521e8ff28ae4e391c2abd",
+     "size": 4289,
+     "type": "image/svg+xml"
+    },
+    "pklnx-wordmark-light.svg": {
+     "name": "pklnx-wordmark-light.svg",
+     "blob": "df1a74171d96159ce5cbb1c698b82d3d",
+     "size": 4289,
+     "type": "image/svg+xml"
+    },
+    "pklnx-mark-dark.svg": {
+     "name": "pklnx-mark-dark.svg",
+     "blob": "302d7cc2f19fd11a6a78a3eb7ab91555",
+     "size": 749,
+     "type": "image/svg+xml"
+    },
+    "pklnx-mark-light.svg": {
+     "name": "pklnx-mark-light.svg",
+     "blob": "384552877b8a5bdb6e4795f0a7d7a65f",
+     "size": 749,
+     "type": "image/svg+xml"
+    },
+    "pklnx-favicon.svg": {
+     "name": "pklnx-favicon.svg",
+     "blob": "4516649508e15acb918e8191a35dc384",
+     "size": 848,
+     "type": "image/svg+xml"
+    },
+    "pklnx-avatar.svg": {
+     "name": "pklnx-avatar.svg",
+     "blob": "008e529f02e72337c38aad6259d86b74",
+     "size": 842,
+     "type": "image/svg+xml"
+    },
+    "pklnx-wordmark-black.svg": {
+     "name": "pklnx-wordmark-black.svg",
+     "blob": "6de21278237371aefeab38d4c306e846",
+     "size": 4289,
+     "type": "image/svg+xml"
+    },
+    "pklnx-wordmark-white.svg": {
+     "name": "pklnx-wordmark-white.svg",
+     "blob": "1256c3c2bd36abd57ed94f062717eee0",
+     "size": 4289,
+     "type": "image/svg+xml"
+    },
+    "pklnx-mark-black.svg": {
+     "name": "pklnx-mark-black.svg",
+     "blob": "30d699bdbb172eed8f8505f9be2a7017",
+     "size": 749,
+     "type": "image/svg+xml"
+    },
+    "pklnx-mark-white.svg": {
+     "name": "pklnx-mark-white.svg",
+     "blob": "b5643e9f59504ec40bb353df4fd6e87f",
+     "size": 749,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-mark-dark.svg": {
+     "name": "products/dokumentum-mark-dark.svg",
+     "blob": "d15f93e402116e3837d79f745194e61a",
+     "size": 1576,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-mark-light.svg": {
+     "name": "products/dokumentum-mark-light.svg",
+     "blob": "6a69b326dd7b40168d5ad265aea8388f",
+     "size": 1576,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-mark-black.svg": {
+     "name": "products/dokumentum-mark-black.svg",
+     "blob": "fa988ebe6bb944f816b88e1a045eb25b",
+     "size": 1576,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-mark-white.svg": {
+     "name": "products/dokumentum-mark-white.svg",
+     "blob": "679472d21037e3e670db8c220c22beb0",
+     "size": 1576,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-lockup-dark.svg": {
+     "name": "products/dokumentum-lockup-dark.svg",
+     "blob": "0d0f47e4dec7f48bf1c491a13b1845c9",
+     "size": 5333,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-lockup-light.svg": {
+     "name": "products/dokumentum-lockup-light.svg",
+     "blob": "47f52bec401079776dbb7b53df008170",
+     "size": 5333,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-lockup-black.svg": {
+     "name": "products/dokumentum-lockup-black.svg",
+     "blob": "7380b3136886c3260e0454c5f26ff35c",
+     "size": 5333,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-lockup-white.svg": {
+     "name": "products/dokumentum-lockup-white.svg",
+     "blob": "f1e86abf4135845d1c3ad04e19ba3aea",
+     "size": 5333,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-apple-touch-icon.svg": {
+     "name": "products/dokumentum-apple-touch-icon.svg",
+     "blob": "afeda66bfc91e0fe73022ea00ef917f1",
+     "size": 1948,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-icon-maskable.svg": {
+     "name": "products/dokumentum-icon-maskable.svg",
+     "blob": "6e838260f72059f89b52f2b4da62708a",
+     "size": 2000,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-favicon-32.png": {
+     "name": "products/dokumentum-favicon-32.png",
+     "blob": "1fd3eb4c11825a0951bf8c0feaf70b5f",
+     "size": 784,
+     "type": "image/png"
+    },
+    "products/dokumentum-icon-192.png": {
+     "name": "products/dokumentum-icon-192.png",
+     "blob": "4dfbd71ed1451a3b68681819bef71403",
+     "size": 22492,
+     "type": "image/png"
+    },
+    "products/dokumentum-icon-512.png": {
+     "name": "products/dokumentum-icon-512.png",
+     "blob": "bf095801a1a5180d9cba4784c0873736",
+     "size": 83623,
+     "type": "image/png"
+    },
+    "products/dokumentum-apple-touch-icon.png": {
+     "name": "products/dokumentum-apple-touch-icon.png",
+     "blob": "2c96e438af8c31e0b45f2be5437484e9",
+     "size": 16660,
+     "type": "image/png"
+    },
+    "products/dokumentum-icon-maskable-512.png": {
+     "name": "products/dokumentum-icon-maskable-512.png",
+     "blob": "c3bda5355ac45fe73858b42f07bd8115",
+     "size": 59993,
+     "type": "image/png"
+    },
+    "pklnx-app-icon-dark.svg": {
+     "name": "pklnx-app-icon-dark.svg",
+     "blob": "26d8e529534ae0bc7989699b9bdfd69b",
+     "size": 2055,
+     "type": "image/svg+xml"
+    },
+    "pklnx-app-icon-default.svg": {
+     "name": "pklnx-app-icon-default.svg",
+     "blob": "07a07628721da6c5e180725a60ab2aa0",
+     "size": 2054,
+     "type": "image/svg+xml"
+    },
+    "pklnx-app-icon-tinted.svg": {
+     "name": "pklnx-app-icon-tinted.svg",
+     "blob": "a3108e3df557c3932fe7d67bdad194d9",
+     "size": 2053,
+     "type": "image/svg+xml"
+    },
+    "pklnx-lockup-black.svg": {
+     "name": "pklnx-lockup-black.svg",
+     "blob": "14a99b7643a154943299847cd4a65e23",
+     "size": 4981,
+     "type": "image/svg+xml"
+    },
+    "pklnx-lockup-dark.svg": {
+     "name": "pklnx-lockup-dark.svg",
+     "blob": "18a868dd9173466417cd774237fd8fbc",
+     "size": 4981,
+     "type": "image/svg+xml"
+    },
+    "pklnx-lockup-light.svg": {
+     "name": "pklnx-lockup-light.svg",
+     "blob": "c78bb37508ca5acb4175fbaa0adbb177",
+     "size": 4981,
+     "type": "image/svg+xml"
+    },
+    "pklnx-lockup-white.svg": {
+     "name": "pklnx-lockup-white.svg",
+     "blob": "dabe4a20904fabe02776a7eb01e00205",
+     "size": 4981,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-app-icon-dark.svg": {
+     "name": "products/dokumentum-app-icon-dark.svg",
+     "blob": "8dd2cd5f94e7db75917d63dda907878b",
+     "size": 2324,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-app-icon-default.svg": {
+     "name": "products/dokumentum-app-icon-default.svg",
+     "blob": "7ff3c81045b0aa65335b67c5134f7a33",
+     "size": 2324,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-app-icon-tinted.svg": {
+     "name": "products/dokumentum-app-icon-tinted.svg",
+     "blob": "3c7d4ad8d4c84c08e0858baf296bef9c",
+     "size": 2323,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-favicon.svg": {
+     "name": "products/dokumentum-favicon.svg",
+     "blob": "d3af6378cb8049544519495422c55161",
+     "size": 1151,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-icon-layer-back.svg": {
+     "name": "products/dokumentum-icon-layer-back.svg",
+     "blob": "ddf62bad872b8a8cbbb546301fa7be9a",
+     "size": 255,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-icon-layer-bookmark.svg": {
+     "name": "products/dokumentum-icon-layer-bookmark.svg",
+     "blob": "23db518ec6d58faa7c2d04c0106a7232",
+     "size": 189,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-icon-layer-fold.svg": {
+     "name": "products/dokumentum-icon-layer-fold.svg",
+     "blob": "4d642d7d6fc6b818b93403900a2e4544",
+     "size": 186,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-icon-layer-front.svg": {
+     "name": "products/dokumentum-icon-layer-front.svg",
+     "blob": "b5bd31f83b0e9dd2b1f27381940d70ee",
+     "size": 227,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-icon-layer-lines.svg": {
+     "name": "products/dokumentum-icon-layer-lines.svg",
+     "blob": "3bf816a0d5966f60c1d7cb56a7813b21",
+     "size": 476,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-mark-small-dark.svg": {
+     "name": "products/dokumentum-mark-small-dark.svg",
+     "blob": "00435ba9553b3afed03c0abf368c06ee",
+     "size": 1099,
+     "type": "image/svg+xml"
+    },
+    "products/dokumentum-mark-small-light.svg": {
+     "name": "products/dokumentum-mark-small-light.svg",
+     "blob": "bc9d8d8011d5be28cc3d7bd7dde41fb4",
+     "size": 1099,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Icons": {
+   "name": "Icons",
+   "tile": "xs",
+   "order": [
+    "terminal.svg",
+    "server.svg",
+    "mail.svg",
+    "cloud.svg",
+    "shield.svg",
+    "key.svg",
+    "lock.svg",
+    "database.svg",
+    "globe.svg",
+    "arrow-right.svg",
+    "external.svg",
+    "check.svg",
+    "close.svg",
+    "copy.svg"
+   ],
+   "files": {
+    "terminal.svg": {
+     "name": "terminal.svg",
+     "blob": "d765e9e451f476c954696b1689e4f3db",
+     "size": 408,
+     "type": "image/svg+xml"
+    },
+    "server.svg": {
+     "name": "server.svg",
+     "blob": "ca7fad61455d5bcca6b1cc6806d051a4",
+     "size": 710,
+     "type": "image/svg+xml"
+    },
+    "mail.svg": {
+     "name": "mail.svg",
+     "blob": "536824e8383a6a4e730560a38a96d82c",
+     "size": 323,
+     "type": "image/svg+xml"
+    },
+    "cloud.svg": {
+     "name": "cloud.svg",
+     "blob": "7a47b6a85a705df25de01ec385fff552",
+     "size": 447,
+     "type": "image/svg+xml"
+    },
+    "shield.svg": {
+     "name": "shield.svg",
+     "blob": "dc845ccca6932620f1ba8457af7f0935",
+     "size": 494,
+     "type": "image/svg+xml"
+    },
+    "key.svg": {
+     "name": "key.svg",
+     "blob": "a2626886ee40cbc3bd7e042d6f22f30d",
+     "size": 532,
+     "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "340278d90763a5363a6b34be46128558",
+     "size": 315,
+     "type": "image/svg+xml"
+    },
+    "database.svg": {
+     "name": "database.svg",
+     "blob": "5ecc849ef0a96324ff1a28ffaffece05",
+     "size": 404,
+     "type": "image/svg+xml"
+    },
+    "globe.svg": {
+     "name": "globe.svg",
+     "blob": "4d30bd06db7ada3fd04f14a6ecc6a479",
+     "size": 1010,
+     "type": "image/svg+xml"
+    },
+    "arrow-right.svg": {
+     "name": "arrow-right.svg",
+     "blob": "062234d854e381860ad49c153fdc6d30",
+     "size": 253,
+     "type": "image/svg+xml"
+    },
+    "external.svg": {
+     "name": "external.svg",
+     "blob": "83c9a6ee68209154a1c09b72b6418176",
+     "size": 372,
+     "type": "image/svg+xml"
+    },
+    "check.svg": {
+     "name": "check.svg",
+     "blob": "e2da2a49305cc088e0d58bdc66cb0b0a",
+     "size": 236,
+     "type": "image/svg+xml"
+    },
+    "close.svg": {
+     "name": "close.svg",
+     "blob": "8faa04d1d75f182e3e97773e22c6fa46",
+     "size": 313,
+     "type": "image/svg+xml"
+    },
+    "copy.svg": {
+     "name": "copy.svg",
+     "blob": "f8b753809776c23b6e50c9c398daf70e",
+     "size": 317,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Patterns": {
+   "name": "Patterns",
+   "tile": "m",
+   "order": [
+    "pattern-dark.svg",
+    "pattern-light.svg"
+   ],
+   "files": {
+    "pattern-dark.svg": {
+     "name": "pattern-dark.svg",
+     "blob": "61bca22ba067e88bea018ae874a0de74",
+     "size": 2189,
+     "type": "image/svg+xml"
+    },
+    "pattern-light.svg": {
+     "name": "pattern-light.svg",
+     "blob": "5591ebc81be91398035b2129585129ab",
+     "size": 2189,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Social": {
+   "name": "Social",
+   "tile": "l",
+   "order": [
+    "pklnx-og-image.svg",
+    "pklnx-banner.svg",
+    "dokumentum-social.svg",
+    "dokumentum-social.png"
+   ],
+   "files": {
+    "pklnx-og-image.svg": {
+     "name": "pklnx-og-image.svg",
+     "blob": "8e253c0ca3c8fc58252052f526292dca",
+     "size": 22002,
+     "type": "image/svg+xml"
+    },
+    "pklnx-banner.svg": {
+     "name": "pklnx-banner.svg",
+     "blob": "e5e7056f355538edddff387e4b2fcc3e",
+     "size": 21614,
+     "type": "image/svg+xml"
+    },
+    "dokumentum-social.svg": {
+     "name": "dokumentum-social.svg",
+     "blob": "8052ad2eb91f73eb30d39ea0c34d210a",
+     "size": 49607,
+     "type": "image/svg+xml"
+    },
+    "dokumentum-social.png": {
+     "name": "dokumentum-social.png",
+     "blob": "3c759c59ec5d08e83de87d62b0ea54cb",
+     "size": 32507,
+     "type": "image/png"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Patrick Klein",
+  "at": "2026-11-16T14:06:31Z",
+  "via": "Claude · github.com/pklnx/design-system",
+  "note": "Remove a retired product from the design system (#82)"
+ }
+}

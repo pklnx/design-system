@@ -1,0 +1,47 @@
+# Weekly version updates with a 14-day cooldown (Dependabot
+# waits 14 days after a release before it proposes it; security updates are
+# exempt). No `labels`: Dependabot's default labels apply.
+# npm: minor and patch updates arrive as grouped pull requests, a major update
+# as its own. The runtime dependencies (`dependencies`: react-aria-components,
+# which consumers install with the package, #92) come in their own group,
+# npm-runtime, before the devDependencies' group npm-dependencies, so such a bump
+# is its own pull request and its own release note. react and react-dom stay on
+# 18.x, the React the claude.ai previews load (README, "Building"); moving to 19 is
+# its own decision.
+# github-actions: "/" covers .github/workflows, the glob the composite actions in
+# .github/actions; scripts/workflows.test.mjs keeps one SHA per action everywhere.
+# pip: scripts/requirements-logo.txt (exact versions with hashes).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      npm-runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+      npm-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+  - package-ecosystem: pip
+    directory: /scripts
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14

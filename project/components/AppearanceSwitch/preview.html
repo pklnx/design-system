@@ -1,0 +1,18 @@
+<!-- @dsCard group="Forms" height=240 subtitle="System, Hell, Dunkel: shows and sets data-theme on html" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>AppearanceSwitch</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.col{display:flex;flex-direction:column;gap:20px;padding:24px;align-items:flex-start}</style></head>
+<body class="pklnx">
+<div id="root" class="col"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h(React.Fragment, null,
+  h(P.AppearanceSwitch, { applyToDocument: false }),
+  h(P.AppearanceSwitch, { applyToDocument: false, iconOnly: true }),
+  h(P.Card, null, h(P.AppearanceSwitch, { applyToDocument: false, size: 'l' }))
+)));
+</script>
+</body>
+</html>

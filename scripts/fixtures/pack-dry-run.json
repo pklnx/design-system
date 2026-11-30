@@ -1,0 +1,241 @@
+[
+  {
+    "id": "@pklnx/design-system@0.3.0",
+    "name": "@pklnx/design-system",
+    "version": "0.3.0",
+    "size": 570514,
+    "unpackedSize": 801818,
+    "shasum": "212b0bdb1d8eebe8fed512c9af3869e35e23b3e0",
+    "integrity": "sha512-eNfVaV5jazMTj8QLZr1O0sbntfUf52Xe6dLg6bVEQpyogauR7RUDq/9/FGkFiAwPZTscS7StGuiIVFUG/mvI9g==",
+    "filename": "pklnx-design-system-0.3.0.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 3593,
+        "mode": 420
+      },
+      {
+        "path": "NOTICE",
+        "size": 875,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 66491,
+        "mode": 420
+      },
+      {
+        "path": "THIRD_PARTY_NOTICES.md",
+        "size": 54385,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 2812,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/IBMPlexMono-Regular.woff2",
+        "size": 49248,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/IBMPlexMono-SemiBold.woff2",
+        "size": 50600,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/IBMPlexSans-Italic.woff2",
+        "size": 67220,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/IBMPlexSans-Light.woff2",
+        "size": 66356,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/IBMPlexSans-Regular.woff2",
+        "size": 63020,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/IBMPlexSans-SemiBold.woff2",
+        "size": 67060,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/Inter-Latin.woff2",
+        "size": 48256,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/Inter-LatinExt.woff2",
+        "size": 85068,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/Inter-OFL.txt",
+        "size": 4477,
+        "mode": 420
+      },
+      {
+        "path": "project/fonts/OFL.txt",
+        "size": 4361,
+        "mode": 420
+      },
+      {
+        "path": "theme/_index.scss",
+        "size": 2512,
+        "mode": 420
+      },
+      {
+        "path": "theme/pklnx-carbon.css",
+        "size": 2230,
+        "mode": 420
+      },
+      {
+        "path": "theme/pklnx-fonts.css",
+        "size": 1386,
+        "mode": 420
+      },
+      {
+        "path": "theme/pklnx-tokens.json",
+        "size": 9703,
+        "mode": 420
+      },
+      {
+        "path": "theme/pklnx.css",
+        "size": 11966,
+        "mode": 420
+      },
+      {
+        "path": "theme/tokens.json",
+        "size": 24086,
+        "mode": 420
+      },
+      {
+        "path": "ui/AppearanceSwitch.js",
+        "size": 1233,
+        "mode": 420
+      },
+      {
+        "path": "ui/Button.js",
+        "size": 1455,
+        "mode": 420
+      },
+      {
+        "path": "ui/Card.js",
+        "size": 582,
+        "mode": 420
+      },
+      {
+        "path": "ui/Checkbox.js",
+        "size": 1522,
+        "mode": 420
+      },
+      {
+        "path": "ui/colorScheme.js",
+        "size": 1719,
+        "mode": 420
+      },
+      {
+        "path": "ui/Dialog.js",
+        "size": 4272,
+        "mode": 420
+      },
+      {
+        "path": "ui/icons.js",
+        "size": 23314,
+        "mode": 420
+      },
+      {
+        "path": "ui/index.d.ts",
+        "size": 24694,
+        "mode": 420
+      },
+      {
+        "path": "ui/index.js",
+        "size": 1182,
+        "mode": 420
+      },
+      {
+        "path": "ui/internal/cx.js",
+        "size": 150,
+        "mode": 420
+      },
+      {
+        "path": "ui/internal/Field.js",
+        "size": 1021,
+        "mode": 420
+      },
+      {
+        "path": "ui/internal/SvgIcon.js",
+        "size": 996,
+        "mode": 420
+      },
+      {
+        "path": "ui/internal/useAriaStyleMarker.js",
+        "size": 1018,
+        "mode": 420
+      },
+      {
+        "path": "ui/internal/useMediaQuery.js",
+        "size": 965,
+        "mode": 420
+      },
+      {
+        "path": "ui/Menu.js",
+        "size": 3136,
+        "mode": 420
+      },
+      {
+        "path": "ui/pklnx-ui.css",
+        "size": 35811,
+        "mode": 420
+      },
+      {
+        "path": "ui/Popover.js",
+        "size": 1271,
+        "mode": 420
+      },
+      {
+        "path": "ui/RadioGroup.js",
+        "size": 2053,
+        "mode": 420
+      },
+      {
+        "path": "ui/SearchField.js",
+        "size": 1777,
+        "mode": 420
+      },
+      {
+        "path": "ui/SegmentedControl.js",
+        "size": 2137,
+        "mode": 420
+      },
+      {
+        "path": "ui/Select.js",
+        "size": 2668,
+        "mode": 420
+      },
+      {
+        "path": "ui/strings.js",
+        "size": 576,
+        "mode": 420
+      },
+      {
+        "path": "ui/Switch.js",
+        "size": 1166,
+        "mode": 420
+      },
+      {
+        "path": "ui/TextField.js",
+        "size": 1395,
+        "mode": 420
+      }
+    ],
+    "entryCount": 45,
+    "bundled": []
+  }
+]

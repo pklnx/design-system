@@ -1,0 +1,120 @@
+/* Select (plan, part 4, and A5 "State rules"): the trigger is a field, `field` with the 1px
+   `control-border` boundary (3:1, Q-P4), radius-l, 44px high, padding 12px 14px with the boundary; the
+   chosen text is `text`, the placeholder and the chevron `text-secondary`. Invalid turns the boundary
+   `danger`. The focus ring lies outside the trigger, on the container's ground. The list lies in the
+   popover card (`surface-raised`, Popover.css), at least as wide as the trigger: options as menu items,
+   9px 10px, radius-m, `text`; the option under the keyboard or the pointer on `highlight`, keyboard focus
+   with the inset ring of rows; the chosen option carries the check mark (`accent`) in front, its
+   non-colour cue. 44px options on a touch screen. */
+.pklnx-select__button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-8);
+  width: 100%;
+  min-height: var(--pklnx-size-control-l);
+  margin: 0;
+  padding: 11px 13px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--pklnx-control-border);
+  border-radius: var(--pklnx-radius-l);
+  background-color: var(--pklnx-field);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-select[data-invalid] .pklnx-select__button {
+  border-color: var(--pklnx-danger);
+}
+.pklnx-select__button[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-select__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pklnx-select__value[data-placeholder] {
+  color: var(--pklnx-text-secondary);
+}
+.pklnx-select__chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--pklnx-text-secondary);
+}
+.pklnx-select__chevron > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+
+.pklnx-popover--select {
+  min-width: 180px;
+}
+.pklnx-listbox {
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+.pklnx-select-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-8);
+  padding: 9px var(--pklnx-space-10);
+  border-radius: var(--pklnx-radius-m);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  cursor: default;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-select-item[data-focused] {
+  background-color: var(--pklnx-highlight);
+}
+.pklnx-select-item[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-select-item[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-select-item__check {
+  display: inline-flex;
+  flex: none;
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+  color: var(--pklnx-accent);
+}
+.pklnx-select-item__check > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-select-item__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .pklnx-select-item {
+    min-height: var(--pklnx-size-control-l);
+  }
+}

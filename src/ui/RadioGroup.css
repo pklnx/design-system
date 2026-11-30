@@ -1,0 +1,101 @@
+/* RadioGroup and Radio (plan, part 4, and A5 "State rules"): the group carries the field label, the
+   description and the error (Field.css); its options stand 10px apart (more than the focus ring's 4px reach,
+   issue 119), stacked or, with `orientation="horizontal"`, in a row 20px apart. Each radio is a 20px circle,
+   `field` with the 1.5px `control-border` boundary (3:1 on the field and on the ground around it, Q-P4); the
+   chosen one is filled with the `accent` and shows an 8px dot in `on-accent`. Invalid: the boundary is
+   `danger`, the chosen circle is filled with `danger`. The label is `text`, 10px after the circle. The focus
+   ring lies outside the circle, on the container's ground. Disabled: the option (or the whole group) at
+   pklnx-opacity-disabled. 44px rows on a touch screen. */
+.pklnx-radio-group__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pklnx-space-10);
+}
+.pklnx-radio-group[data-orientation="horizontal"] .pklnx-radio-group__items {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: var(--pklnx-space-20);
+}
+.pklnx-radio {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pklnx-space-2);
+  color: var(--pklnx-text);
+}
+.pklnx-radio[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-radio-group[data-disabled] .pklnx-radio[data-disabled] {
+  opacity: 1;
+}
+.pklnx-radio__button {
+  display: inline-flex;
+  align-items: flex-start;
+  align-self: flex-start;
+  gap: var(--pklnx-space-10);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-radio__circle {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--pklnx-size-icon);
+  height: var(--pklnx-size-icon);
+  border-width: 1.5px;
+  border-style: solid;
+  border-color: var(--pklnx-control-border);
+  border-radius: var(--pklnx-radius-full);
+  background-color: var(--pklnx-field);
+  color: var(--pklnx-on-accent);
+  transition: background-color var(--pklnx-duration-fast) var(--pklnx-ease), border-color var(--pklnx-duration-fast) var(--pklnx-ease);
+}
+.pklnx-radio__circle::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--pklnx-radius-full);
+  background-color: currentColor;
+  visibility: hidden;
+}
+.pklnx-radio__button[data-selected] .pklnx-radio__circle {
+  border-color: var(--pklnx-accent);
+  background-color: var(--pklnx-accent);
+}
+.pklnx-radio__button[data-selected] .pklnx-radio__circle::after {
+  visibility: visible;
+}
+.pklnx-radio__button[data-invalid] .pklnx-radio__circle {
+  border-color: var(--pklnx-danger);
+}
+.pklnx-radio__button[data-invalid][data-selected] .pklnx-radio__circle {
+  border-color: var(--pklnx-danger);
+  background-color: var(--pklnx-danger);
+}
+.pklnx-radio__button[data-focus-visible] .pklnx-radio__circle {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-radio > .pklnx-field__description {
+  padding-left: calc(var(--pklnx-size-icon) + var(--pklnx-space-10));
+}
+
+@media (pointer: coarse) {
+  .pklnx-radio__button {
+    align-items: center;
+    min-height: var(--pklnx-size-control-l);
+  }
+  .pklnx-radio-group__items {
+    gap: 0;
+  }
+}

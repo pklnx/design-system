@@ -1,0 +1,18 @@
+<!-- @dsCard group="Content" height=230 subtitle="Carbon Tile with status and host link" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>ServiceCard</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px;padding:32px}</style></head>
+<body>
+<div id="root" class="grid"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h(P.ServiceCard, { name: 'Hermes Mail', host: 'hermes.pklnx.space', status: 'ok' }, 'Mailserver mit Spamfilter und Archiv für kleine Teams.'),
+  h(P.ServiceCard, { name: 'Backup', host: 'backup.pklnx.space', status: 'warn' }, 'Verschlüsselte Sicherung mit restic auf S3, unveränderbar per Object Lock.'),
+  h(P.ServiceCard, { name: 'Dokumentum', host: 'github.com/pklnx/dokumentum' }, 'Persönliches Dokumentenarchiv für iPhone und Mac in der privaten iCloud, ohne Server und ohne Konto.')
+));
+</script>
+</body>
+</html>

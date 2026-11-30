@@ -1,0 +1,9 @@
+/* Card: surface, radius-xl, shadow-card (plan A5). Text on it is pklnx-text (text on surface). */
+.pklnx-card {
+  box-sizing: border-box;
+  background-color: var(--pklnx-surface);
+  color: var(--pklnx-text);
+  border-radius: var(--pklnx-radius-xl);
+  box-shadow: var(--pklnx-shadow-card);
+  padding: var(--pklnx-space-16);
+}

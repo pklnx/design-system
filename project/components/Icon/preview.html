@@ -1,0 +1,20 @@
+<!-- @dsCard group="Foundations" height=800 subtitle="Lucide icons: 61 names, 24px grid, drawn at 20px in currentColor" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Icon</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;padding:24px}
+.c{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:var(--pklnx-radius-l);background:var(--pklnx-surface);color:var(--pklnx-text)}
+.n{font-family:var(--pklnx-font-mono);font-size:11px;line-height:1.3;color:var(--pklnx-text-secondary);text-align:center;word-break:break-word}</style></head>
+<body class="pklnx">
+<div id="root" class="grid"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var names = ['search','layout-grid','folder','folders','inbox','send','receipt','file-signature','newspaper','archive','plus','minus','mail','hard-drive','scroll-text','users','chevron-right','chevron-left','chevron-down','chevron-up','paperclip','trash-2','ellipsis','file-text','file','sliders-horizontal','refresh-cw','x','panel-left','panel-left-close','panel-left-open','arrow-left','funnel','download','messages-square','code','image','text-align-start','database','history','settings','clock','circle-user','id-card','triangle-alert','moon','sun','monitor','keyboard','log-out','check','calendar','info','circle-check','circle-alert','circle-x','key-round','user-round','external-link','copy','lock'];
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, names.map(function (n) {
+  return h('div', { className: 'c', key: n }, h(P.Icon, { name: n, size: 24 }), h('span', { className: 'n' }, n));
+})));
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+/* Popover (plan, part 3): the floating card of popovers and menus, `surface-raised` with radius-xl,
+   shadow-popover and 6px padding. React Aria positions it and gives it a maximum height; the card scrolls
+   inside itself, and `overscroll-behavior: contain` keeps that scroll from chaining to the page (plan A8:
+   on iPhone and iPad React Aria's own rule is blocked by `style-src 'self'`). Text on it is `text`
+   (text on surface-raised). The motion durations are 0ms under reduced motion (theme/pklnx.css). */
+.pklnx-popover {
+  box-sizing: border-box;
+  max-width: min(360px, calc(100vw - 2 * var(--pklnx-space-12)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--pklnx-space-6);
+  background-color: var(--pklnx-surface-raised);
+  color: var(--pklnx-text);
+  border-radius: var(--pklnx-radius-xl);
+  box-shadow: var(--pklnx-shadow-popover);
+  font-family: var(--pklnx-body-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  outline: none;
+}
+.pklnx-popover[data-entering] {
+  animation: pklnx-popover-in var(--pklnx-duration-fast) var(--pklnx-ease);
+}
+.pklnx-popover[data-exiting] {
+  animation: pklnx-popover-in var(--pklnx-duration-fast) var(--pklnx-ease) reverse;
+}
+@keyframes pklnx-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+/* The dialog inside a Popover: it takes the focus when it holds nothing focusable, without a ring
+   (the focus moves on to its content with Tab). */
+.pklnx-popover__dialog {
+  padding: var(--pklnx-space-8) var(--pklnx-space-10);
+  outline: none;
+}

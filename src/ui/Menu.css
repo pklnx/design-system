@@ -1,0 +1,106 @@
+/* Menu (plan, part 3, and A5 "State rules"): items in the popover card. Item padding 9px 10px, radius-m,
+   Inter 14px (`pklnx-control`). The item under the keyboard or the pointer (`data-focused`) lies on
+   `highlight`; keyboard focus adds the ring of rows: inset (offset minus its width), on the row's own
+   ground, so it never reaches a neighbouring item (issue 119). The selected state's cue is the check mark
+   (`accent`), not a colour. Shortcuts and section headers are `text-secondary`; a danger item is
+   `danger`. Every label holds 4.5:1 on surface-raised and on highlight over it (FOUNDATION_PAIRS). */
+.pklnx-popover--menu {
+  min-width: 220px;
+}
+.pklnx-menu {
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+.pklnx-menu-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-10);
+  padding: 9px var(--pklnx-space-10);
+  border-radius: var(--pklnx-radius-m);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  text-decoration: none;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-menu-item--danger {
+  color: var(--pklnx-danger);
+}
+.pklnx-menu-item[data-focused] {
+  background-color: var(--pklnx-highlight);
+}
+.pklnx-menu-item[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-menu-item[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-menu-item__check,
+.pklnx-menu-item__icon {
+  display: inline-flex;
+  flex: none;
+}
+.pklnx-menu-item__check > .pklnx-icon,
+.pklnx-menu-item__icon > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-menu-item__check {
+  color: var(--pklnx-accent);
+  visibility: hidden;
+}
+.pklnx-menu-item[data-selected] .pklnx-menu-item__check {
+  visibility: visible;
+}
+.pklnx-menu-item__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pklnx-menu-item__shortcut {
+  flex: none;
+  margin-left: auto;
+  padding-left: var(--pklnx-space-16);
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+}
+.pklnx-menu-section {
+  display: flex;
+  flex-direction: column;
+}
+.pklnx-menu-section__header {
+  padding: var(--pklnx-space-8) var(--pklnx-space-10) var(--pklnx-space-4);
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  line-height: var(--pklnx-footnote-line-height);
+  font-weight: var(--pklnx-footnote-font-weight-section);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+}
+.pklnx-menu-separator {
+  flex: none;
+  height: 1px;
+  margin: var(--pklnx-space-6) var(--pklnx-space-10);
+  border: 0;
+  background-color: var(--pklnx-separator);
+}
+
+/* Touch: every item is 44px high (Apple HIG touch target). */
+@media (pointer: coarse) {
+  .pklnx-menu-item {
+    min-height: var(--pklnx-size-control-l);
+  }
+}

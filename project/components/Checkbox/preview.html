@@ -1,0 +1,26 @@
+<!-- @dsCard group="Forms" height=300 subtitle="Unchecked, checked and indeterminate; description, error, disabled" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Checkbox</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px 24px;padding:24px;align-items:start}.col{display:flex;flex-direction:column;gap:12px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'grid' },
+  h('div', { className: 'col' },
+    h(P.Checkbox, { isIndeterminate: true }, 'Alle Ordner'),
+    h(P.Checkbox, { defaultSelected: true }, 'Posteingang'),
+    h(P.Checkbox, null, 'Archiv'),
+    h(P.Checkbox, { defaultSelected: true, isDisabled: true }, 'Gesendet')
+  ),
+  h('div', { className: 'col' },
+    h(P.Checkbox, { description: 'Gilt auch für die Unterordner.' }, 'Ungelesene zuerst'),
+    h(P.Checkbox, { error: 'Bitte den Bedingungen zustimmen.' }, 'Ich habe die Bedingungen gelesen'),
+    h(P.Checkbox, { defaultSelected: true, isInvalid: true }, 'Ungültig und gewählt')
+  )
+)));
+</script>
+</body>
+</html>

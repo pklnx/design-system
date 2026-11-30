@@ -1,0 +1,76 @@
+/* SegmentedControl (plan A5): the `fill` track with 3px padding, segments with 6px padding. Unselected
+   segments hover and press on `fill-hover`; the selected segment is the raised pill (`fill-raised`)
+   told apart by weight 600 and `shadow-control`, not by colour (fill and fill-raised are exempt as
+   its grounds). Labels are `text`. The focus ring lies outside, on the track: the 4px gap between segments
+   is the ring's reach (focus-offset + focus-width), so the ring never lies on a neighbouring segment, where
+   dark `focus` on the selected `fill-raised` would be 2.39:1 (issue 119). At the top and bottom it reaches
+   1px past the 3px track padding, onto the ground around the control. */
+.pklnx-segmented {
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: var(--pklnx-space-4);
+  padding: 3px;
+  background-color: var(--pklnx-fill);
+  border-radius: var(--pklnx-radius-m);
+}
+.pklnx-segment {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pklnx-space-6);
+  min-height: calc(var(--pklnx-size-control) - 6px);
+  margin: 0;
+  padding: var(--pklnx-space-6) var(--pklnx-space-12);
+  border: 0;
+  border-radius: var(--pklnx-radius-s);
+  background-color: transparent;
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  line-height: var(--pklnx-footnote-line-height);
+  font-weight: var(--pklnx-footnote-font-weight);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--pklnx-duration-fast) var(--pklnx-ease);
+}
+.pklnx-segment--icon {
+  padding: var(--pklnx-space-6);
+}
+.pklnx-segment__icon {
+  display: inline-flex;
+}
+.pklnx-segment__icon > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-segment[data-hovered]:not([data-selected]),
+.pklnx-segment[data-pressed]:not([data-selected]) {
+  background-color: var(--pklnx-fill-hover);
+}
+.pklnx-segment[data-selected] {
+  background-color: var(--pklnx-fill-raised);
+  font-weight: 600;
+  box-shadow: var(--pklnx-shadow-control);
+}
+.pklnx-segment[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-segment[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+  cursor: default;
+}
+.pklnx-segmented--l .pklnx-segment {
+  min-height: calc(var(--pklnx-size-control-l) - 6px);
+}
+@media (pointer: coarse) {
+  .pklnx-segment {
+    min-height: calc(var(--pklnx-size-control-l) - 6px);
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "about": "The foundation tokens of design-system #92 (plan comment 7123997126, A5). Every name gets the prefix pklnx- in the outputs. Palette colours only by reference: a palette key (lavender), step:NN or hover:NN of the scale (scripts/palette.mjs), token:<name> for another colour here, logo:star for brand.json logo.<theme>.star. {\"fit\": c} moves c's OKLCH lightness away from the grounds of its FOUNDATION_PAIRS row until it reaches the row's ratio (scripts/foundation.mjs); {\"colour\": c, \"alpha\": a} is c at that alpha, with \"over\": g laid over g. Usage notes: scripts/token-notes.mjs. Generated from it: theme/pklnx.css, theme/pklnx-fonts.css, theme/pklnx-tokens.json and the pklnx-* entries of project/tokens.json.",
+  "colors": {
+    "ground": { "light": "lavender", "dark": "#1c1c1e" },
+    "surface": { "light": "#ffffff", "dark": "#2c2c2e" },
+    "surface-raised": { "light": "#ffffff", "dark": "#2c2c2e" },
+    "fill": { "light": "#f5f5f7", "dark": "#3a3a3c" },
+    "fill-hover": { "light": "#e9e9eb", "dark": "#343436" },
+    "fill-raised": { "light": "#ffffff", "dark": "#636366" },
+    "highlight": { "light": "rgba(0, 0, 0, 0.05)", "dark": "rgba(255, 255, 255, 0.06)" },
+    "header": { "light": "rgba(255, 255, 255, 0.8)", "dark": "rgba(44, 44, 46, 0.8)" },
+    "separator": { "light": "rgba(0, 0, 0, 0.08)", "dark": "rgba(255, 255, 255, 0.09)" },
+    "field": { "light": "#ffffff", "dark": "#1c1c1e" },
+    "control-border": { "light": { "fit": "#c7c7cc" }, "dark": { "fit": "#48484a" } },
+    "text": { "light": "#1d1d1f", "dark": "#f5f5f7" },
+    "text-secondary": { "light": { "fit": "#6e6e73" }, "dark": { "fit": "#98989d" } },
+    "accent": { "light": { "fit": "step:60" }, "dark": { "fit": "step:40" } },
+    "accent-hover": { "light": "hover:60", "dark": "hover:40" },
+    "accent-pressed": { "light": "step:70", "dark": "step:30" },
+    "on-accent": { "light": "#ffffff", "dark": "#1c1c1e" },
+    "accent-subtle": { "light": { "colour": "token:accent", "alpha": 0.1 }, "dark": { "colour": "token:accent", "alpha": 0.18 } },
+    "selected": { "light": "lilac", "dark": "indigo" },
+    "on-selected": { "light": "token:text", "dark": "token:text" },
+    "focus": { "light": "token:accent", "dark": "token:accent" },
+    "tag": { "light": "orchid", "dark": "lilac" },
+    "tag-fill": { "light": "lavender", "dark": { "colour": "orchid", "alpha": 0.3, "over": "token:surface" } },
+    "danger": { "light": { "fit": "#ff453a" }, "dark": { "fit": "#ff453a" } },
+    "success": { "light": { "fit": "#30d158" }, "dark": { "fit": "#30d158" } },
+    "warning": { "light": { "fit": "#ff9f0a" }, "dark": { "fit": "#ff9f0a" } },
+    "scrim": { "light": "rgba(0, 0, 0, 0.45)", "dark": "rgba(0, 0, 0, 0.45)" },
+    "star": { "light": "logo:star", "dark": "logo:star" }
+  },
+  "shadow": {
+    "shadow-card": { "light": "0 1px 3px rgba(0, 0, 0, 0.06)", "dark": "none" },
+    "shadow-control": { "light": "0 1px 3px rgba(0, 0, 0, 0.15)", "dark": "0 1px 3px rgba(0, 0, 0, 0.15)" },
+    "shadow-popover": { "light": "0 12px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08)", "dark": "0 12px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.09)" },
+    "shadow-dialog": { "light": "0 20px 60px rgba(0, 0, 0, 0.35)", "dark": "0 20px 60px rgba(0, 0, 0, 0.35)" }
+  },
+  "radius": {
+    "radius-s": "8px",
+    "radius-m": "10px",
+    "radius-l": "12px",
+    "radius-xl": "16px",
+    "radius-2xl": "20px",
+    "radius-full": "9999px"
+  },
+  "blur": {
+    "blur-header": "20px"
+  },
+  "spacing": {
+    "space-2": "2px",
+    "space-4": "4px",
+    "space-6": "6px",
+    "space-8": "8px",
+    "space-10": "10px",
+    "space-12": "12px",
+    "space-14": "14px",
+    "space-16": "16px",
+    "space-20": "20px",
+    "space-24": "24px",
+    "space-32": "32px",
+    "space-40": "40px",
+    "space-60": "60px"
+  },
+  "size": {
+    "size-control": "36px",
+    "size-control-l": "44px",
+    "size-icon": "20px",
+    "size-icon-s": "16px",
+    "size-avatar": "32px",
+    "size-header": { "value": "56px", "compact": "54px" },
+    "size-sidebar": "260px",
+    "size-list": "380px",
+    "size-dialog": "520px",
+    "focus-width": "2px",
+    "focus-offset": "2px"
+  },
+  "opacity": {
+    "opacity-disabled": "0.4"
+  },
+  "motion": {
+    "duration-fast": "120ms",
+    "duration-base": "200ms",
+    "duration-sheet": "320ms",
+    "ease": "cubic-bezier(0.2, 0, 0, 1)"
+  },
+  "breakpoints": {
+    "compact": "640px",
+    "medium": "1024px"
+  },
+  "type": {
+    "families": {
+      "sans": "\"Inter\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "mono": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace"
+    },
+    "fonts": [
+      { "family": "Inter", "file": "Inter-LatinExt.woff2", "from": "@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2", "subset": "latin-ext", "weight": "100 900" },
+      { "family": "Inter", "file": "Inter-Latin.woff2", "from": "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", "subset": "latin", "weight": "100 900" },
+      { "family": "IBM Plex Mono", "file": "IBMPlexMono-Regular.woff2", "weight": "400" },
+      { "family": "IBM Plex Mono", "file": "IBMPlexMono-SemiBold.woff2", "weight": "600" }
+    ],
+    "styles": {
+      "large-title": { "family": "sans", "size": "44px", "line": 1.08, "weight": 700, "tracking": "-0.03em", "compact": { "size": "36px" } },
+      "title-1": { "family": "sans", "size": "30px", "line": 1.15, "weight": 700, "tracking": "-0.025em" },
+      "title-2": { "family": "sans", "size": "26px", "line": 1.2, "weight": 700, "tracking": "-0.02em" },
+      "title-3": { "family": "sans", "size": "22px", "line": 1.25, "weight": 700, "tracking": "-0.02em" },
+      "headline": { "family": "sans", "size": "17px", "line": 1.3, "weight": 700, "tracking": "0" },
+      "body-large": { "family": "sans", "size": "17px", "line": 1.5, "weight": 400, "tracking": "0" },
+      "body": { "family": "sans", "size": "15px", "line": 1.45, "weight": 400, "tracking": "-0.005em", "variants": { "reading": { "line": 1.6 } } },
+      "row": { "family": "sans", "size": "14.5px", "line": 1.45, "weight": 400, "tracking": "0", "coarse": { "size": "16px" }, "variants": { "selected": { "weight": 600 } } },
+      "control": { "family": "sans", "size": "14px", "line": 1.45, "weight": 400, "tracking": "0", "variants": { "label": { "weight": 600 } } },
+      "footnote": { "family": "sans", "size": "13px", "line": 1.45, "weight": 400, "tracking": "0", "variants": { "section": { "weight": 700 } } },
+      "caption": { "family": "sans", "size": "12.5px", "line": 1.4, "weight": 400, "tracking": "0", "numeric": "tabular-nums" },
+      "wordmark": { "family": "mono", "size": "17px", "weight": 600, "tracking": "-0.02em", "compact": { "size": "16px" } },
+      "code": { "family": "mono", "size": "13px", "line": 1.5, "weight": 400, "tracking": "0" }
+    }
+  }
+}

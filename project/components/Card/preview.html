@@ -1,0 +1,19 @@
+<!-- @dsCard group="Content" height=180 subtitle="Surface with radius-xl and the card shadow" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Card</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;padding:24px;align-items:start}
+.t{margin:0 0 4px;font-size:var(--pklnx-headline-font-size);line-height:var(--pklnx-headline-line-height);font-weight:var(--pklnx-headline-font-weight)}
+.s{margin:0 0 14px;font-size:var(--pklnx-footnote-font-size);line-height:var(--pklnx-footnote-line-height);color:var(--pklnx-text-secondary)}</style></head>
+<body class="pklnx">
+<div id="root" class="row"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h(React.Fragment, null,
+  h(P.Card, null, h('p', { className: 't' }, 'Speicher'), h('p', { className: 's' }, '4,2 GB von 5 GB belegt'), h(P.Button, { icon: h(P.Icon, { name: 'hard-drive' }) }, 'Details')),
+  h(P.Card, { as: 'section', 'aria-labelledby': 'acc' }, h('p', { className: 't', id: 'acc' }, 'Konto'), h('p', { className: 's' }, 'info@firma.de, angemeldet seit 09:14'), h(P.Button, { variant: 'plain', icon: h(P.Icon, { name: 'log-out' }) }, 'Abmelden'))
+)));
+</script>
+</body>
+</html>

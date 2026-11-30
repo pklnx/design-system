@@ -1,0 +1,21 @@
+<!-- @dsCard group="Actions" height=140 subtitle="Carbon Button: primary, secondary, tertiary, ghost, danger (transitional)" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>CarbonButton</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:24px}</style></head>
+<body>
+<div id="root" class="row"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h(P.CarbonButton, { kind: 'primary', icon: 'arrow-right' }, 'Anfrage senden'),
+  h(P.CarbonButton, { kind: 'secondary' }, 'Leistungen ansehen'),
+  h(P.CarbonButton, { kind: 'tertiary', icon: 'external' }, 'Status öffnen'),
+  h(P.CarbonButton, { kind: 'ghost' }, 'Später'),
+  h(P.CarbonButton, { kind: 'danger' }, 'Konto löschen'),
+  h(P.CarbonButton, { kind: 'secondary', disabled: true }, 'Gesperrt')
+));
+</script>
+</body>
+</html>

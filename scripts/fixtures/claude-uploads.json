@@ -1,0 +1,254 @@
+{
+ "d765e9e451f476c954696b1689e4f3db": {
+  "path": "Icons/terminal.svg",
+  "sha256": "c1871c285ba5edc4ba11c1492c39ab091986e3ec9dbd7ffb7a78f2a4e06f106c"
+ },
+ "ca7fad61455d5bcca6b1cc6806d051a4": {
+  "path": "Icons/server.svg",
+  "sha256": "9824a23a0bfab86d35e08d74abe4735101fdfbe61bac78101a9a1f2f94bcc22f"
+ },
+ "536824e8383a6a4e730560a38a96d82c": {
+  "path": "Icons/mail.svg",
+  "sha256": "e52da79e6a13c4073696dc8db7383e120b1845d1072c2ee34c989aa2285d2320"
+ },
+ "7a47b6a85a705df25de01ec385fff552": {
+  "path": "Icons/cloud.svg",
+  "sha256": "04d66685607017115992c43317396c5f3325303b09aa1cd0c9a20ad9639beb60"
+ },
+ "dc845ccca6932620f1ba8457af7f0935": {
+  "path": "Icons/shield.svg",
+  "sha256": "21b831d8ca73d46e69be683c17c338acf5dafb6eb0a1099704468c3407f9b8a2"
+ },
+ "a2626886ee40cbc3bd7e042d6f22f30d": {
+  "path": "Icons/key.svg",
+  "sha256": "5f9890cb2a1d1a74b9434d6d9639dfcaa7842134d9a5f6b9af2965b0ea5df3dc"
+ },
+ "340278d90763a5363a6b34be46128558": {
+  "path": "Icons/lock.svg",
+  "sha256": "9d96bfb32302125f42dea22b797c4ffd102f70609337e34a6c3fd1bd8b9c6a21"
+ },
+ "5ecc849ef0a96324ff1a28ffaffece05": {
+  "path": "Icons/database.svg",
+  "sha256": "6149bc5ac1d2980d56e8c56968479a552ea9321e7272d0a525b7075964af72ad"
+ },
+ "4d30bd06db7ada3fd04f14a6ecc6a479": {
+  "path": "Icons/globe.svg",
+  "sha256": "d39718c0af442d8a5b9c122cea7944b77fb01faf814cc71d80ac2cc2e7da448e"
+ },
+ "062234d854e381860ad49c153fdc6d30": {
+  "path": "Icons/arrow-right.svg",
+  "sha256": "239b5c4a19116c81eebc6685b35008afd6319b2a6f9d71bacc2df93f9b8a3104"
+ },
+ "83c9a6ee68209154a1c09b72b6418176": {
+  "path": "Icons/external.svg",
+  "sha256": "78886935bc5c8872621dcc200eb51a33a7d150473a379c7935249f03836e81a3"
+ },
+ "e2da2a49305cc088e0d58bdc66cb0b0a": {
+  "path": "Icons/check.svg",
+  "sha256": "50bc35c58e5ba43f27fd861f9981001cc1dac94f1b8b1dbfcc33f8fba4f1c257"
+ },
+ "8faa04d1d75f182e3e97773e22c6fa46": {
+  "path": "Icons/close.svg",
+  "sha256": "a7bdba273fa70758e3b018291c251c520d7dcad88b9d57edb4301deead895b7d"
+ },
+ "f8b753809776c23b6e50c9c398daf70e": {
+  "path": "Icons/copy.svg",
+  "sha256": "a9152920289928fe66d3ea937754fd1a7c4d629d74b8960503d8a0f604d9fe79"
+ },
+ "26d8e529534ae0bc7989699b9bdfd69b": {
+  "path": "Logos/pklnx-app-icon-dark.svg",
+  "sha256": "4396c34eab7d70221e52cd13d982a0ee44a2d845c918676c09ea6749d9f8848b"
+ },
+ "07a07628721da6c5e180725a60ab2aa0": {
+  "path": "Logos/pklnx-app-icon-default.svg",
+  "sha256": "5c44068aec570ee046cc84077df36afe8c0ddc0b22f13d54b965ff74533f3330"
+ },
+ "a3108e3df557c3932fe7d67bdad194d9": {
+  "path": "Logos/pklnx-app-icon-tinted.svg",
+  "sha256": "7cc92366e018cd2b9ef7e924b3244637191c09751bd6cc94e26a581f8fbe5927"
+ },
+ "008e529f02e72337c38aad6259d86b74": {
+  "path": "Logos/pklnx-avatar.svg",
+  "sha256": "082ddc2d5886d967c9a2535d8837cf218d91ea9a16ca42c16e5b07c58f7b5cff"
+ },
+ "4516649508e15acb918e8191a35dc384": {
+  "path": "Logos/pklnx-favicon.svg",
+  "sha256": "77e2704494f7563d8f33a83806c81e4464c2bad90342d0c99cf0a7bbb5ef5b70"
+ },
+ "14a99b7643a154943299847cd4a65e23": {
+  "path": "Logos/pklnx-lockup-black.svg",
+  "sha256": "0cc770c90ec5cbe3e7ae803f14c8ae0b8f3c70161746c3d9ca4f3bb4e2e78f83"
+ },
+ "18a868dd9173466417cd774237fd8fbc": {
+  "path": "Logos/pklnx-lockup-dark.svg",
+  "sha256": "b47d1a305c6b63e0b754bd08f6762c93ae064fb6cc0dc8195e5e096b445d8580"
+ },
+ "c78bb37508ca5acb4175fbaa0adbb177": {
+  "path": "Logos/pklnx-lockup-light.svg",
+  "sha256": "765cd03fc442a891b6a395dba418d2e6d2cdcba5090d478bfff510399fc19956"
+ },
+ "dabe4a20904fabe02776a7eb01e00205": {
+  "path": "Logos/pklnx-lockup-white.svg",
+  "sha256": "2b9cd8609d5fcf4e833130e27c8055a825d933ad84b9862a6ee655537f58f476"
+ },
+ "30d699bdbb172eed8f8505f9be2a7017": {
+  "path": "Logos/pklnx-mark-black.svg",
+  "sha256": "d4bb7b85a35b5824add45c921871fda940cfaafad4cc23237d83897fddf08e1c"
+ },
+ "302d7cc2f19fd11a6a78a3eb7ab91555": {
+  "path": "Logos/pklnx-mark-dark.svg",
+  "sha256": "d00c1b7eca15720c9c9cd48a15e31908fdc8b896b0a564a94497233ae30a9317"
+ },
+ "384552877b8a5bdb6e4795f0a7d7a65f": {
+  "path": "Logos/pklnx-mark-light.svg",
+  "sha256": "7ef11ecd0cd3ebbea306830d489ce2aa888e7448d2e03b0b3e73c44638dff1ea"
+ },
+ "b5643e9f59504ec40bb353df4fd6e87f": {
+  "path": "Logos/pklnx-mark-white.svg",
+  "sha256": "3363c729e59f7ab4787132b5af15f01c91c93c07f58e93cda44f7621e82e20d0"
+ },
+ "6de21278237371aefeab38d4c306e846": {
+  "path": "Logos/pklnx-wordmark-black.svg",
+  "sha256": "801a9ce35c6731594a05137523a2c60b6d303897d806a3c8ccc074c6822a6246"
+ },
+ "25316a18758521e8ff28ae4e391c2abd": {
+  "path": "Logos/pklnx-wordmark-dark.svg",
+  "sha256": "6b0d057f895d7344410db2ed885e7be8d28cbb2d49bca5405486955e287fe753"
+ },
+ "df1a74171d96159ce5cbb1c698b82d3d": {
+  "path": "Logos/pklnx-wordmark-light.svg",
+  "sha256": "700d1412696c186693f149cf7665c8c80869c96e35377bab47e3bdde336a1d8d"
+ },
+ "1256c3c2bd36abd57ed94f062717eee0": {
+  "path": "Logos/pklnx-wordmark-white.svg",
+  "sha256": "f2d7b89a97ca3c1d4cd01faa289a4e8eaf7a2b0543c6ee0f4976301f895e585d"
+ },
+ "61bca22ba067e88bea018ae874a0de74": {
+  "path": "Patterns/pattern-dark.svg",
+  "sha256": "f00a4e59f1324ca1b8999354e4185231b29b311a0ff3525d6dbfaf8156310e4e"
+ },
+ "5591ebc81be91398035b2129585129ab": {
+  "path": "Patterns/pattern-light.svg",
+  "sha256": "e69626c00abbc34281cc83395b65ad03096cfdac5622e63c4174229164106317"
+ },
+ "e5e7056f355538edddff387e4b2fcc3e": {
+  "path": "Social/pklnx-banner.svg",
+  "sha256": "9fbe6fbdc58bee557913bd4fc886333626e8b60162b0860448b051b43f6b4530"
+ },
+ "8e253c0ca3c8fc58252052f526292dca": {
+  "path": "Social/pklnx-og-image.svg",
+  "sha256": "484d983c0d3b39e73d30568d7f2d5b6c5319eae2b379c9ce45d3b521f2b2e974"
+ },
+ "8dd2cd5f94e7db75917d63dda907878b": {
+  "path": "Logos/products/dokumentum-app-icon-dark.svg",
+  "sha256": "2f24c683eabe6d64c93f7a81a22bef36f9bb028d419a531a50fdf131acb0e37a"
+ },
+ "7ff3c81045b0aa65335b67c5134f7a33": {
+  "path": "Logos/products/dokumentum-app-icon-default.svg",
+  "sha256": "e45a7f6552b7ea61d711b7668ed2097e319bbddd1b99372a39ff1831d0a7b63b"
+ },
+ "3c7d4ad8d4c84c08e0858baf296bef9c": {
+  "path": "Logos/products/dokumentum-app-icon-tinted.svg",
+  "sha256": "31bc95557b8477e0fc46cb1a5d58ebf2137a83e9d34bf040813962ab3aeb733d"
+ },
+ "2c96e438af8c31e0b45f2be5437484e9": {
+  "path": "Logos/products/dokumentum-apple-touch-icon.png",
+  "sha256": "5988eba1b883e8ea14e115b1f5fef101bd8161499c0d9ad2a8788290793b4359"
+ },
+ "afeda66bfc91e0fe73022ea00ef917f1": {
+  "path": "Logos/products/dokumentum-apple-touch-icon.svg",
+  "sha256": "16a5d418c390a64a48cf9d0659dea8957e0940d8aca31ba10d85fa50e7c7d1e2"
+ },
+ "1fd3eb4c11825a0951bf8c0feaf70b5f": {
+  "path": "Logos/products/dokumentum-favicon-32.png",
+  "sha256": "b0f9d20cf0592c2b9a5184906a0f2dd3c801b7cecd0ce705e111082a7b6e5593"
+ },
+ "d3af6378cb8049544519495422c55161": {
+  "path": "Logos/products/dokumentum-favicon.svg",
+  "sha256": "aecec995af020eb0ed0d19126e9a69e84c0ea3582fd7f44d9cb3577fb11af02c"
+ },
+ "4dfbd71ed1451a3b68681819bef71403": {
+  "path": "Logos/products/dokumentum-icon-192.png",
+  "sha256": "a727e4d99ea70a426921b57798f1e04fd7a9dfcd0525499b58fd4627f7f989c1"
+ },
+ "bf095801a1a5180d9cba4784c0873736": {
+  "path": "Logos/products/dokumentum-icon-512.png",
+  "sha256": "2aed02b580350f81bdacd339d5cf57d5f01a270768382afa6a4696b9bc50a041"
+ },
+ "ddf62bad872b8a8cbbb546301fa7be9a": {
+  "path": "Logos/products/dokumentum-icon-layer-back.svg",
+  "sha256": "c44f67a7e71b91e81cec4c9ba1b035ab35c67e03e01cbd76ab6b1be25224156d"
+ },
+ "23db518ec6d58faa7c2d04c0106a7232": {
+  "path": "Logos/products/dokumentum-icon-layer-bookmark.svg",
+  "sha256": "a6d7927325859715062e1f0b8f00bd443676228c3b88ce48e7e31acae8451ac2"
+ },
+ "4d642d7d6fc6b818b93403900a2e4544": {
+  "path": "Logos/products/dokumentum-icon-layer-fold.svg",
+  "sha256": "dac878c7c8e00f7615c78ed1df97a9a2cba823fb4158e617b94332b0c74c7147"
+ },
+ "b5bd31f83b0e9dd2b1f27381940d70ee": {
+  "path": "Logos/products/dokumentum-icon-layer-front.svg",
+  "sha256": "89320c6b4b9bd7b5ac2a6e652d3d32cfedf7aacb440c5329a2381bbb5102e6e5"
+ },
+ "3bf816a0d5966f60c1d7cb56a7813b21": {
+  "path": "Logos/products/dokumentum-icon-layer-lines.svg",
+  "sha256": "ac28ed6c589c790340caf1e719a0f1ae6e3d5718545f2c3b9ce349117b0d60c9"
+ },
+ "c3bda5355ac45fe73858b42f07bd8115": {
+  "path": "Logos/products/dokumentum-icon-maskable-512.png",
+  "sha256": "c40f66564567a90500a45f48cf810de14c2a7369f9b80740460612b0cb3ed835"
+ },
+ "6e838260f72059f89b52f2b4da62708a": {
+  "path": "Logos/products/dokumentum-icon-maskable.svg",
+  "sha256": "4c1bbf8162241dbc2c087542af2ded4c165867c4b0101a4a8763e629f2077bcf"
+ },
+ "7380b3136886c3260e0454c5f26ff35c": {
+  "path": "Logos/products/dokumentum-lockup-black.svg",
+  "sha256": "6f225613c73fe61d8a99e78a5640533d4808dbbcba43173c82aff6398bc2dcfb"
+ },
+ "0d0f47e4dec7f48bf1c491a13b1845c9": {
+  "path": "Logos/products/dokumentum-lockup-dark.svg",
+  "sha256": "86bfda60e96e57884205c0dae3e3189a24299cb3a6308cac6120eb2663be6c82"
+ },
+ "47f52bec401079776dbb7b53df008170": {
+  "path": "Logos/products/dokumentum-lockup-light.svg",
+  "sha256": "c1ac028397d57781eaa9dec16b74bf937ab008f5536d420eeabfc5470a91bbee"
+ },
+ "f1e86abf4135845d1c3ad04e19ba3aea": {
+  "path": "Logos/products/dokumentum-lockup-white.svg",
+  "sha256": "b07e5d5fc521359da491277b909407e85f1003b68d23a9355677144bd54c83d8"
+ },
+ "fa988ebe6bb944f816b88e1a045eb25b": {
+  "path": "Logos/products/dokumentum-mark-black.svg",
+  "sha256": "7651c10b201494e4c08acdf65271ae2fb1d2f3e36ebbda1c1a70cdaab6db01c6"
+ },
+ "d15f93e402116e3837d79f745194e61a": {
+  "path": "Logos/products/dokumentum-mark-dark.svg",
+  "sha256": "ee4f36aa142d64f7875f8ee80a743e6acd2a8c1c2571c9bbafd5844f15315d1b"
+ },
+ "6a69b326dd7b40168d5ad265aea8388f": {
+  "path": "Logos/products/dokumentum-mark-light.svg",
+  "sha256": "537a057d3d14cbb899357c3af1f2c2465de665bf0f4cc8494d9633dbeaf86dee"
+ },
+ "00435ba9553b3afed03c0abf368c06ee": {
+  "path": "Logos/products/dokumentum-mark-small-dark.svg",
+  "sha256": "243c79c4d78ebd7587cb24b8fbb3151c3f6cc113da2fb5b153365b386805aff2"
+ },
+ "bc9d8d8011d5be28cc3d7bd7dde41fb4": {
+  "path": "Logos/products/dokumentum-mark-small-light.svg",
+  "sha256": "19b0dddb5efbd1f6720420282d7f138013edd4da3c32c854fd3c83a361ef3033"
+ },
+ "679472d21037e3e670db8c220c22beb0": {
+  "path": "Logos/products/dokumentum-mark-white.svg",
+  "sha256": "7a22fa657c59ee8a136200bca547666fbf6bbf98a33c25f363583bcbff0cdf66"
+ },
+ "3c759c59ec5d08e83de87d62b0ea54cb": {
+  "path": "Social/dokumentum-social.png",
+  "sha256": "3f689fa7d4feda3e4b63a135bee78f7a5ba3413e55852fda08c81bcf4c8d777a"
+ },
+ "8052ad2eb91f73eb30d39ea0c34d210a": {
+  "path": "Social/dokumentum-social.svg",
+  "sha256": "b2acc189575906ce1778308aa9ad62f9378fb409074f8b3b37a45732d5cd4c8d"
+ }
+}

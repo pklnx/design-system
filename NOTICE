@@ -1,0 +1,21 @@
+pklnx design system
+
+Copyright (c) 2026 Patrick Klein
+
+The pklnx design system is licensed under the PolyForm Strict License 1.0.0,
+in the file LICENSE, with two exceptions, which are not covered by that
+licence:
+- the brand assets listed in BRAND-ASSETS.md (all rights reserved; none of
+  them is in the package);
+- third-party code, icons and fonts, which keep their own licences, listed in
+  THIRD_PARTY_NOTICES.md.
+
+In short (LICENSE is the binding text):
+- Use for noncommercial purposes only.
+- No changes to the software and no new works based on it.
+- No redistribution of the software.
+For other uses, open an issue: https://github.com/pklnx/design-system/issues
+
+Versions up to and including 0.3.0 were released under the MIT License, and
+whoever received them under it keeps those rights. Versions after 0.3.0 are
+licensed under the PolyForm Strict License 1.0.0.

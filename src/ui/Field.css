@@ -1,0 +1,98 @@
+/* Fields (plan, part 4, and A5 "State rules"): the label (`text`, Inter 14px, weight 600), the description
+   (`text-secondary`, footnote) and the error text (`danger`, footnote) of TextField, SearchField, Select,
+   RadioGroup, Checkbox and Switch; and the text field itself: `field` with the 1px `control-border`
+   boundary (3:1 on the field and on the ground around it, Q-P4), radius-l, 44px high, padding 12px 14px
+   with the boundary, the placeholder in `text-secondary`. Invalid turns the boundary `danger` (3:1 on the
+   field). The focus ring lies outside, on the container's ground, while the field has the focus. Disabled:
+   the whole field at pklnx-opacity-disabled. On a touch screen the text is 16px, so iOS does not zoom in. */
+.pklnx-field {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pklnx-space-6);
+  min-width: 0;
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+}
+.pklnx-field[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-field__label {
+  align-self: flex-start;
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight-label);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  cursor: default;
+}
+.pklnx-field__description,
+.pklnx-field__error {
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  line-height: var(--pklnx-footnote-line-height);
+  font-weight: var(--pklnx-footnote-font-weight);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+}
+.pklnx-field__description {
+  color: var(--pklnx-text-secondary);
+}
+.pklnx-field__error {
+  color: var(--pklnx-danger);
+}
+
+.pklnx-text-field__input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--pklnx-size-control-l);
+  margin: 0;
+  padding: 11px 13px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--pklnx-control-border);
+  border-radius: var(--pklnx-radius-l);
+  background-color: var(--pklnx-field);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color var(--pklnx-duration-fast) var(--pklnx-ease);
+}
+.pklnx-text-field__input::placeholder {
+  color: var(--pklnx-text-secondary);
+  opacity: 1;
+}
+.pklnx-text-field__input[data-invalid] {
+  border-color: var(--pklnx-danger);
+}
+.pklnx-text-field__input[data-focused] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+/* Carbon's CSS, which claude.ai and apps in transition load next to the library until #94, outlines every
+   `input[data-invalid]:not(:focus)` in its error red; the library draws the invalid state with its boundary
+   (and the focus ring while focused), so it takes that outline away again (a more specific selector). */
+.pklnx-text-field__input[data-invalid]:not([data-focused]),
+.pklnx-search-field__input[data-invalid]:not([data-focused]) {
+  outline: none;
+}
+/* A text area grows by hand, downwards only; its own scrolling stays inside it (plan A8). */
+.pklnx-text-field--multiline .pklnx-text-field__input {
+  resize: vertical;
+  overscroll-behavior: contain;
+}
+
+@media (pointer: coarse) {
+  .pklnx-text-field__input {
+    font-size: 16px;
+  }
+}

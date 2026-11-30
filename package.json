@@ -1,0 +1,105 @@
+{
+  "name": "@pklnx/design-system",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "pklnx design system: Carbon theme with pklnx brand, source for the claude.ai Design System artifact",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pklnx/design-system.git"
+  },
+  "homepage": "https://github.com/pklnx/design-system#readme",
+  "bugs": {
+    "url": "https://github.com/pklnx/design-system/issues"
+  },
+  "files": [
+    "theme/pklnx-carbon.css",
+    "theme/_index.scss",
+    "theme/tokens.json",
+    "theme/pklnx.css",
+    "theme/pklnx-fonts.css",
+    "theme/pklnx-tokens.json",
+    "ui",
+    "project/fonts",
+    "THIRD_PARTY_NOTICES.md",
+    "NOTICE"
+  ],
+  "exports": {
+    "./theme/pklnx-carbon.css": "./theme/pklnx-carbon.css",
+    "./theme": {
+      "sass": "./theme/_index.scss"
+    },
+    "./theme/tokens.json": "./theme/tokens.json",
+    "./theme/pklnx.css": "./theme/pklnx.css",
+    "./theme/pklnx-fonts.css": "./theme/pklnx-fonts.css",
+    "./theme/pklnx-tokens.json": "./theme/pklnx-tokens.json",
+    "./ui": {
+      "types": "./ui/index.d.ts",
+      "default": "./ui/index.js"
+    },
+    "./ui/pklnx-ui.css": "./ui/pklnx-ui.css",
+    "./fonts/*": "./project/fonts/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26",
+      "onFail": "warn"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:all": "node scripts/build_all.mjs",
+    "site": "node scripts/build_site.mjs",
+    "test": "node --test \"scripts/*.test.mjs\""
+  },
+  "dependencies": {
+    "react-aria-components": "1.22.1"
+  },
+  "peerDependencies": {
+    "@carbon/styles": "^1.118.0",
+    "react": "^18.3.0 || ^19.0.0",
+    "react-dom": "^18.3.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@carbon/styles": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@carbon/colors": "^11.61.0",
+    "@carbon/icons-react": "^11.91.0",
+    "@carbon/layout": "^11.62.0",
+    "@carbon/react": "^1.119.0",
+    "@carbon/styles": "^1.118.0",
+    "@carbon/themes": "^11.84.0",
+    "@carbon/type": "^11.70.0",
+    "@fontsource-variable/inter": "5.3.0",
+    "@ibm/plex-mono": "^2.5.0",
+    "@ibm/plex-sans": "^1.1.0",
+    "@resvg/resvg-js": "2.6.2",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.8",
+    "@types/react": "19.3.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "30.1.3",
+    "lucide-react": "1.70.0",
+    "marked": "^18.1.1",
+    "react": "18.x",
+    "react-dom": "18.x",
+    "sass": "^1.106.1",
+    "typescript": "7.0.2"
+  }
+}

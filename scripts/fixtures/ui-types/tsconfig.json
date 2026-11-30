@@ -1,0 +1,16 @@
+{
+  "//": "The consumer of scripts/ui-types.test.mjs: tsc --noEmit -p scripts/fixtures/ui-types. It imports @pklnx/design-system/ui by the package's own name, so the `exports` map and its `types` condition resolve it.",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": [],
+    "noUnusedLocals": true,
+    "exactOptionalPropertyTypes": false
+  },
+  "files": ["consumer.tsx"]
+}

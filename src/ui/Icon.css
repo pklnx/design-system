@@ -1,0 +1,6 @@
+/* Icon: inline, never shrunk in a flex row; the colour is the text colour (currentColor). */
+.pklnx-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}

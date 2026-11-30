@@ -1,0 +1,41 @@
+<!-- @dsCard group="Actions" height=300 subtitle="Primary, secondary, plain and danger; sizes m and l; icon with label or alone" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Button</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.col{display:flex;flex-direction:column;gap:20px;padding:24px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.pklnx-card .row{gap:12px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var row = function () { return h.apply(null, ['div', { className: 'row' }].concat([].slice.call(arguments))); };
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'col' },
+  row(
+    h(P.Button, { variant: 'primary' }, 'Speichern'),
+    h(P.Button, { variant: 'secondary' }, 'Abbrechen'),
+    h(P.Button, { variant: 'plain' }, 'Später'),
+    h(P.Button, { variant: 'danger' }, 'Konto löschen')
+  ),
+  row(
+    h(P.Button, { variant: 'primary', icon: h(P.Icon, { name: 'plus' }) }, 'Neuer Ordner'),
+    h(P.Button, { icon: h(P.Icon, { name: 'download' }) }, 'Herunterladen'),
+    h(P.Button, { variant: 'plain', icon: h(P.Icon, { name: 'x' }), 'aria-label': 'Schließen' }),
+    h(P.Button, { icon: h(P.Icon, { name: 'ellipsis' }), 'aria-label': 'Mehr' }),
+    h(P.Button, { href: 'https://pklnx.space/', variant: 'plain', icon: h(P.Icon, { name: 'external-link' }) }, 'pklnx.space'),
+    h(P.Button, { isDisabled: true }, 'Gesperrt')
+  ),
+  row(
+    h(P.Button, { variant: 'primary', size: 'l' }, 'Anmelden'),
+    h(P.Button, { size: 'l' }, 'Konto hinzufügen'),
+    h(P.Button, { size: 'l', icon: h(P.Icon, { name: 'search' }), 'aria-label': 'Suchen' })
+  ),
+  h(P.Card, null, row(
+    h(P.Button, { variant: 'primary' }, 'Speichern'),
+    h(P.Button, null, 'Abbrechen'),
+    h(P.Button, { variant: 'plain' }, 'Details'),
+    h(P.Button, { variant: 'danger', icon: h(P.Icon, { name: 'trash-2' }) }, 'Löschen')
+  ))
+)));
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!-- @dsCard group="Overlays" height=340 subtitle="Actions with icons, shortcuts, sections and a danger item; single and multiple selection" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Menu</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.row{display:flex;gap:12px;align-items:center;padding:24px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var icon = function (name) { return h(P.Icon, { name: name }); };
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'row' },
+  h(P.MenuTrigger, { defaultOpen: true },
+    h(P.Button, { icon: icon('ellipsis'), 'aria-label': 'Aktionen' }),
+    h(P.Menu, null,
+      h(P.MenuSection, { title: 'Nachricht' },
+        h(P.MenuItem, { id: 'reply', icon: icon('send'), shortcut: '⌘R' }, 'Antworten'),
+        h(P.MenuItem, { id: 'archive', icon: icon('archive'), shortcut: '⌘E' }, 'Archivieren'),
+        h(P.MenuItem, { id: 'move', icon: icon('folder'), shortcut: '⇧⌘M' }, 'Verschieben …'),
+        h(P.MenuItem, { id: 'download', icon: icon('download'), isDisabled: true }, 'Original laden')
+      ),
+      h(P.MenuSeparator),
+      h(P.MenuItem, { id: 'delete', variant: 'danger', icon: icon('trash-2'), shortcut: '⌫' }, 'Löschen')
+    )
+  ),
+  h(P.MenuTrigger, null,
+    h(P.Button, { icon: icon('sliders-horizontal') }, 'Sortieren'),
+    h(P.Menu, { selectionMode: 'single', defaultSelectedKeys: ['date'] },
+      h(P.MenuItem, { id: 'date' }, 'Datum'),
+      h(P.MenuItem, { id: 'sender' }, 'Absender'),
+      h(P.MenuItem, { id: 'size' }, 'Größe')
+    )
+  ),
+  h(P.MenuTrigger, null,
+    h(P.Button, { variant: 'plain' }, 'Ansicht'),
+    h(P.Menu, { selectionMode: 'multiple', defaultSelectedKeys: ['preview', 'avatars'] },
+      h(P.MenuItem, { id: 'preview' }, 'Vorschau'),
+      h(P.MenuItem, { id: 'avatars' }, 'Avatare'),
+      h(P.MenuItem, { id: 'threads' }, 'Unterhaltungen')
+    )
+  )
+)));
+</script>
+</body>
+</html>

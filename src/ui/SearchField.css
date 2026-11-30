@@ -1,0 +1,98 @@
+/* SearchField (plan, part 4; Q-P4): the box is `fill` with the 1px `control-border` boundary (3:1 on the
+   fill and on the ground around it), radius-m, 36px high (44px on a touch screen), padding 0 10px; the icon,
+   the placeholder and the clear button are `text-secondary` on the fill, the text `text`. The clear button
+   shows only while there is text. Invalid turns the boundary `danger`. The focus ring lies outside the box,
+   on the container's ground, while the input has the focus. */
+.pklnx-search-field__box {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-8);
+  min-height: var(--pklnx-size-control);
+  padding: 0 var(--pklnx-space-6) 0 var(--pklnx-space-10);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--pklnx-control-border);
+  border-radius: var(--pklnx-radius-m);
+  background-color: var(--pklnx-fill);
+  color: var(--pklnx-text-secondary);
+  cursor: text;
+}
+.pklnx-search-field__box[data-invalid] {
+  border-color: var(--pklnx-danger);
+}
+.pklnx-search-field__box[data-focus-within] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-search-field__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--pklnx-text-secondary);
+}
+.pklnx-search-field__icon > .pklnx-icon,
+.pklnx-search-field__clear > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-search-field__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.pklnx-search-field__input::placeholder {
+  color: var(--pklnx-text-secondary);
+  opacity: 1;
+}
+/* The browser's own clear button and decoration: the field draws its own. */
+.pklnx-search-field__input::-webkit-search-cancel-button,
+.pklnx-search-field__input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pklnx-search-field__clear {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--pklnx-size-icon);
+  height: var(--pklnx-size-icon);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pklnx-radius-full);
+  background-color: transparent;
+  color: var(--pklnx-text-secondary);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-search-field__clear[data-hovered],
+.pklnx-search-field__clear[data-pressed] {
+  color: var(--pklnx-text);
+}
+.pklnx-search-field[data-empty] .pklnx-search-field__clear {
+  visibility: hidden;
+}
+
+@media (pointer: coarse) {
+  .pklnx-search-field__box {
+    min-height: var(--pklnx-size-control-l);
+  }
+  .pklnx-search-field__input {
+    font-size: 16px;
+  }
+}

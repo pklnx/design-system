@@ -1,0 +1,53 @@
+{
+  "renderer": "@resvg/resvg-js 2.6.2",
+  "pngs": [
+    {
+      "path": "project/assets/Logos/products/dokumentum-apple-touch-icon.png",
+      "width": 180,
+      "height": 180,
+      "source": "project/assets/Logos/products/dokumentum-apple-touch-icon.svg",
+      "sourceSha256": "16a5d418c390a64a48cf9d0659dea8957e0940d8aca31ba10d85fa50e7c7d1e2",
+      "sha256": "5988eba1b883e8ea14e115b1f5fef101bd8161499c0d9ad2a8788290793b4359"
+    },
+    {
+      "path": "project/assets/Logos/products/dokumentum-favicon-32.png",
+      "width": 32,
+      "height": 32,
+      "source": "project/assets/Logos/products/dokumentum-favicon.svg",
+      "sourceSha256": "aecec995af020eb0ed0d19126e9a69e84c0ea3582fd7f44d9cb3577fb11af02c",
+      "sha256": "b0f9d20cf0592c2b9a5184906a0f2dd3c801b7cecd0ce705e111082a7b6e5593"
+    },
+    {
+      "path": "project/assets/Logos/products/dokumentum-icon-192.png",
+      "width": 192,
+      "height": 192,
+      "source": "project/assets/Logos/products/dokumentum-app-icon-default.svg",
+      "sourceSha256": "e45a7f6552b7ea61d711b7668ed2097e319bbddd1b99372a39ff1831d0a7b63b",
+      "sha256": "a727e4d99ea70a426921b57798f1e04fd7a9dfcd0525499b58fd4627f7f989c1"
+    },
+    {
+      "path": "project/assets/Logos/products/dokumentum-icon-512.png",
+      "width": 512,
+      "height": 512,
+      "source": "project/assets/Logos/products/dokumentum-app-icon-default.svg",
+      "sourceSha256": "e45a7f6552b7ea61d711b7668ed2097e319bbddd1b99372a39ff1831d0a7b63b",
+      "sha256": "2aed02b580350f81bdacd339d5cf57d5f01a270768382afa6a4696b9bc50a041"
+    },
+    {
+      "path": "project/assets/Logos/products/dokumentum-icon-maskable-512.png",
+      "width": 512,
+      "height": 512,
+      "source": "project/assets/Logos/products/dokumentum-icon-maskable.svg",
+      "sourceSha256": "4c1bbf8162241dbc2c087542af2ded4c165867c4b0101a4a8763e629f2077bcf",
+      "sha256": "c40f66564567a90500a45f48cf810de14c2a7369f9b80740460612b0cb3ed835"
+    },
+    {
+      "path": "project/assets/Social/dokumentum-social.png",
+      "width": 1280,
+      "height": 640,
+      "source": "project/assets/Social/dokumentum-social.svg",
+      "sourceSha256": "b2acc189575906ce1778308aa9ad62f9378fb409074f8b3b37a45732d5cd4c8d",
+      "sha256": "3f689fa7d4feda3e4b63a135bee78f7a5ba3413e55852fda08c81bcf4c8d777a"
+    }
+  ]
+}

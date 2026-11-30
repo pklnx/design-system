@@ -1,0 +1,72 @@
+/* Switch (plan A5, "Switch"; Q-P4): the track is 40 x 24px with radius-full, `control-border` when off (3:1
+   on the ground around it) and the `accent` when on; the 20px thumb is `on-accent` on both tracks (dark 4.55
+   on the off track, 6.79 on the on track) with shadow-control, at the start when off and at the end when on.
+   The label is `text`, 10px after the track; the description stands under the label. The focus ring lies
+   outside the track, on the container's ground. Disabled: the whole switch at pklnx-opacity-disabled.
+   44px rows on a touch screen. */
+.pklnx-switch {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pklnx-space-2);
+  color: var(--pklnx-text);
+}
+.pklnx-switch[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-switch__button {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--pklnx-space-10);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-switch__track {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: var(--pklnx-space-2);
+  border-radius: var(--pklnx-radius-full);
+  background-color: var(--pklnx-control-border);
+  transition: background-color var(--pklnx-duration-fast) var(--pklnx-ease);
+}
+.pklnx-switch__thumb {
+  box-sizing: border-box;
+  width: var(--pklnx-size-icon);
+  height: var(--pklnx-size-icon);
+  margin-inline-start: 0;
+  border-radius: var(--pklnx-radius-full);
+  background-color: var(--pklnx-on-accent);
+  box-shadow: var(--pklnx-shadow-control);
+  transition: margin-inline-start var(--pklnx-duration-fast) var(--pklnx-ease);
+}
+.pklnx-switch__button[data-selected] .pklnx-switch__track {
+  background-color: var(--pklnx-accent);
+}
+.pklnx-switch__button[data-selected] .pklnx-switch__thumb {
+  margin-inline-start: var(--pklnx-space-16);
+}
+.pklnx-switch__button[data-focus-visible] .pklnx-switch__track {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-switch > .pklnx-field__description {
+  padding-left: calc(40px + var(--pklnx-space-10));
+}
+
+@media (pointer: coarse) {
+  .pklnx-switch__button {
+    min-height: var(--pklnx-size-control-l);
+  }
+}

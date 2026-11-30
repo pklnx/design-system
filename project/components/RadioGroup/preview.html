@@ -1,0 +1,25 @@
+<!-- @dsCard group="Forms" height=300 subtitle="Vertical and horizontal; a description per option; error; disabled option" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>RadioGroup</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;padding:24px;align-items:start}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'grid' },
+  h(P.RadioGroup, { label: 'Ansicht', defaultValue: 'list', description: 'Gilt für alle Ordner.' },
+    h(P.Radio, { value: 'list' }, 'Liste'),
+    h(P.Radio, { value: 'grid', description: 'Kacheln mit Vorschau' }, 'Raster'),
+    h(P.Radio, { value: 'columns', isDisabled: true }, 'Spalten')
+  ),
+  h(P.RadioGroup, { label: 'Zeitraum', orientation: 'horizontal', error: 'Bitte einen Zeitraum wählen.' },
+    h(P.Radio, { value: 'day' }, 'Tag'),
+    h(P.Radio, { value: 'week' }, 'Woche'),
+    h(P.Radio, { value: 'month' }, 'Monat')
+  )
+)));
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "name": "pklnx design system",
+  "palette": {
+    "indigo": { "hex": "#484aaa", "role": "Primary on light: links, primary buttons, focus. Step 60 of the scale." },
+    "periwinkle": { "hex": "#9791f1", "role": "Interactive colour on dark: checkboxes, tabs, active borders. Step 40 of the scale." },
+    "lavender": { "hex": "#f7ebf9", "role": "Light background tint. Step 10 of the scale." },
+    "lilac": { "hex": "#ddc2f2", "role": "Selection and highlight on light. Step 20 of the scale." },
+    "orchid": { "hex": "#9847b4", "role": "Second accent: visited links, tags. Not for text on dark." }
+  },
+  "scale": { "10": "lavender", "20": "lilac", "40": "periwinkle", "60": "indigo", "secondary": "orchid" },
+  "roles": {
+    "dark": {
+      "link-primary": 30,
+      "link-primary-hover": 20,
+      "link-secondary": 20,
+      "chat-button": 30,
+      "interactive": 40,
+      "border-interactive": 40,
+      "chat-avatar-user": 40
+    },
+    "light": {
+      "link-inverse": 30,
+      "link-inverse-hover": 20
+    }
+  },
+  "logo": {
+    "dark": { "ink": "#f4f4f4", "star": "periwinkle", "ground": "#161616" },
+    "light": { "ink": "#161616", "star": "indigo", "ground": "#ffffff" },
+    "tiles": {
+      "dokumentum": { "top": "#7d80dc", "bottom": "indigo", "deep": "#262869" },
+      "pklnx": { "top": "#b8b4ff", "bottom": "#7a74e3", "deep": "#39348f" }
+    },
+    "marks": {
+      "dokumentum": { "light": "indigo", "dark": "tiles.dokumentum.top" }
+    },
+    "modes": {
+      "default": { "ground-top": "top", "ground-bottom": "bottom", "glyph-top": "#ffffff", "glyph-bottom": "#eef0ff", "accent": "bottom", "cut": "deep", "frost": "#ffffff", "frost-opacity": 0.55, "shadow": "deep", "highlight-opacity": 0.32 },
+      "dark": { "ground-top": "#2a2a2e", "ground-bottom": "#0f0f11", "glyph-top": "top", "glyph-bottom": "bottom", "accent": "#ffffff", "cut": "ground-bottom", "frost": "top", "frost-opacity": 0.533, "shadow": "#000000", "highlight-opacity": 0.1 },
+      "tinted": { "ground-top": "#3a3a3e", "ground-bottom": "#1a1a1c", "glyph-top": "#f2f2f7", "glyph-bottom": "#b9b9c2", "accent": "ground-bottom", "cut": "ground-bottom", "frost": "#ffffff", "frost-opacity": 0.35, "shadow": "#000000", "highlight-opacity": 0.1 }
+    },
+    "cover": {
+      "dark": { "brand": "periwinkle", "tint": "indigo", "highlight": "tiles.dokumentum.deep", "accent": "#c88ae0" },
+      "light": { "brand": "indigo", "tint": "lilac", "highlight": "lavender", "accent": "orchid" }
+    }
+  }
+}

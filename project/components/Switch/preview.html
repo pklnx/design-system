@@ -1,0 +1,19 @@
+<!-- @dsCard group="Forms" height=260 subtitle="Off and on, thumb on-accent on both tracks; description; disabled" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Switch</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.col{display:flex;flex-direction:column;gap:16px;padding:24px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'col' },
+  h(P.Switch, { defaultSelected: true, description: 'Zeigt die erste Zeile jeder Nachricht.' }, 'Vorschau'),
+  h(P.Switch, null, 'Bilder automatisch laden'),
+  h(P.Switch, { defaultSelected: true, isDisabled: true }, 'Synchronisieren'),
+  h(P.Card, { as: 'section', 'aria-label': 'Benachrichtigungen' }, h(P.Switch, null, 'Benachrichtigungen'))
+)));
+</script>
+</body>
+</html>

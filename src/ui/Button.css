@@ -1,0 +1,108 @@
+/* Button (plan A5, "State rules"). Hover and pressed fills are pointer feedback; every label on them
+   holds 4.5:1 (FOUNDATION_PAIRS). The focus ring lies outside, on the container's ground. */
+.pklnx-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pklnx-space-8);
+  min-height: var(--pklnx-size-control);
+  margin: 0;
+  padding: 0 var(--pklnx-space-16);
+  border: 0;
+  border-radius: var(--pklnx-radius-full);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight-label);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--pklnx-duration-fast) var(--pklnx-ease), color var(--pklnx-duration-fast) var(--pklnx-ease);
+}
+.pklnx-button--l {
+  min-height: var(--pklnx-size-control-l);
+  padding: 0 var(--pklnx-space-20);
+}
+.pklnx-button--icon {
+  width: var(--pklnx-size-control);
+  padding: 0;
+}
+.pklnx-button--icon.pklnx-button--l {
+  width: var(--pklnx-size-control-l);
+}
+.pklnx-button__icon {
+  display: inline-flex;
+}
+.pklnx-button__icon > .pklnx-icon {
+  width: var(--pklnx-size-icon);
+  height: var(--pklnx-size-icon);
+}
+
+.pklnx-button--primary {
+  background-color: var(--pklnx-accent);
+  color: var(--pklnx-on-accent);
+}
+.pklnx-button--primary[data-hovered] {
+  background-color: var(--pklnx-accent-hover);
+}
+.pklnx-button--primary[data-pressed] {
+  background-color: var(--pklnx-accent-pressed);
+}
+
+.pklnx-button--secondary {
+  background-color: var(--pklnx-fill);
+  color: var(--pklnx-accent);
+}
+.pklnx-button--secondary[data-hovered] {
+  background-color: var(--pklnx-fill-hover);
+}
+.pklnx-button--secondary[data-pressed] {
+  background-color: var(--pklnx-fill-hover);
+  color: var(--pklnx-accent-pressed);
+}
+
+.pklnx-button--plain {
+  background-color: transparent;
+  color: var(--pklnx-accent);
+}
+.pklnx-button--plain[data-hovered] {
+  background-color: var(--pklnx-highlight);
+}
+.pklnx-button--plain[data-pressed] {
+  background-color: var(--pklnx-highlight);
+  color: var(--pklnx-accent-pressed);
+}
+
+/* Danger: the danger fill with the on-accent label; hover and pressed lay the highlight over it. */
+.pklnx-button--danger {
+  background-color: var(--pklnx-danger);
+  color: var(--pklnx-on-accent);
+}
+.pklnx-button--danger[data-hovered],
+.pklnx-button--danger[data-pressed] {
+  background-image: linear-gradient(var(--pklnx-highlight), var(--pklnx-highlight));
+}
+
+.pklnx-button[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-button[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+  cursor: default;
+}
+
+/* Touch: every control is 44px high (Apple HIG touch target). */
+@media (pointer: coarse) {
+  .pklnx-button {
+    min-height: var(--pklnx-size-control-l);
+  }
+  .pklnx-button--icon {
+    width: var(--pklnx-size-control-l);
+  }
+}

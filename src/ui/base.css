@@ -1,0 +1,15 @@
+/* pklnx component library (design-system #92), `@pklnx/design-system/ui/pklnx-ui.css`. Load it after
+   theme/pklnx-fonts.css and theme/pklnx.css. Colours only through var(--pklnx-*); states through
+   React Aria's data attributes. No @layer of its own except the one below, so an app can import the
+   file into a layer of its own.
+
+   React Aria's pressable rule (plan A8): React Aria inserts it as a <style> element, which a CSP
+   `style-src 'self'` refuses; the library's marker (src/ui/internal/useAriaStyleMarker.js) stops the
+   insertion, and the rule ships here, word for word and in an anonymous layer as React Aria writes
+   it, so it keeps React Aria's low priority against every app rule. scripts/ui-csp.test.mjs compares
+   it with React Aria's source. */
+@layer {
+  [data-react-aria-pressable] {
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+}

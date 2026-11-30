@@ -1,0 +1,29 @@
+<!-- @dsCard group="Overlays" height=420 subtitle="Modal dialog with title, close button and actions; below 640px a bottom sheet" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Dialog</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.row{display:flex;gap:12px;align-items:center;padding:24px}.f{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:var(--pklnx-control-font-size)}.f input{font:inherit;padding:12px 14px;border:1px solid var(--pklnx-control-border);border-radius:var(--pklnx-radius-l);background:var(--pklnx-field);color:var(--pklnx-text)}.d{margin:0;color:var(--pklnx-text-secondary)}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var actions = function (label) { return function (o) { return [h(P.Button, { key: 'c', onPress: o.close }, 'Abbrechen'), h(P.Button, { key: 's', variant: 'primary', onPress: o.close }, label)]; }; };
+var field = h('label', { className: 'f' }, 'Name', h('input', { defaultValue: 'Rechnungen 2026' }));
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'row' },
+  h(P.DialogTrigger, { defaultOpen: true },
+    h(P.Button, null, 'Ordner umbenennen'),
+    h(P.Dialog, { title: 'Ordner umbenennen', presentation: 'dialog', actions: actions('Sichern') }, h('p', { className: 'd' }, 'Der Ordner behält seine 128 Nachrichten.'), field)
+  ),
+  h(P.DialogTrigger, null,
+    h(P.Button, { icon: h(P.Icon, { name: 'panel-left' }) }, 'Als Sheet'),
+    h(P.Dialog, { title: 'Filter', presentation: 'sheet', isDismissable: true, actions: actions('Anwenden') }, h('p', { className: 'd' }, 'Von unten, bis 46px unter den oberen Rand; nach unten wischen schließt.'))
+  ),
+  h(P.DialogTrigger, null,
+    h(P.Button, { variant: 'danger' }, 'Konto entfernen'),
+    h(P.Dialog, { title: 'Konto entfernen?', role: 'alertdialog', 'aria-describedby': 'konto-text', actions: function (o) { return [h(P.Button, { key: 'c', onPress: o.close }, 'Abbrechen'), h(P.Button, { key: 'd', variant: 'danger', onPress: o.close }, 'Entfernen')]; } }, h('p', { className: 'd', id: 'konto-text' }, 'Die Nachrichten bleiben auf dem Server.'))
+  )
+)));
+</script>
+</body>
+</html>

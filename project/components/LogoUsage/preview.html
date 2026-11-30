@@ -1,0 +1,44 @@
+<!-- @dsCard group="Brand" height=1950 width=960 subtitle="Variants, clear space, minimum sizes, flat and app icon, products" page -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Logo usage</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--border-subtle-00)}
+.cell{display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:200px;padding:24px;background:var(--background);color:var(--text-primary)}
+.cell.wide{grid-column:1/-1;min-height:160px}
+.cell .art{display:flex;align-items:center;gap:32px;flex-wrap:wrap;flex:1}
+.cap{font-size:.75rem;line-height:1.33;letter-spacing:.32px;color:var(--text-secondary)}
+/* Clear-space zones: --h is the rendered height of the logo inside (keep it equal to its data-h).
+   Wordmark, lockup: the dot's height, 42 units of the 94 (wordmark) or 134.41 (lockup) of the viewBox.
+   Mark: a quarter of the painted width (54.39 of 64 units) minus the box's own inset (4.80 sides, 6.80 top and bottom). */
+.zone{position:relative;display:inline-block;padding:var(--py) var(--px);outline:1px dashed var(--border-strong-01);outline-offset:0}
+.zone::before{content:"";position:absolute;inset:var(--py) var(--px);outline:1px solid var(--border-subtle-00)}
+.zone>span,.zone svg{display:block}
+.zone-word{--px:calc(var(--h) * 42 / 94);--py:calc(var(--h) * 42 / 94)}
+.zone-lockup{--px:calc(var(--h) * 42 / 134.41);--py:calc(var(--h) * 42 / 134.41)}
+.zone-mark{--px:calc(var(--h) * 8.795 / 64);--py:calc(var(--h) * 6.796 / 64)}
+.dont{display:inline-block}
+.dont.busy{padding:12px;background:repeating-linear-gradient(45deg,var(--border-strong-01) 0 6px,var(--background) 6px 12px)}
+.blk{background:#000000;color:#ffffff}
+.wht{background:#ffffff;color:#000000}
+.cell .art img{display:block}
+</style></head>
+<body>
+<div class="grid">
+  <div class="cell" data-theme="dark"><div class="art"><span data-logo="wordmark" data-h="48"></span><span data-logo="mark" data-h="56"></span><span data-logo="lockup" data-h="48"></span></div><span class="cap">G100: text text-primary, dot and plates star (periwinkle)</span></div>
+  <div class="cell" data-theme="light"><div class="art"><span data-logo="wordmark" data-h="48"></span><span data-logo="mark" data-h="56"></span><span data-logo="lockup" data-h="48"></span></div><span class="cap">White: text text-primary, dot and plates star (indigo)</span></div>
+  <div class="cell" data-theme="light"><div class="art"><span class="zone zone-word" style="--h:48px"><span data-logo="wordmark" data-h="48"></span></span><span class="zone zone-lockup" style="--h:48px"><span data-logo="lockup" data-h="48"></span></span></div><span class="cap">Clear space of wordmark and lockup: the height of the wordmark's dot, all around. That is 42 of the wordmark's 94 units (0.42 em): 0.45 × the wordmark's height, 0.31 × the lockup's. Dashed: the zone, solid: the logo.</span></div>
+  <div class="cell" data-theme="dark"><div class="art"><span class="zone zone-mark" style="--h:96px"><span data-logo="mark" data-h="96"></span></span></div><span class="cap">Clear space of a mark: a quarter of its painted width, all around, measured from the painted shapes (not from the 64-unit box), for pklnx and the product marks alike</span></div>
+  <div class="cell" data-theme="dark"><div class="art"><span data-logo="wordmark" data-h="16"></span><span data-logo="lockup" data-h="24"></span><span data-logo="mark" data-h="20.32"></span><img src="/_blob/00435ba9553b3afed03c0abf368c06ee" height="16" alt=""><img src="/_blob/0d0f47e4dec7f48bf1c491a13b1845c9" height="24" alt=""></div><span class="cap">Minimum sizes at 1:1, on G100: wordmark 16 px high, lockup 24 px, mark 16 px painted height (a 20.32 px box); the product mark as the small variant at 16 px, its lockup at 24 px</span></div>
+  <div class="cell" data-theme="light"><div class="art"><span data-logo="wordmark" data-h="16"></span><span data-logo="lockup" data-h="24"></span><span data-logo="mark" data-h="20.32"></span><img src="/_blob/bc9d8d8011d5be28cc3d7bd7dde41fb4" height="16" alt=""><img src="/_blob/47f52bec401079776dbb7b53df008170" height="24" alt=""></div><span class="cap">The same on White, mark 16 px painted height. Below 16 px (wordmark, mark) or 24 px (lockup) use a favicon or the mark instead</span></div>
+  <div class="cell blk"><div class="art"><span data-logo="wordmark" data-h="40" data-mono></span><span data-logo="mark" data-h="48" data-mono></span></div><span class="cap" style="color:#c6c6c6">Single color white: vinyl, engraving, embossing</span></div>
+  <div class="cell wht"><div class="art"><span data-logo="wordmark" data-h="40" data-mono></span><span data-logo="mark" data-h="48" data-mono></span></div><span class="cap" style="color:#525252">Single color black: stamp, fax, newspaper ad</span></div>
+  <div class="cell wide" data-theme="dark"><div class="art"><img src="/_blob/d15f93e402116e3837d79f745194e61a" height="48" alt="dokumentum mark"><img src="/_blob/00435ba9553b3afed03c0abf368c06ee" height="20" alt=""><img src="/_blob/00435ba9553b3afed03c0abf368c06ee" height="24" alt=""><img src="/_blob/0d0f47e4dec7f48bf1c491a13b1845c9" height="48" alt="dokumentum lockup"><img src="/_blob/d3af6378cb8049544519495422c55161" height="16" alt=""><img src="/_blob/d3af6378cb8049544519495422c55161" height="32" alt="dokumentum favicon"></div><span class="cap">dokumentum on G100: the dark files. Mark from 48 px, the small variant below (20 and 24 px shown), lockup 48 px, favicon 16 and 32 px</span></div>
+  <div class="cell wide" data-theme="light"><div class="art"><img src="/_blob/6a69b326dd7b40168d5ad265aea8388f" height="48" alt="dokumentum mark"><img src="/_blob/bc9d8d8011d5be28cc3d7bd7dde41fb4" height="20" alt=""><img src="/_blob/bc9d8d8011d5be28cc3d7bd7dde41fb4" height="24" alt=""><img src="/_blob/47f52bec401079776dbb7b53df008170" height="48" alt="dokumentum lockup"><img src="/_blob/d3af6378cb8049544519495422c55161" height="16" alt=""><img src="/_blob/d3af6378cb8049544519495422c55161" height="32" alt="dokumentum favicon"></div><span class="cap">dokumentum on White: the light files; the favicon is the same flat tile on both grounds</span></div>
+  <div class="cell wide" data-theme="light"><div class="art"><span data-logo="mark" data-h="64"></span><img src="/_blob/6a69b326dd7b40168d5ad265aea8388f" height="64" alt="dokumentum mark"><span class="gap"></span><img src="/_blob/07a07628721da6c5e180725a60ab2aa0" height="64" alt="pklnx app icon"><img src="/_blob/7ff3c81045b0aa65335b67c5134f7a33" height="64" alt="dokumentum app icon"></div><span class="cap">Flat or app icon: the flat marks (left) are the logo everywhere, in the page, in lockups, favicons and print. The app-icon look (gradient tile, frosted layer, shadow, rim; right) belongs to the app icons, the touch and the PWA icons only</span></div>
+  <div class="cell wide" data-theme="light"><div class="art"><span class="dont" style="transform:scaleX(1.4);transform-origin:left center;margin-right:96px"><span data-logo="wordmark" data-h="32"></span></span><span class="dont" style="filter:drop-shadow(3px 3px 3px rgba(0,0,0,.5))"><span data-logo="wordmark" data-h="32"></span></span><span class="dont busy"><span data-logo="wordmark" data-h="32"></span></span><span class="dont" style="transform:rotate(-8deg)"><span data-logo="mark" data-h="40"></span></span></div><span class="cap">Never: stretch or rotate, add a shadow, gradient or outline, recolor (except single color), put a star anywhere but the dot, or place a logo on a busy photo or pattern; use a background area</span></div>
+</div>
+<script src="../preview-shared.js"></script>
+</body>
+</html>
