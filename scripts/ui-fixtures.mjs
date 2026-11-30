@@ -142,7 +142,9 @@ export function fixtures(ui, h) {
 //   isolated(h, aria): { <export name>: { root, inside?, fixtures: [(Component) => element, ...] } }, aria = React Aria Components
 // `inside` names the roots of library parts a component always draws inside itself (the search field's
 // icons, the select's chevron): ui-csp requires them to be there (so the entry has to change when the part
-// goes) and lets them be; the marker can then also come from them, which is how the component works anyway.
+// goes) and lets them be. ui-csp neutralizes the marker call of every part but the component's own (the call
+// on its element with the class `root`; a trigger's call without an element), so the marker cannot come from
+// such a part, and a component that does not call useAriaStyleMarker itself fails whether it draws one or not.
 // Marks drawn only in a state (the check mark of a chosen option or a checked box) are left out by the
 // fixtures, so those components are checked on their own.
 // An export that is neither here nor in ISOLATION_EXEMPT fails ui-csp.
