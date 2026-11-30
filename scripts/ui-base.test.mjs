@@ -299,8 +299,8 @@ test('ui/: exactly the files check-pack expects, one module per source of src/ui
   }
 });
 
-test('ui/: the only bare imports are react, react/jsx-runtime, react-dom and react-aria-components; relative imports carry .js and resolve', () => {
-  assert.deepEqual(UI_BARE_IMPORTS, ['react', 'react/jsx-runtime', 'react-dom', 'react-aria-components']);
+test('ui/: the only bare imports are react, react/jsx-runtime, react-dom, react-aria-components and @internationalized/date (part 7); relative imports carry .js and resolve', () => {
+  assert.deepEqual(UI_BARE_IMPORTS, ['react', 'react/jsx-runtime', 'react-dom', 'react-aria-components', '@internationalized/date']);
   const seen = new Set();
   for (const f of walk('ui').filter((x) => x.endsWith('.js'))) {
     const code = read(f);
@@ -310,9 +310,9 @@ test('ui/: the only bare imports are react, react/jsx-runtime, react-dom and rea
       else seen.add(s);
     }
   }
-  assert.deepEqual([...seen].sort(), ['react', 'react-aria-components', 'react/jsx-runtime']);
+  assert.deepEqual([...seen].sort(), ['@internationalized/date', 'react', 'react-aria-components', 'react/jsx-runtime']);
   // The checker itself.
-  assert.deepEqual(importProblems('import { x } from "lodash";\nexport * from "./a";\nimport("./b.js");', 'f'), ['f: import of lodash (allowed: react, react/jsx-runtime, react-dom, react-aria-components)', 'f: relative import without .js: ./a']);
+  assert.deepEqual(importProblems('import { x } from "lodash";\nexport * from "./a";\nimport("./b.js");', 'f'), ['f: import of lodash (allowed: react, react/jsx-runtime, react-dom, react-aria-components, @internationalized/date)', 'f: relative import without .js: ./a']);
   assert.deepEqual(importsOf('import a from "./a.js";\nexport { b } from \'./b.js\';\nimport "./c.js";\nconst d = import("./d.js");'), ['./a.js', './b.js', './c.js', './d.js']);
 });
 
@@ -323,7 +323,7 @@ test('ui/: every forwardRef and memo call carries /* @__PURE__ */, so bundlers d
     calls += [...code.matchAll(/\/\* @__PURE__ \*\/ forwardRef\(/g)].length;
     assert.deepEqual(purityProblems(code, f), [], f);
   }
-  assert.equal(calls, 36, 'PopoverSurface, Popover, Menu, MenuItem, MenuSection, MenuSeparator, Dialog; TextField, SearchField, Select, SelectItem, Checkbox, RadioGroup, Radio, Switch; List, ListSection, ListItem, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader; TagGroup, Tag, Notification, ToastRegion, ProgressBar, Spinner, Skeleton, SkeletonShape');
+  assert.equal(calls, 45, 'PopoverSurface, Popover, Menu, MenuItem, MenuSection, MenuSeparator, Dialog; TextField, SearchField, Select, SelectItem, Checkbox, RadioGroup, Radio, Switch; List, ListSection, ListItem, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader; TagGroup, Tag, Notification, ToastRegion, ProgressBar, Spinner, Skeleton, SkeletonShape; Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, DatePicker, Tree, TreeItem');
   // The checker itself: esbuild's two spellings pass, a bare call, React.memo and a second call on one line fail.
   assert.deepEqual(purityProblems('const A = /* @__PURE__ */ forwardRef(f);\nconst B = /*#__PURE__*/ memo(g);\nconst C = useMemo(h);', 'f'), []);
   assert.deepEqual(purityProblems('const A = forwardRef(f);\nconst B = React.memo(g); const C = /* @__PURE__ */ memo(h), D = memo (i);', 'f'), [
@@ -453,6 +453,8 @@ test('licences: THIRD_PARTY_NOTICES.md lists lucide-react with its ISC text and 
   const version = (name) => JSON.parse(read(`node_modules/${name}/package.json`)).version;
   assert.equal(row('lucide-react'), `| lucide-react | ${version('lucide-react')} | ISC | ui/icons.js (icon data), bundle.js |`);
   assert.equal(row('react-aria-components'), `| react-aria-components | ${version('react-aria-components')} | Apache-2.0 | bundle.js; ui/ (a dependency of the package, installed by the consumer) |`);
+  // ui/DatePicker.js imports @internationalized/date as a dependency of the package, as ui/ does React Aria (review A 2 of PR 42).
+  assert.equal(row('@internationalized/date'), `| @internationalized/date | ${version('@internationalized/date')} | Apache-2.0 | bundle.js; ui/ (a dependency of the package, installed by the consumer) |`);
   for (const n of ['react-aria', 'react-stately', '@internationalized/string']) assert.match(row(n) ?? '', /\| Apache-2\.0 \| bundle\.js \|$/, `${n}: from the bundle's metafile`);
   // pklnx/design-system-legacy#136: the Carbon icons reach bundle.js and assets/Icons only; theme/vitepress.css is gone.
   assert.equal(row('@carbon/icons-react'), `| @carbon/icons-react | ${version('@carbon/icons-react')} | Apache-2.0 | bundle.js, assets/Icons |`);

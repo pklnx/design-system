@@ -6,7 +6,7 @@
 // NODE_ENV=test), and its Sheet module reads it at import, so navigator.platform and the user agent are
 // set to an iPhone's before React Aria and the library are imported.
 //   (a) Opening each modal overlay of the library (Dialog, the sheet, Menu, Popover, Select; part 5: the
-//       sidebar's drawer and the AccountSwitcher's menu) inserts exactly one
+//       sidebar's drawer and the AccountSwitcher's menu; part 7: the DatePicker's calendar) inserts exactly one
 //       <style>, with exactly React Aria's `overscroll-behavior: contain` text, and nothing else; closing
 //       it removes the <style> again. This is what a browser with `style-src 'self'` refuses (one console
 //       violation per opening on iPhone and iPad). Part 7 adds its overlay (DatePicker).
@@ -84,6 +84,8 @@ const OVERLAYS = [
   // Part 5. The drawer's button is named by `openLabel`; the AccountSwitcher's card by the chosen account.
   ['NavigationSidebar drawer', () => de(h(ui.NavigationSidebar, { 'aria-label': 'Postfächer', presentation: 'drawer', openLabel: 'Öffnen' }, h(ui.NavigationSection, { title: 'Mail' }, h(ui.NavigationLink, { href: '#inbox', isCurrent: true }, 'Posteingang'))))],
   ['AccountSwitcher', () => de(h(ui.AccountSwitcher, { accounts: [{ id: 'a', name: 'Öffnen' }, { id: 'b', name: 'Arbeit' }], defaultValue: 'a' }))],
+  // Part 7. The calendar button is named "Kalender" and by the field's label.
+  ['DatePicker', () => de(h(ui.DatePicker, { label: 'Öffnen', defaultValue: '2026-11-24' }))],
 ];
 const OPEN_OVERLAY = '.pklnx-dialog, .pklnx-popover, .pklnx-drawer';
 const OPENER = /Öffnen$/;
@@ -154,7 +156,7 @@ test('ui-csp-ios (c): ui/pklnx-ui.css sets overscroll-behavior: contain on every
 
 test('ui-csp-ios (c): each opened overlay draws its scroll container', async () => {
   const user = userEvent.setup();
-  for (const [name, app, selector] of [['Popover', OVERLAYS[4][1], '.pklnx-popover'], ['Menu', OVERLAYS[3][1], '.pklnx-popover'], ['Dialog', OVERLAYS[0][1], '.pklnx-dialog__body'], ['sheet', OVERLAYS[1][1], '.pklnx-dialog__body'], ['Select', OVERLAYS[5][1], '.pklnx-popover--select'], ['drawer', OVERLAYS[6][1], '.pklnx-drawer .pklnx-sidebar'], ['AccountSwitcher', OVERLAYS[7][1], '.pklnx-popover--menu']]) {
+  for (const [name, app, selector] of [['Popover', OVERLAYS[4][1], '.pklnx-popover'], ['Menu', OVERLAYS[3][1], '.pklnx-popover'], ['Dialog', OVERLAYS[0][1], '.pklnx-dialog__body'], ['sheet', OVERLAYS[1][1], '.pklnx-dialog__body'], ['Select', OVERLAYS[5][1], '.pklnx-popover--select'], ['drawer', OVERLAYS[6][1], '.pklnx-drawer .pklnx-sidebar'], ['AccountSwitcher', OVERLAYS[7][1], '.pklnx-popover--menu'], ['DatePicker', OVERLAYS[8][1], '.pklnx-popover--calendar']]) {
     const { unmount } = render(app());
     await user.click(screen.getByRole('button', { name: OPENER }));
     assert.ok(document.querySelector(selector) !== null, `${name}: ${selector}`);

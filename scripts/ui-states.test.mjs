@@ -23,7 +23,15 @@
 //     `surface`) and of a toast (on its own `surface-raised`) are in the status colour; the progress bar and
 //     the spinner's arc are `accent` on their `fill` track and the grounds around; a toast's keyboard ring is
 //     inset (what lies behind a toast is unknown), and so is the ring every toast draws while the region
-//     itself has the keyboard focus (F6). Skeleton shapes are exempt (hidden, plan A5).
+//     itself has the keyboard focus (F6). Skeleton shapes are exempt (hidden, plan A5);
+//   - part 7: a table row lies on `surface`, `highlight` over it or, selected, `accent-subtle` over it (at weight 600,
+//     its checkbox checked: `accent` 3:1 on accent-subtle@surface); a table, its column headers, rows and cells and a
+//     tree and its rows draw the inset ring, the checkbox of a row the outside one on the row's grounds; a tree row is
+//     the List's (`selected`, `on-selected` ring); the focused date segment and the calendar button with the keyboard
+//     focus are filled with `accent` (3:1 on `field`, the one pair part 7 adds) with `on-accent` text; the calendar's
+//     days and header buttons lie in the popover card, the chosen day filled with `accent`, today `accent`; an
+//     unavailable day is struck through, the days outside the month are hidden and an expanded tree row turns its
+//     chevron (STATE_CUES: cues without a colour).
 // Every state rule of the stylesheet is in the table, so a new state cannot go unchecked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -104,6 +112,10 @@ const HEADER = ['header@ground'];
 // Part 6. A notification brings its own surface, a toast its own surface-raised (both opaque).
 const NOTE = ['surface'];
 const TOAST = ['surface-raised'];
+// Part 7. The date field's own ground: the segments and the calendar button lie on it.
+const FIELD = ['field'];
+// The grounds of a table row: the table's surface, highlight over it (under the pointer), accent-subtle over it (selected).
+const TABLE_ROWS = ['surface', 'highlight@surface', 'accent-subtle@surface'];
 const STATUS_COLOURS = { info: 'accent', success: 'success', warning: 'warning', danger: 'danger' };
 // The status word of a notification or a toast: the base rule, then the status's own (info has none).
 const statusChain = (base, part, status) => [`.${base}__${part}`, ...(status === 'info' ? [] : [`.${base}--${status} .${base}__${part}`])];
@@ -208,6 +220,41 @@ const LABELS = [
   { name: 'Toast', state: 'default', chain: ['.pklnx-toast'], containers: ['ground'] },
   ...Object.keys(STATUS_COLOURS).map((st) => ({ name: `Toast status word (${st})`, state: 'default', chain: statusChain('pklnx-toast', 'status', st), containers: TOAST })),
   { name: 'ProgressBar value', state: 'default', chain: ['.pklnx-progress__value'], containers: ON },
+  // Part 7: data. The table and the tree bring their own surface (a row under the pointer on highlight over it, a
+  // selected table row on accent-subtle over it, a selected tree row on selected); the date field its field; the
+  // calendar lies in the popover card (surface-raised), a day or a header button under the pointer or the keyboard
+  // on highlight over it.
+  { name: 'Table column header', state: 'default', chain: ['.pklnx-table', '.pklnx-table__column'], containers: ['ground'] },
+  { name: 'Table column header', state: 'hover', chain: ['.pklnx-table', '.pklnx-table__column', '.pklnx-table__column[data-hovered]'], containers: ['ground'] },
+  { name: 'Table column header', state: 'sorted', chain: ['.pklnx-table', '.pklnx-table__column', '.pklnx-table__column[data-sort-direction]'], containers: ['ground'] },
+  { name: 'Table row', state: 'default', chain: ['.pklnx-table', '.pklnx-table__row'], containers: ['ground'] },
+  { name: 'Table row', state: 'hover', chain: ['.pklnx-table', '.pklnx-table__row', '.pklnx-table__row[data-hovered]:not([data-selected])'], containers: LIST },
+  { name: 'Table row', state: 'selected', chain: ['.pklnx-table', '.pklnx-table__row', '.pklnx-table__row[data-selected]'], containers: LIST },
+  { name: 'Table empty state', state: 'default', chain: ['.pklnx-table', '.pklnx-table__empty'], containers: ['ground'] },
+  { name: 'DatePicker segment', state: 'default', chain: ['.pklnx-date-picker__group', '.pklnx-date-picker__segment'], containers: ON },
+  { name: 'DatePicker segment', state: 'placeholder', chain: ['.pklnx-date-picker__group', '.pklnx-date-picker__segment', '.pklnx-date-picker__segment[data-placeholder]'], containers: ON },
+  { name: 'DatePicker segment', state: 'focused', chain: ['.pklnx-date-picker__group', '.pklnx-date-picker__segment', '.pklnx-date-picker__segment[data-placeholder]', '.pklnx-date-picker__segment[data-focused]'], containers: ON },
+  { name: 'DatePicker calendar button', state: 'default', chain: ['.pklnx-date-picker__button'], containers: FIELD },
+  { name: 'DatePicker calendar button', state: 'hover', chain: ['.pklnx-date-picker__button', '.pklnx-date-picker__button[data-hovered]'], containers: FIELD },
+  { name: 'DatePicker calendar button', state: 'pressed', chain: ['.pklnx-date-picker__button', '.pklnx-date-picker__button[data-pressed]'], containers: FIELD },
+  { name: 'DatePicker calendar button', state: 'focus-visible', chain: ['.pklnx-date-picker__button', '.pklnx-date-picker__button[data-hovered]', '.pklnx-date-picker__button[data-focus-visible]'], containers: FIELD },
+  { name: 'Calendar heading', state: 'default', chain: ['.pklnx-calendar__heading'], containers: CARD },
+  { name: 'Calendar weekday', state: 'default', chain: ['.pklnx-calendar__weekday'], containers: CARD },
+  { name: 'Calendar header button', state: 'default', chain: ['.pklnx-calendar__nav'], containers: CARD },
+  { name: 'Calendar header button', state: 'hover', chain: ['.pklnx-calendar__nav', '.pklnx-calendar__nav[data-hovered]'], containers: CARD },
+  { name: 'Calendar header button', state: 'pressed', chain: ['.pklnx-calendar__nav', '.pklnx-calendar__nav[data-hovered]', '.pklnx-calendar__nav[data-pressed]'], containers: CARD },
+  { name: 'Calendar day', state: 'default', chain: ['.pklnx-calendar__cell'], containers: CARD },
+  { name: 'Calendar day', state: 'focused', chain: ['.pklnx-calendar__cell', '.pklnx-calendar__cell[data-focused]'], containers: CARD },
+  { name: 'Calendar day', state: 'hover', chain: ['.pklnx-calendar__cell', '.pklnx-calendar__cell[data-hovered]'], containers: CARD },
+  { name: 'Calendar day today', state: 'default', chain: ['.pklnx-calendar__cell', '.pklnx-calendar__cell[data-today]'], containers: CARD },
+  { name: 'Calendar day today', state: 'focused', chain: ['.pklnx-calendar__cell', '.pklnx-calendar__cell[data-today]', '.pklnx-calendar__cell[data-focused]'], containers: CARD },
+  { name: 'Calendar day', state: 'selected', chain: ['.pklnx-calendar__cell', '.pklnx-calendar__cell[data-today]', '.pklnx-calendar__cell[data-focused]', '.pklnx-calendar__cell[data-selected]'], containers: CARD },
+  { name: 'Tree row', state: 'default', chain: ['.pklnx-tree', '.pklnx-tree-item'], containers: ['ground'] },
+  { name: 'Tree row', state: 'hover', chain: ['.pklnx-tree-item', '.pklnx-tree-item[data-hovered]:not([data-selected])'], containers: LIST },
+  { name: 'Tree row', state: 'selected', chain: ['.pklnx-tree-item', '.pklnx-tree-item[data-selected]'], containers: LIST },
+  { name: 'Tree row count', state: 'default', chain: ['.pklnx-tree-item__count'], containers: LIST },
+  { name: 'Tree row count', state: 'hover', chain: ['.pklnx-tree-item__count'], containers: ROW_HOVER },
+  { name: 'Tree row count', state: 'selected', chain: ['.pklnx-tree-item__count', '.pklnx-tree-item[data-selected] .pklnx-tree-item__count'], containers: ROW_SELECTED },
 ];
 // Focus rings: outside on controls, on the grounds around the control; inset on rows, on the row's own
 // ground (a menu item with keyboard focus is also data-focused, so it lies on its highlight).
@@ -261,12 +308,29 @@ const FOCUS = [
   { name: 'Toast', selector: '.pklnx-toast[data-focus-visible]', containers: TOAST, inset: true },
   // The region itself after F6: it has no ground of its own, so each toast draws the inset ring.
   { name: 'ToastRegion', selector: '.pklnx-toast-region[data-focus-visible] .pklnx-toast', containers: TOAST, inset: true },
+  // Part 7. A table, its column headers, rows and cells and a tree and its rows draw the inset ring of rows (the
+  // table and the tree themselves take the focus while they have no rows); the checkbox of a table row, the date
+  // field, the calendar's header buttons and its days are controls (outside). Days lie 4px apart (border-spacing).
+  { name: 'Table', selector: '.pklnx-table[data-focus-visible]', containers: LIST, inset: true },
+  { name: 'Table column header', selector: '.pklnx-table__column[data-focus-visible]', containers: LIST, inset: true },
+  { name: 'Table row', selector: '.pklnx-table__row[data-focus-visible]', containers: TABLE_ROWS, inset: true },
+  { name: 'Table cell', selector: '.pklnx-table__cell[data-focus-visible]', containers: TABLE_ROWS, inset: true },
+  { name: 'Checkbox in a table row', selector: '.pklnx-checkbox__button[data-focus-visible] .pklnx-checkbox__box', containers: TABLE_ROWS },
+  { name: 'DatePicker', selector: '.pklnx-date-picker__group[data-focus-within]', containers: ON },
+  { name: 'Calendar header button', selector: '.pklnx-calendar__nav[data-focus-visible]', containers: CARD },
+  { name: 'Calendar day', selector: '.pklnx-calendar__cell[data-focus-visible]', containers: CARD, beyond: [
+    // A neighbouring day: the chosen one (accent) or one under the pointer (highlight).
+    { name: 'the spacing between days', selector: '.pklnx-calendar__grid', prop: 'border-spacing', grounds: ['accent', 'highlight@surface-raised'] },
+  ] },
+  { name: 'Tree', selector: '.pklnx-tree[data-focus-visible]', containers: LIST, inset: true },
+  { name: 'Tree row', selector: '.pklnx-tree-item[data-focus-visible]', containers: [...LIST, ...ROW_HOVER], inset: true },
 ];
 // The keyboard ring of a `selected` row and of the current link (plan A5, "State rules"): inset, in
 // `on-selected`, never `focus` (dark `focus` on `selected` is 2.95). `chain` is the ring's rules in cascade order.
 const SELECTED_RINGS = [
   { name: 'List row, selected', chain: ['.pklnx-list-item[data-focus-visible]', '.pklnx-list--default .pklnx-list-item[data-selected][data-focus-visible]'], ground: 'selected' },
   { name: 'Sidebar link, current', chain: ['.pklnx-sidebar-link[data-focus-visible]', '.pklnx-sidebar-link[aria-current="page"][data-focus-visible]'], ground: 'selected' },
+  { name: 'Tree row, selected', chain: ['.pklnx-tree-item[data-focus-visible]', '.pklnx-tree-item[data-selected][data-focus-visible]'], ground: 'selected' },
 ];
 const OUTSIDE = 'var(--pklnx-focus-offset)';
 const INSET = 'calc(-1 * var(--pklnx-focus-width))';
@@ -282,6 +346,11 @@ const SELECTED = [
   { name: 'Tag', selector: '.pklnx-tag[data-selected]', around: 'ground', cue: [] },
   { name: 'Tag', selector: '.pklnx-tag[data-selected]', around: 'surface', cue: [] },
   { name: 'Tag', selector: '.pklnx-tag[data-selected]', around: 'tag-fill', cue: [] },
+  // Part 7: a selected table row (accent-subtle) and tree row (selected) at weight 600; the chosen calendar day is
+  // filled with the accent, 3:1 and more against the card.
+  { name: 'Table row', selector: '.pklnx-table__row[data-selected]', around: 'surface', cue: [['font-weight', 'var(--pklnx-row-font-weight-selected)']] },
+  { name: 'Tree row', selector: '.pklnx-tree-item[data-selected]', around: 'surface', cue: [['font-weight', 'var(--pklnx-row-font-weight-selected)']] },
+  { name: 'Calendar day', selector: '.pklnx-calendar__cell[data-selected]', around: 'surface-raised', cue: [] },
 ];
 // Selected states told apart by a mark alone (no fill): the mark is hidden by default and shown when
 // selected; its colour is a label of LABELS above.
@@ -292,7 +361,8 @@ const MARKS = [
 // (The check mark of a chosen Select option and of a checkbox are drawn only in that state: ui-forms.)
 const DISABLED = ['.pklnx-button[data-disabled]', '.pklnx-segment[data-disabled]', '.pklnx-menu-item[data-disabled]', '.pklnx-field[data-disabled]', '.pklnx-select-item[data-disabled]', '.pklnx-checkbox[data-disabled]', '.pklnx-radio[data-disabled]', '.pklnx-switch[data-disabled]',
   '.pklnx-list-item[data-disabled]', '.pklnx-tab[data-disabled]', '.pklnx-sidebar-link[data-disabled]', '.pklnx-account-switcher[data-disabled]',
-  '.pklnx-tag[data-disabled]'];
+  '.pklnx-tag[data-disabled]',
+  '.pklnx-table__row[data-disabled]', '.pklnx-calendar__nav[data-disabled]', '.pklnx-calendar__cell[data-disabled]', '.pklnx-tree-item[data-disabled]'];
 // Boundaries and fills of part 4 (Q-P4: 3:1 for every field, the search field included; plan A5): the colour
 // `prop` of the chain holds 3:1 on every ground next to it, a FOUNDATION_PAIRS pair. A boundary
 // (border-color) lies between the control's own ground (its background-color, when it has one) and the
@@ -322,6 +392,12 @@ const BOUNDARIES = [
   { name: 'Switch thumb', state: 'on', chain: ['.pklnx-switch__thumb', '.pklnx-switch__button[data-selected] .pklnx-switch__thumb'], prop: 'background-color', on: TRACK_ON },
   // Part 5: a SearchField in the AppHeader keeps its 3:1 boundary on the translucent header.
   { name: 'SearchField in the AppHeader', state: 'default', chain: ['.pklnx-search-field__box'], prop: 'border-color', containers: HEADER },
+  // Part 7: the date field's boundary; the checkbox of a table row on the row's grounds (unchecked on the table and a
+  // hovered row, checked in a selected row).
+  { name: 'DatePicker', state: 'default', chain: ['.pklnx-date-picker__group'], prop: 'border-color', containers: ON },
+  { name: 'DatePicker', state: 'invalid', chain: ['.pklnx-date-picker__group', '.pklnx-date-picker__group[data-invalid]'], prop: 'border-color', containers: ON },
+  { name: 'Checkbox in a table row', state: 'default', chain: ['.pklnx-checkbox__box'], prop: 'border-color', containers: ['surface', 'highlight@surface'] },
+  { name: 'Checkbox in a table row', state: 'checked', chain: ['.pklnx-checkbox__box', '.pklnx-checkbox__button[data-selected] .pklnx-checkbox__box'], prop: 'background-color', containers: ['surface', 'accent-subtle@surface'] },
 ];
 // Icons, chevrons and indicators of part 5: graphics, 3:1 on every ground they lie on (`prop` of the chain;
 // read by boundaryProblems: a colour on `containers`). An icon is `accent`, a chevron `text-secondary`; on a
@@ -344,6 +420,16 @@ const GRAPHICS = [
   { name: 'Tag fill', state: 'selected', chain: ['.pklnx-tag', '.pklnx-tag[data-selected]'], prop: 'background-color', containers: ON },
   { name: 'ProgressBar bar', state: 'default', chain: ['.pklnx-progress__bar'], prop: 'background-color', containers: ['fill', ...ON] },
   { name: 'Spinner arc', state: 'default', chain: ['.pklnx-spinner__arc'], prop: 'stroke', containers: ['fill', ...ON] },
+  // Part 7. The sort chevron; the accent fill of the focused date segment and of the focused calendar button on the
+  // field (their focus indicator); the chosen day's fill on the card; the tree's icons and chevrons as the List's.
+  { name: 'Table sort indicator', state: 'sorted', chain: ['.pklnx-table__sort'], prop: 'color', containers: LIST },
+  { name: 'DatePicker segment fill', state: 'focused', chain: ['.pklnx-date-picker__segment', '.pklnx-date-picker__segment[data-focused]'], prop: 'background-color', containers: FIELD },
+  { name: 'DatePicker calendar button fill', state: 'focus-visible', chain: ['.pklnx-date-picker__button', '.pklnx-date-picker__button[data-focus-visible]'], prop: 'background-color', containers: FIELD },
+  { name: 'Calendar day fill', state: 'selected', chain: ['.pklnx-calendar__cell', '.pklnx-calendar__cell[data-selected]'], prop: 'background-color', containers: CARD },
+  { name: 'Tree row icon', state: 'default', chain: ['.pklnx-tree-item__icon'], prop: 'color', containers: [...LIST, ...ROW_HOVER] },
+  { name: 'Tree row icon', state: 'selected', chain: ['.pklnx-tree-item__icon', '.pklnx-tree-item[data-selected] .pklnx-tree-item__icon'], prop: 'color', containers: ROW_SELECTED },
+  { name: 'Tree row chevron', state: 'default', chain: ['.pklnx-tree-item__chevron'], prop: 'color', containers: [...LIST, ...ROW_HOVER] },
+  { name: 'Tree row chevron', state: 'selected', chain: ['.pklnx-tree-item__chevron', '.pklnx-tree-item[data-selected] .pklnx-tree-item__chevron'], prop: 'color', containers: ROW_SELECTED },
 ];
 // State rules that set no colour (what hides the clear button of an empty search field; a disabled radio in a
 // disabled group, which the group already draws at the disabled opacity; Carbon's invalid outline taken off the
@@ -353,6 +439,15 @@ const NO_COLOUR = [
   '.pklnx-text-field__input[data-invalid]:not([data-focused])', '.pklnx-search-field__input[data-invalid]:not([data-focused])',
   // Part 5: the hairlines next to a selected message row are hidden (visibility only).
   '.pklnx-list--message .pklnx-list-item[data-selected]::before', '.pklnx-list--message .pklnx-list-item[data-selected] + .pklnx-list-item::before',
+];
+// Part 7: state rules whose cue is not a colour, each with the declarations it must set (and, as NO_COLOUR, no
+// colour): an unavailable calendar day is struck through (the one cue: it is not dimmed, only days outside
+// minValue and maxValue are); the days of the neighbouring months are not drawn; an expanded tree row turns its
+// chevron. (Today and the sorted column are labels of LABELS above.)
+const STATE_CUES = [
+  { name: 'Calendar day unavailable', selector: '.pklnx-calendar__cell[data-unavailable]', cue: [['text-decoration', 'line-through']] },
+  { name: 'Calendar day outside the month', selector: '.pklnx-calendar__cell[data-outside-month]', cue: [['display', 'none']] },
+  { name: 'Tree row expanded', selector: '.pklnx-tree-item[data-expanded] .pklnx-tree-item__chevron > .pklnx-icon', cue: [['transform', 'rotate(90deg)']] },
 ];
 
 const rules = stylesheet(read('ui/pklnx-ui.css'));
@@ -377,7 +472,7 @@ function labelProblems(rulesIn, table = LABELS) {
 }
 
 test('ui-states: every label of every component state holds 4.5:1 in both themes and is a FOUNDATION_PAIRS pair', () => {
-  assert.equal(LABELS.length, 100);
+  assert.equal(LABELS.length, 131);
   assert.deepEqual(labelProblems(rules), []);
 });
 
@@ -484,6 +579,37 @@ test('ui-states: the label pairs are the ones the plan names (A5, "Button varian
     'Toast status word (warning) default: warning on surface-raised',
     'Toast status word (danger) default: danger on surface-raised',
     'ProgressBar value default: text-secondary on ground, surface, surface-raised',
+    'Table column header default: text-secondary on surface',
+    'Table column header hover: text on surface',
+    'Table column header sorted: text on surface',
+    'Table row default: text on surface',
+    'Table row hover: text on highlight@surface',
+    'Table row selected: text on accent-subtle@surface',
+    'Table empty state default: text-secondary on surface',
+    'DatePicker segment default: text on field',
+    'DatePicker segment placeholder: text-secondary on field',
+    'DatePicker segment focused: on-accent on accent',
+    'DatePicker calendar button default: text-secondary on field',
+    'DatePicker calendar button hover: text on field',
+    'DatePicker calendar button pressed: text on field',
+    'DatePicker calendar button focus-visible: on-accent on accent',
+    'Calendar heading default: text on surface-raised',
+    'Calendar weekday default: text-secondary on surface-raised',
+    'Calendar header button default: accent on surface-raised',
+    'Calendar header button hover: accent on highlight@surface-raised',
+    'Calendar header button pressed: accent-pressed on highlight@surface-raised',
+    'Calendar day default: text on surface-raised',
+    'Calendar day focused: text on highlight@surface-raised',
+    'Calendar day hover: text on highlight@surface-raised',
+    'Calendar day today default: accent on surface-raised',
+    'Calendar day today focused: accent on highlight@surface-raised',
+    'Calendar day selected: on-accent on accent',
+    'Tree row default: text on surface',
+    'Tree row hover: text on highlight@surface',
+    'Tree row selected: on-selected on selected',
+    'Tree row count default: text-secondary on surface',
+    'Tree row count hover: text-secondary on highlight@surface',
+    'Tree row count selected: on-selected on selected',
   ]);
 });
 
@@ -538,6 +664,16 @@ test('ui-states: controls draw the focus ring outside and rows inset, in `focus`
     'Tag: ground, surface, surface-raised',
     'Toast: surface-raised',
     'ToastRegion: surface-raised',
+    'Table: surface',
+    'Table column header: surface',
+    'Table row: surface, highlight@surface, accent-subtle@surface',
+    'Table cell: surface, highlight@surface, accent-subtle@surface',
+    'Checkbox in a table row: surface, highlight@surface, accent-subtle@surface',
+    'DatePicker: ground, surface, surface-raised',
+    'Calendar header button: surface-raised',
+    'Calendar day: surface-raised',
+    'Tree: surface',
+    'Tree row: surface, highlight@surface',
   ]);
   // The checker against the layout of issue 119: a 2px gap puts the ring on a selected neighbour.
   const css = read('ui/pklnx-ui.css');
@@ -615,6 +751,10 @@ test('ui-states: the boundaries, checked fills and the switch of the form contro
     'Switch thumb off: on-accent on control-border',
     'Switch thumb on: on-accent on accent',
     'SearchField in the AppHeader default: control-border on fill, header@ground',
+    'DatePicker default: control-border on field, ground, surface, surface-raised',
+    'DatePicker invalid: danger on field, ground, surface, surface-raised',
+    'Checkbox in a table row default: control-border on field, surface, highlight@surface',
+    'Checkbox in a table row checked: accent on surface, accent-subtle@surface',
   ]);
   // The grounds the labels of SEARCH lie on: the search box is the fill (Q-P4: the fill with the boundary).
   assert.equal(effective(rules, ['.pklnx-search-field__box'], 'background-color'), 'var(--pklnx-fill)');
@@ -648,6 +788,8 @@ const RING_ROOM = [
   { name: 'Dialog body', selector: '.pklnx-dialog__body', prop: 'padding' },
   // Part 6: tags side by side.
   { name: 'Tags', selector: '.pklnx-tag-group__list', prop: 'gap' },
+  // Part 7: the days of the calendar.
+  { name: 'Calendar days', selector: '.pklnx-calendar__grid', prop: 'border-spacing' },
 ];
 const px = (value) => {
   const token = tokenOf(value);
@@ -675,11 +817,13 @@ test('ui-states: disabled controls draw at pklnx-opacity-disabled (exempt from c
 });
 
 test('ui-states: every state rule of ui/pklnx-ui.css is in the table', () => {
-  const covered = new Set([...LABELS.flatMap((s) => s.chain), ...FOCUS.map((f) => f.selector), ...SELECTED.map((s) => s.selector), ...MARKS.map((m) => m.selector), ...DISABLED, ...[...BOUNDARIES, ...GRAPHICS].flatMap((b) => [...b.chain, ...(b.on ?? [])]), ...SELECTED_RINGS.flatMap((r) => r.chain), ...NO_COLOUR]);
-  const stateful = rules.flatMap((r) => r.selectors).filter((s) => /\[data-(hovered|pressed|selected|focused|focus-visible|focus-within|invalid|disabled|current|indeterminate|placeholder|empty)\]|\[aria-(current|checked|selected)/.test(s));
+  const covered = new Set([...LABELS.flatMap((s) => s.chain), ...FOCUS.map((f) => f.selector), ...SELECTED.map((s) => s.selector), ...MARKS.map((m) => m.selector), ...DISABLED, ...[...BOUNDARIES, ...GRAPHICS].flatMap((b) => [...b.chain, ...(b.on ?? [])]), ...SELECTED_RINGS.flatMap((r) => r.chain), ...NO_COLOUR, ...STATE_CUES.map((c) => c.selector)]);
+  const stateful = rules.flatMap((r) => r.selectors).filter((s) => /\[data-(hovered|pressed|selected|focused|focus-visible|focus-within|invalid|disabled|current|indeterminate|placeholder|empty|unavailable|outside-month|today|sort-direction|expanded)\]|\[aria-(current|checked|selected)/.test(s));
   assert.ok(stateful.length >= 10, 'the state rules are read');
+  // Part 7's state attributes are read too (review B of PR 42, B1).
+  for (const sel of ['.pklnx-table__column[data-sort-direction]', '.pklnx-calendar__cell[data-today]', ...STATE_CUES.map((c) => c.selector)]) assert.ok(stateful.includes(sel), `${sel}: read as a state rule`);
   assert.deepEqual(stateful.filter((s) => !covered.has(s)), []);
-  for (const sel of NO_COLOUR) {
+  for (const sel of [...NO_COLOUR, ...STATE_CUES.map((c) => c.selector)]) {
     assert.ok(rules.some((r) => r.selectors.includes(sel)), `${sel}: a rule`);
     for (const r of rules) if (r.selectors.includes(sel)) for (const d of r.decls) assert.ok(!/color|fill|stroke|background|border/.test(d.prop) && !/var\(--pklnx-|#|rgb/.test(d.value), `${sel}: ${d.prop}: ${d.value} (a state rule without a colour)`);
   }
@@ -687,6 +831,12 @@ test('ui-states: every state rule of ui/pklnx-ui.css is in the table', () => {
   for (const r of rules) for (const d of r.decls) {
     if (/^(color|background-color|border-color|outline-color|fill|stroke)$/.test(d.prop)) assert.ok(d.value === 'transparent' || d.value === 'currentColor' || tokenOf(d.value), `${r.selectors.join(', ')}: ${d.prop}: ${d.value}`);
   }
+});
+
+test('ui-states: a state told apart without colour sets its cue: an unavailable day struck through, the days outside the month hidden, an expanded row\'s chevron turned (part 7)', () => {
+  for (const c of STATE_CUES) for (const [prop, value] of c.cue) assert.equal(effective(rules, [c.selector], prop), value, `${c.name}: ${c.selector} needs ${prop}: ${value}`);
+  // An unavailable day is not dimmed: the strike-through is its only cue.
+  assert.equal(effective(rules, ['.pklnx-calendar__cell', '.pklnx-calendar__cell[data-unavailable]'], 'opacity'), undefined);
 });
 
 test('ui-states: icons, chevrons and indicators of the navigation hold 3:1 on every ground they lie on, in both themes (part 5)', () => {
@@ -713,6 +863,14 @@ test('ui-states: icons, chevrons and indicators of the navigation hold 3:1 on ev
     'Tag fill selected: accent on ground, surface, surface-raised',
     'ProgressBar bar default: accent on fill, ground, surface, surface-raised',
     'Spinner arc default: accent on fill, ground, surface, surface-raised',
+    'Table sort indicator sorted: text-secondary on surface',
+    'DatePicker segment fill focused: accent on field',
+    'DatePicker calendar button fill focus-visible: accent on field',
+    'Calendar day fill selected: accent on surface-raised',
+    'Tree row icon default: accent on surface, highlight@surface',
+    'Tree row icon selected: on-selected on selected',
+    'Tree row chevron default: text-secondary on surface, highlight@surface',
+    'Tree row chevron selected: on-selected on selected',
   ]);
   // The indicator shows only on the selected tab, and it is 2px high.
   assert.equal(effective(rules, ['.pklnx-tab::after'], 'background-color'), 'transparent');

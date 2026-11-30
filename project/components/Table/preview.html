@@ -1,0 +1,50 @@
+<!-- @dsCard group="Data" height=420 subtitle="Column headers, sorting with aria-sort, rows selected with a checkbox on accent-subtle, numbers right-aligned, empty state" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Table</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.wrap{display:flex;flex-direction:column;gap:24px;padding:24px;max-width:640px}.card{border-radius:16px;overflow:hidden;padding:6px 8px;background:var(--pklnx-surface)}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var files = [
+  { id: 'invoice', name: 'Rechnung-November.pdf', type: 'PDF', size: 1.2, date: '24.11.2026' },
+  { id: 'photo', name: 'Urlaub.jpg', type: 'Bild', size: 3.4, date: '23.11.2026' },
+  { id: 'contract', name: 'Mietvertrag.pdf', type: 'PDF', size: 0.8, date: '02.11.2026' },
+  { id: 'archive', name: 'Belege-2025.zip', type: 'Archiv', size: 12.6, date: '15.10.2026' }
+];
+var mb = function (n) { return n.toLocaleString('de-DE', { minimumFractionDigits: 1 }) + ' MB'; };
+function Files() {
+  var sortState = React.useState({ column: 'name', direction: 'ascending' });
+  var sort = sortState[0], setSort = sortState[1];
+  var rows = files.slice().sort(function (a, b) {
+    var x = a[sort.column], y = b[sort.column];
+    var c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'de');
+    return sort.direction === 'descending' ? -c : c;
+  });
+  return h(P.Table, { 'aria-label': 'Anhänge', selectionMode: 'multiple', defaultSelectedKeys: ['photo'], sortDescriptor: sort, onSortChange: setSort },
+    h(P.TableHeader, null,
+      h(P.TableColumn, { id: 'name', isRowHeader: true, allowsSorting: true }, 'Name'),
+      h(P.TableColumn, { id: 'type', allowsSorting: true }, 'Art'),
+      h(P.TableColumn, { id: 'size', align: 'end', allowsSorting: true }, 'Größe'),
+      h(P.TableColumn, { id: 'date', align: 'end' }, 'Datum')
+    ),
+    h(P.TableBody, null, rows.map(function (f) {
+      return h(P.TableRow, { key: f.id, id: f.id },
+        h(P.TableCell, null, f.name), h(P.TableCell, null, f.type), h(P.TableCell, { align: 'end' }, mb(f.size)), h(P.TableCell, { align: 'end' }, f.date));
+    }))
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'wrap' },
+  h('div', { className: 'card' }, h(Files)),
+  h('div', { className: 'card' },
+    h(P.Table, { 'aria-label': 'Freigaben' },
+      h(P.TableHeader, null, h(P.TableColumn, { isRowHeader: true }, 'Person'), h(P.TableColumn, null, 'Recht')),
+      h(P.TableBody, null)
+    )
+  )
+)));
+</script>
+</body>
+</html>

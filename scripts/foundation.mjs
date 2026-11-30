@@ -39,8 +39,9 @@ export const FOUNDATION_PAIRS = [
   // fields, search field, checkbox and radio also in a hovered table row, switch off track; form controls in a
   // popover card too (surface-raised); the search field in the AppHeader (header@ground)
   ['control-border', ['ground', 'surface', 'surface-raised', 'field', 'fill', 'highlight@surface', 'header@ground'], 3],
-  // checked checkbox in a selected table row, unread dot (its other 3:1 uses are covered by its 4.5:1 row)
-  ['accent', ['accent-subtle@surface'], 3],
+  // checked checkbox in a selected table row, unread dot; the focused date segment and calendar button of a
+  // DatePicker on its field (its other 3:1 uses are covered by its 4.5:1 row)
+  ['accent', ['accent-subtle@surface', 'field'], 3],
   // switch thumb on the off track (on the on track through its 4.5:1 row)
   ['on-accent', ['control-border'], 3],
   // invalid boundary (on the field; on the search field's fill)

@@ -1,0 +1,40 @@
+<!-- @dsCard group="Data" height=420 subtitle="The folder tree: levels that expand and collapse, icon and count, the selected row on the selected surface" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Tree</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;padding:24px;align-items:start}.col{border-radius:16px;overflow:hidden;padding:6px 8px;background:var(--pklnx-surface)}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var icon = function (name) { return h(P.Icon, { name: name }); };
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'grid' },
+  h('div', { className: 'col' },
+    h(P.Tree, { 'aria-label': 'Ordner', selectionMode: 'single', selectionBehavior: 'replace', disallowEmptySelection: true, defaultSelectedKeys: ['receipts'], defaultExpandedKeys: ['inbox', 'archive'] },
+      h(P.TreeItem, { id: 'inbox', label: 'Posteingang', icon: icon('inbox'), count: 12 },
+        h(P.TreeItem, { id: 'receipts', label: 'Belege', icon: icon('receipt'), count: 38 }),
+        h(P.TreeItem, { id: 'news', label: 'Newsletter', icon: icon('newspaper') })
+      ),
+      h(P.TreeItem, { id: 'sent', label: 'Gesendet', icon: icon('send') }),
+      h(P.TreeItem, { id: 'archive', label: 'Archiv', icon: icon('archive'), count: '1 240' },
+        h(P.TreeItem, { id: '2026', label: '2026', icon: icon('folder') },
+          h(P.TreeItem, { id: 'tax', label: 'Steuer', icon: icon('folder') })
+        ),
+        h(P.TreeItem, { id: '2025', label: '2025', icon: icon('folder') })
+      )
+    )
+  ),
+  h('div', { className: 'col' },
+    h(P.Tree, { 'aria-label': 'Ablage', defaultExpandedKeys: ['projects'] },
+      h(P.TreeItem, { id: 'projects', label: 'Projekte', icon: icon('folders') },
+        h(P.TreeItem, { id: 'web', label: 'Website', icon: icon('folder') }),
+        h(P.TreeItem, { id: 'old', label: 'Alt', icon: icon('folder'), isDisabled: true })
+      ),
+      h(P.TreeItem, { id: 'trash', label: 'Papierkorb', icon: icon('trash-2') })
+    )
+  )
+)));
+</script>
+</body>
+</html>

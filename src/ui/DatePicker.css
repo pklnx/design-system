@@ -1,0 +1,239 @@
+/* DatePicker (plan, part 7; A5 "State rules"): the field is a text field (Field.css): `field` with the 1px
+   `control-border` boundary (3:1 on the field and on the ground around it, Q-P4), radius-l, 44px high,
+   padding 0 6px 0 13px with the boundary; the segments in `pklnx-control` type, `text`, tabular figures, the
+   empty ones (placeholder) `text-secondary`. The segment with the focus is filled with the `accent` and its
+   text is `on-accent` (FOUNDATION_PAIRS: the focused date segment); so is the calendar button while it has
+   the keyboard focus, its icon `on-accent`; otherwise the button is a 32px circle with the calendar icon in
+   `text-secondary` (`text` under the pointer and pressed), no fill. Invalid turns the boundary `danger`. The
+   focus ring lies outside the field, on the container's ground, while the field holds the focus.
+   The calendar lies in the popover card (`surface-raised`, Popover.css), 6px inside it: the header with the
+   previous and next buttons (32px circles, the chevron in `accent`, `highlight` under the pointer, the
+   pressed chevron `accent-pressed`; the ring outside) around the month and year (`pklnx-control` at
+   weight 600); the weekdays in `pklnx-caption`, `text-secondary`; the days are 36px circles (40px on a touch
+   screen, so a month fits the card) with 4px between them (the ring of a day reaches 4px and never a
+   neighbour), `text`, tabular figures. Today is `accent` at weight 600; the day under the keyboard or the
+   pointer lies on `highlight`; the chosen day is filled with the `accent`, its number `on-accent` at weight
+   600 (3:1 and more against the card); keyboard focus draws the ring of controls outside the day. Days of
+   the neighbouring months are not drawn; days out of range are disabled (pklnx-opacity-disabled), and
+   unavailable days are struck through as well. */
+.pklnx-date-picker__group {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-8);
+  width: 100%;
+  min-height: var(--pklnx-size-control-l);
+  padding: 0 var(--pklnx-space-6) 0 13px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--pklnx-control-border);
+  border-radius: var(--pklnx-radius-l);
+  background-color: var(--pklnx-field);
+  color: var(--pklnx-text);
+  cursor: text;
+}
+.pklnx-date-picker__group[data-invalid] {
+  border-color: var(--pklnx-danger);
+}
+.pklnx-date-picker__group[data-focus-within] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-date-picker__input {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pklnx-date-picker__segment {
+  padding: 0 var(--pklnx-space-2);
+  border-radius: 4px;
+  color: var(--pklnx-text);
+  outline: none;
+  caret-color: transparent;
+}
+.pklnx-date-picker__segment[data-type="literal"] {
+  padding: 0;
+}
+.pklnx-date-picker__segment[data-placeholder] {
+  color: var(--pklnx-text-secondary);
+}
+.pklnx-date-picker__segment[data-focused] {
+  background-color: var(--pklnx-accent);
+  color: var(--pklnx-on-accent);
+}
+.pklnx-date-picker__button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pklnx-radius-full);
+  background-color: transparent;
+  color: var(--pklnx-text-secondary);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-date-picker__button[data-hovered],
+.pklnx-date-picker__button[data-pressed] {
+  color: var(--pklnx-text);
+}
+.pklnx-date-picker__button[data-focus-visible] {
+  background-color: var(--pklnx-accent);
+  color: var(--pklnx-on-accent);
+}
+.pklnx-date-picker__button > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+
+.pklnx-calendar-dialog {
+  outline: none;
+}
+.pklnx-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pklnx-space-6);
+  padding: var(--pklnx-space-6);
+  color: var(--pklnx-text);
+}
+.pklnx-calendar__header {
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-8);
+}
+.pklnx-calendar__heading {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight-label);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  text-align: center;
+}
+.pklnx-calendar__nav {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pklnx-radius-full);
+  background-color: transparent;
+  color: var(--pklnx-accent);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-calendar__nav[data-hovered] {
+  background-color: var(--pklnx-highlight);
+}
+.pklnx-calendar__nav[data-pressed] {
+  background-color: var(--pklnx-highlight);
+  color: var(--pklnx-accent-pressed);
+}
+.pklnx-calendar__nav[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-calendar__nav[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-calendar__nav > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-calendar__grid {
+  border-collapse: separate;
+  border-spacing: var(--pklnx-space-4);
+  margin: calc(-1 * var(--pklnx-space-4));
+}
+.pklnx-calendar__weekday {
+  padding: 0;
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-caption-font-family);
+  font-size: var(--pklnx-caption-font-size);
+  line-height: var(--pklnx-caption-line-height);
+  font-weight: var(--pklnx-caption-font-weight);
+  letter-spacing: var(--pklnx-caption-letter-spacing);
+  text-align: center;
+}
+.pklnx-calendar__cell {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--pklnx-radius-full);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-calendar__cell[data-outside-month] {
+  display: none;
+}
+.pklnx-calendar__cell[data-today] {
+  color: var(--pklnx-accent);
+  font-weight: var(--pklnx-control-font-weight-label);
+}
+.pklnx-calendar__cell[data-hovered],
+.pklnx-calendar__cell[data-focused] {
+  background-color: var(--pklnx-highlight);
+}
+.pklnx-calendar__cell[data-selected] {
+  background-color: var(--pklnx-accent);
+  color: var(--pklnx-on-accent);
+  font-weight: var(--pklnx-control-font-weight-label);
+}
+.pklnx-calendar__cell[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-calendar__cell[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-calendar__cell[data-unavailable] {
+  text-decoration: line-through;
+}
+
+/* Touch: 44px field (Field.css); 40px days and 44px header buttons. */
+@media (pointer: coarse) {
+  .pklnx-date-picker__input {
+    font-size: 16px;
+  }
+  .pklnx-calendar__cell {
+    width: 40px;
+    height: 40px;
+  }
+  .pklnx-calendar__nav {
+    width: var(--pklnx-size-control-l);
+    height: var(--pklnx-size-control-l);
+  }
+}
