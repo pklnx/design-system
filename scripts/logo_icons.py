@@ -321,12 +321,15 @@ def mode_colours(tile, mode):
 
 
 # The maskable icon (plan of #91): a 512 canvas, the glyph centred on its painted box at one scale
-# for all products, 3.7 px per unit. #91 derived it as the largest scale in tenths that kept the
-# largest painted box's half-diagonal inside the safe circle (radius 0.4 x 512 = 204.8); it is
-# fixed since #137 removed that product, so the remaining icons keep their size.
+# for all products, 3.9 px per unit, fixed by maintainer decision (#19). It is a constant, not
+# derived from the boxes, so a new product with a wider glyph does not shrink the existing icons:
+# a painted box whose half-diagonal leaves the safe circle (radius 0.4 x 512 = 204.8) fails the
+# build instead. The binding limit is the rendered glyph with its shadow, not the box: dokumentum's
+# box (half-diagonal 49.76) would fit up to 4.116, but at 4.0 its shadow reaches r 205.2; at 3.9 it
+# reaches r 199.3 (the rendered check in scripts/product-logos.test.mjs).
 MASKABLE = 512
 SAFE_RADIUS = 0.4 * MASKABLE
-MASKABLE_SCALE = 3.7
+MASKABLE_SCALE = 3.9
 for _b in (FLAT[p]["box"] for p in GLYPH_PARTS):
     if math.hypot(_b[2] - _b[0], _b[3] - _b[1]) / 2 * MASKABLE_SCALE > SAFE_RADIUS:
         raise ValueError(f"a painted box {_b} leaves the maskable safe circle at scale {MASKABLE_SCALE}")
