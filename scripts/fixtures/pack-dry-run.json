@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.3.0",
     "name": "@pklnx/design-system",
     "version": "0.3.0",
-    "size": 588707,
-    "unpackedSize": 909641,
-    "shasum": "e8b7aa19ebb17a14d3d610d311da36729f91995e",
-    "integrity": "sha512-1yBgdEcsYD0FBUryL95MB9oj5pnl5t4/yT+AwkOANeGqhztWsFCoHolG8Pf33j1im4QrQe2UJxBkkKMRFgoRIw==",
+    "size": 588718,
+    "unpackedSize": 909670,
+    "shasum": "a5c1e51970e58a498782805b249792359943db68",
+    "integrity": "sha512-u2ot2cbuBi+pKCLZk8ykK475aUJonSauDTnohCgHgapbUJ6mzG6Htqx4tgRo7n3Awa3qKl+qDimkFQxEYgIttA==",
     "filename": "pklnx-design-system-0.3.0.tgz",
     "files": [
       {
@@ -171,7 +171,7 @@
       },
       {
         "path": "ui/index.d.ts",
-        "size": 47524,
+        "size": 47553,
         "mode": 420
       },
       {

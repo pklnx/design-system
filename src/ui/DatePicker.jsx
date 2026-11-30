@@ -5,7 +5,7 @@
 // strings (`'2026-11-24'`), so a consumer needs no date library: `value`, `defaultValue`, `minValue`,
 // `maxValue` and `placeholderValue` are strings (null or '' for no date), `onChange` receives the chosen date
 // as a string or null, `isDateUnavailable` a string; they are converted with `parseDate` of
-// `@internationalized/date`, which throws a RangeError on a string that is no ISO date. The day, month and year
+// `@internationalized/date`, which throws an Error on a string that is no ISO date. The day, month and year
 // segments follow the locale (de-DE: TT.MM.JJJJ). The field is a field (`field` with the 1px `control-border`
 // boundary, radius-l, 44px), with the calendar button at its end; label, description and error as in
 // TextField; invalid turns the boundary `danger`. The focused segment and the focused calendar button are
@@ -31,7 +31,7 @@ import { FieldDescription, FieldErrorText, FieldLabel, invalidOf } from './inter
 import { useAriaStyleMarker } from './internal/useAriaStyleMarker.js';
 
 // An ISO date string as React Aria's CalendarDate: undefined stays undefined (not given), null and '' are no
-// date (null), anything else goes through parseDate (a RangeError for a string that is no ISO date).
+// date (null), anything else goes through parseDate (an Error for a string that is no ISO date).
 export const toCalendarDate = (iso) => (iso === undefined ? undefined : iso === null || iso === '' ? null : parseDate(iso));
 // A CalendarDate (or null) as an ISO date string (or null).
 export const toIsoDate = (date) => (date ? date.toString() : null);

@@ -459,7 +459,7 @@ export declare function TableCell(props: TableCellProps & React.RefAttributes<HT
 
 /** An ISO date, `'2026-11-24'`. */
 export type IsoDate = string;
-/** The props of DatePicker without its name. Every date is an ISO date string; a string that is no ISO date throws a RangeError. */
+/** The props of DatePicker without its name. Every date is an ISO date string; a string that is no ISO date throws an Error ("Invalid ISO 8601 date string"). */
 export interface DatePickerBaseProps extends FieldBaseProps {
   /** The chosen date (controlled); null or '' for none. */
   value?: IsoDate | null;
