@@ -1,0 +1,86 @@
+/* AccountSwitcher (plan, part 5; draft variant A, geometry A5): the card button is `surface` with radius-xl
+   and shadow-card, padding 10px 12px, gap 12px; the tile 30px with radius 9px, the initials or the users
+   icon `on-accent` on `accent`; the name `text` in `pklnx-row` type at weight 600; the count
+   `text-secondary` (caption, tabular figures); the chevron `text-secondary`. Under the pointer the card lies
+   on `highlight` over `surface` (the labels hold 4.5:1 there, FOUNDATION_PAIRS). The focus ring lies outside
+   the card (a control). The menu is the Menu of part 3: its entries draw the inset ring of rows. */
+.pklnx-account-switcher {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-12);
+  width: 100%;
+  min-height: var(--pklnx-size-control-l);
+  margin: 0;
+  padding: var(--pklnx-space-10) var(--pklnx-space-12);
+  border: 0;
+  border-radius: var(--pklnx-radius-xl);
+  background-color: var(--pklnx-surface);
+  box-shadow: var(--pklnx-shadow-card);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-row-font-family);
+  font-size: var(--pklnx-row-font-size);
+  line-height: var(--pklnx-row-line-height);
+  letter-spacing: var(--pklnx-row-letter-spacing);
+  text-align: start;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-account-switcher[data-hovered],
+.pklnx-account-switcher[data-pressed] {
+  background-image: linear-gradient(var(--pklnx-highlight), var(--pklnx-highlight));
+}
+.pklnx-account-switcher[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-account-switcher[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-account-switcher__tile {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background-color: var(--pklnx-accent);
+  color: var(--pklnx-on-accent);
+  font-family: var(--pklnx-font-sans);
+  font-size: var(--pklnx-footnote-font-size);
+  font-weight: var(--pklnx-control-font-weight-label);
+  line-height: 1;
+}
+.pklnx-account-switcher__tile > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-account-switcher__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--pklnx-row-font-weight-selected);
+}
+.pklnx-account-switcher__count {
+  flex: none;
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-caption-font-family);
+  font-size: var(--pklnx-caption-font-size);
+  line-height: var(--pklnx-caption-line-height);
+  font-variant-numeric: var(--pklnx-caption-font-variant-numeric);
+}
+.pklnx-account-switcher__chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--pklnx-text-secondary);
+}
+.pklnx-account-switcher__chevron > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}

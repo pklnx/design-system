@@ -1,0 +1,29 @@
+/* Avatar (plan, part 5; A5): the initials `on-accent` on the `accent` fill (4.5:1, FOUNDATION_PAIRS), round.
+   Size m 32px (`pklnx-size-avatar`) with footnote-sized initials, l 40px (a menu header) with control-sized
+   initials; weight 600. */
+.pklnx-avatar {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--pklnx-radius-full);
+  background-color: var(--pklnx-accent);
+  color: var(--pklnx-on-accent);
+  font-family: var(--pklnx-font-sans);
+  font-weight: var(--pklnx-control-font-weight-label);
+  line-height: 1;
+  letter-spacing: 0;
+  user-select: none;
+}
+.pklnx-avatar--m {
+  width: var(--pklnx-size-avatar);
+  height: var(--pklnx-size-avatar);
+  font-size: var(--pklnx-footnote-font-size);
+}
+.pklnx-avatar--l {
+  width: 40px;
+  height: 40px;
+  font-size: var(--pklnx-control-font-size);
+}

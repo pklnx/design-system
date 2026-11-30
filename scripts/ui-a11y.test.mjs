@@ -55,8 +55,8 @@ for (const [name, list] of Object.entries(fixtures(ui, h))) {
         count += all.length;
         assert.equal(named.length, all.length, `${name} fixture ${i}: ${all.length - named.length} of ${all.length} elements with role ${role} have no accessible name`);
       }
-      // A Card holds what it is given; an icon without a label is decorative and hidden.
-      assert.ok(count > 0 || ['Card', 'Icon'].includes(name), `${name} fixture ${i}: no interactive element rendered`);
+      // A Card and an AppHeader hold what they are given; an icon or an avatar without a label is decorative and hidden.
+      assert.ok(count > 0 || ['Card', 'Icon', 'Avatar', 'AppHeader'].includes(name), `${name} fixture ${i}: no interactive element rendered`);
       for (const svg of baseElement.querySelectorAll('svg:not([aria-label])')) assert.equal(svg.getAttribute('aria-hidden'), 'true', `${name} fixture ${i}: an icon without a label is hidden`);
       assert.deepEqual(logged, [], `${name} fixture ${i}: logged`);
       unmount();

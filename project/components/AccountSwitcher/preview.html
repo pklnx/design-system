@@ -1,0 +1,22 @@
+<!-- @dsCard group="Navigation" height=360 subtitle="Card with account tile, name and count that opens the account menu; all accounts, add account" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>AccountSwitcher</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.row{display:flex;gap:32px;align-items:flex-start;padding:24px}.col{width:260px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var accounts = [
+  { id: 'private', name: 'Privat', count: 12 },
+  { id: 'work', name: 'Arbeit', count: 3 },
+  { id: 'club', name: 'Sportverein Nord', count: 0 }
+];
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'row' },
+  h('div', { className: 'col' }, h(P.AccountSwitcher, { accounts: accounts, defaultValue: 'private', defaultOpen: true, onAddAccount: function () {} })),
+  h('div', { className: 'col' }, h(P.AccountSwitcher, { accounts: accounts, defaultValue: null, allCount: 15, onAddAccount: function () {} }))
+)));
+</script>
+</body>
+</html>

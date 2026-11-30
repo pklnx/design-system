@@ -10,6 +10,84 @@ import {
 } from '@pklnx/design-system/ui';
 import type { ButtonProps, ColorScheme, DialogPresentation, IconName, Key, Placement, PressEvent, SegmentedItem, Selection } from '@pklnx/design-system/ui';
 import type { CheckboxProps, FieldLabelProps, SelectProps, TextFieldProps } from '@pklnx/design-system/ui';
+import {
+  AccountSwitcher, AppHeader, Avatar, List, ListItem, ListSection, NavigationLink, NavigationSection, NavigationSidebar, Tab, TabList, TabPanel, Tabs,
+  InboxIcon, SendIcon,
+} from '@pklnx/design-system/ui';
+import type { Account, ListProps, NavigationSidebarProps, SidebarPresentation } from '@pklnx/design-system/ui';
+
+// Part 5: navigation, with refs.
+export function Navigation() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const cardRef = useRef<HTMLButtonElement>(null);
+  const avatarRef = useRef<HTMLSpanElement>(null);
+  const [account, setAccount] = useState<string | null>(null);
+  const [folders, setFolders] = useState<Selection>(new Set<Key>(['inbox']));
+  const [tab, setTab] = useState<Key>('text');
+  const [drawer, setDrawer] = useState(false);
+  const accounts: Account[] = [{ id: 'private', name: 'Privat', count: 12 }, { id: 'work', name: 'Arbeit', initials: 'AR' }];
+  const list: ListProps = { 'aria-label': 'Ordner', variant: 'message', children: <ListItem id="m">Anna</ListItem> };
+  const presentation: SidebarPresentation = 'auto';
+  const sidebar: NavigationSidebarProps = { 'aria-label': 'Postfächer', presentation, isDrawerOpen: drawer, onDrawerOpenChange: (open: boolean) => setDrawer(open), children: null };
+  return (
+    <I18nProvider locale="de-DE">
+      <AppHeader brand="pklnx" search={<SearchField aria-label="Suchen" />} actions={<Avatar ref={avatarRef} name="Robert Pöhler" aria-label="Robert Pöhler" />} />
+      <NavigationSidebar {...sidebar} ref={navRef} hideDrawerButton openLabel="Menü" closeLabel="Zu">
+        <NavigationSection title="Mail">
+          <NavigationLink ref={linkRef} href="#inbox" icon={<InboxIcon />} count={12} isCurrent onPress={(e: PressEvent) => e.pointerType}>Posteingang</NavigationLink>
+        </NavigationSection>
+        <NavigationSection aria-label="Weitere">
+          <NavigationLink href="#sent" icon={<SendIcon />}>Gesendet</NavigationLink>
+        </NavigationSection>
+      </NavigationSidebar>
+      <AccountSwitcher ref={cardRef} accounts={accounts} value={account} onChange={(v: string | null) => setAccount(v)} onAddAccount={() => {}} allCount={15} />
+      <List ref={gridRef} aria-label="Ordner" selectionMode="single" selectionBehavior="replace" selectedKeys={folders} onSelectionChange={(keys: Selection) => setFolders(keys)} onAction={(k: Key) => k}>
+        <ListSection title="Postfächer">
+          <ListItem id="inbox" icon={<InboxIcon />} count={12} chevron>Posteingang</ListItem>
+          <ListItem id="labels" textValue="Etiketten" description="Zweite Zeile"><span>Etiketten</span></ListItem>
+        </ListSection>
+      </List>
+      <List {...list} />
+      <Tabs selectedKey={tab} onSelectionChange={(k: Key) => setTab(k)} keyboardActivation="manual">
+        <TabList aria-label="Ansicht">
+          <Tab id="text" icon={<InboxIcon />}>Text</Tab>
+          <Tab id="html">HTML</Tab>
+        </TabList>
+        <TabPanel id="text">T</TabPanel>
+        <TabPanel id="html">H</TabPanel>
+      </Tabs>
+      <Avatar initials="RP" size="l" />
+      {/* @ts-expect-error a List needs aria-label or aria-labelledby */}
+      <List><ListItem id="a">A</ListItem></List>
+      {/* @ts-expect-error no such list variant */}
+      <List aria-label="X" variant="cards"><ListItem id="a">A</ListItem></List>
+      {/* @ts-expect-error a section without a title needs aria-label */}
+      <ListSection><ListItem id="a">A</ListItem></ListSection>
+      {/* @ts-expect-error a TabList needs aria-label or aria-labelledby */}
+      <TabList><Tab id="a">A</Tab></TabList>
+      {/* @ts-expect-error a Tab needs an id */}
+      <Tab>A</Tab>
+      {/* @ts-expect-error a TabPanel needs an id */}
+      <TabPanel>A</TabPanel>
+      {/* @ts-expect-error a NavigationSidebar needs aria-label */}
+      <NavigationSidebar>{null}</NavigationSidebar>
+      {/* @ts-expect-error no such presentation */}
+      <NavigationSidebar aria-label="X" presentation="sheet">{null}</NavigationSidebar>
+      {/* @ts-expect-error a NavigationLink needs an href */}
+      <NavigationLink>Posteingang</NavigationLink>
+      {/* @ts-expect-error an AccountSwitcher needs its accounts */}
+      <AccountSwitcher />
+      {/* @ts-expect-error an account needs a name */}
+      <AccountSwitcher accounts={[{ id: 'a' }]} />
+      {/* @ts-expect-error an Avatar needs a name or initials */}
+      <Avatar />
+      {/* @ts-expect-error no such avatar size */}
+      <Avatar name="A" size="xl" />
+    </I18nProvider>
+  );
+}
 
 // Part 4: the form controls, with refs.
 export function Forms() {

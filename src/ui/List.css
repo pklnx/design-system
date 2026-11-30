@@ -1,0 +1,162 @@
+/* List (plan, part 5; A5 "Selection", "State rules", geometry): rows on `surface` (the list column). A row
+   is 36px high at least, padding 8px 10px (11px 10px compact), gap 12px, radius-m, `pklnx-row` type in
+   `text`; its icon is `accent`, its second line `text-secondary` (footnote), its count `text-secondary`
+   (caption, tabular figures), its chevron `text-secondary`. The row under the pointer lies on `highlight`.
+   Default list: a selected row is `selected` with everything in it `on-selected` and the label at weight
+   600 (secondary text and accent icons do not hold on `selected`); its keyboard ring is `on-selected`
+   (`focus` on `selected` is 2.95 in dark). Message list (`--message`): rows 10px 12px, radius-l, a
+   `separator` hairline between rows, inset 12px and hidden next to the selected row; a selected row is
+   `accent-subtle` with the text colours kept (text and text-secondary hold 4.5:1 on accent-subtle over
+   surface; the accent icon 3:1). A selected row of either list is told apart by more than its fill, which
+   is below 3:1 against the list: its label is at weight 600 (`pklnx-row`, selected; plan A5 "State rules");
+   the second line and the count keep their weight.
+   Keyboard focus draws the inset ring of rows, on the row's own ground.
+   Section headers: footnote weight 700, `text-secondary`, padding 16px 10px 6px. */
+.pklnx-list {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--pklnx-surface);
+  color: var(--pklnx-text);
+  outline: none;
+}
+.pklnx-list-section {
+  display: flex;
+  flex-direction: column;
+}
+.pklnx-list-section__header {
+  padding: var(--pklnx-space-16) var(--pklnx-space-10) var(--pklnx-space-6);
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  line-height: var(--pklnx-footnote-line-height);
+  font-weight: var(--pklnx-footnote-font-weight-section);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+}
+.pklnx-list-item {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-12);
+  min-height: var(--pklnx-size-control);
+  padding: var(--pklnx-space-8) var(--pklnx-space-10);
+  border-radius: var(--pklnx-radius-m);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-row-font-family);
+  font-size: var(--pklnx-row-font-size);
+  line-height: var(--pklnx-row-line-height);
+  font-weight: var(--pklnx-row-font-weight);
+  letter-spacing: var(--pklnx-row-letter-spacing);
+  text-decoration: none;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-list-item__icon,
+.pklnx-list-item__chevron {
+  display: inline-flex;
+  flex: none;
+}
+.pklnx-list-item__icon {
+  color: var(--pklnx-accent);
+}
+.pklnx-list-item__chevron {
+  color: var(--pklnx-text-secondary);
+}
+.pklnx-list-item__chevron > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-list-item__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.pklnx-list-item__label,
+.pklnx-list-item__description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pklnx-list-item__description {
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  line-height: var(--pklnx-footnote-line-height);
+  font-weight: var(--pklnx-footnote-font-weight);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+}
+.pklnx-list-item__count {
+  flex: none;
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-caption-font-family);
+  font-size: var(--pklnx-caption-font-size);
+  line-height: var(--pklnx-caption-line-height);
+  font-weight: var(--pklnx-caption-font-weight);
+  letter-spacing: var(--pklnx-caption-letter-spacing);
+  font-variant-numeric: var(--pklnx-caption-font-variant-numeric);
+}
+.pklnx-list-item[data-hovered]:not([data-selected]) {
+  background-color: var(--pklnx-highlight);
+}
+.pklnx-list-item[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-list-item[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+
+/* The default list: the selected row is the `selected` surface, everything in it `on-selected`. */
+.pklnx-list--default .pklnx-list-item[data-selected] {
+  background-color: var(--pklnx-selected);
+  color: var(--pklnx-on-selected);
+  font-weight: var(--pklnx-row-font-weight-selected);
+}
+.pklnx-list--default .pklnx-list-item[data-selected] .pklnx-list-item__icon,
+.pklnx-list--default .pklnx-list-item[data-selected] .pklnx-list-item__description,
+.pklnx-list--default .pklnx-list-item[data-selected] .pklnx-list-item__count,
+.pklnx-list--default .pklnx-list-item[data-selected] .pklnx-list-item__chevron {
+  color: var(--pklnx-on-selected);
+}
+.pklnx-list--default .pklnx-list-item[data-selected][data-focus-visible] {
+  outline-color: var(--pklnx-on-selected);
+}
+
+/* The message list: accent-subtle selection, hairlines between rows. */
+.pklnx-list--message .pklnx-list-item {
+  padding: var(--pklnx-space-10) var(--pklnx-space-12);
+  border-radius: var(--pklnx-radius-l);
+}
+.pklnx-list--message .pklnx-list-item + .pklnx-list-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--pklnx-space-12);
+  right: var(--pklnx-space-12);
+  height: 1px;
+  background-color: var(--pklnx-separator);
+}
+.pklnx-list--message .pklnx-list-item[data-selected]::before,
+.pklnx-list--message .pklnx-list-item[data-selected] + .pklnx-list-item::before {
+  visibility: hidden;
+}
+.pklnx-list--message .pklnx-list-item[data-selected] {
+  background-color: var(--pklnx-accent-subtle);
+  font-weight: var(--pklnx-row-font-weight-selected);
+}
+
+@media (--pklnx-compact) {
+  .pklnx-list--default .pklnx-list-item {
+    padding: 11px var(--pklnx-space-10);
+  }
+}
+/* Touch: every row is 44px high (Apple HIG touch target). */
+@media (pointer: coarse) {
+  .pklnx-list-item {
+    min-height: var(--pklnx-size-control-l);
+  }
+}

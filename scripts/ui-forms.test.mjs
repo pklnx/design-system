@@ -14,6 +14,8 @@ import React from 'react';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as ui from '../ui/index.js';
+import { readFileSync } from 'node:fs';
+import { parseCss } from './css-selectors.mjs';
 
 const h = React.createElement;
 const de = (el) => h(ui.I18nProvider, { locale: 'de-DE' }, el);
@@ -261,6 +263,66 @@ test('Select: a click opens it, a click on an option chooses it; value is contro
   assert.ok(screen.queryByText('Bitte wählen.') === null);
 });
 
+// Issue 15 (the Select README): what Tab does in the open list, React Aria 1.22.1's modal popover.
+test('Select: Tab and Shift+Tab in the open list keep the focus on the option and the list open; a press outside closes it', async () => {
+  render(selectApp());
+  const user = userEvent.setup();
+  const trigger = screen.getByRole('button', { name: /Ordner/ });
+  await user.tab();
+  await user.keyboard('{ArrowDown}');
+  const first = screen.getByRole('option', { name: 'Posteingang' });
+  same(document.activeElement, first, 'ArrowDown opens on the first option');
+  await user.tab();
+  assert.ok(screen.queryByRole('listbox') !== null, 'Tab: the list stays open');
+  same(document.activeElement, first, `Tab: the focus stays on the option (${focused()})`);
+  await user.tab({ shift: true });
+  assert.ok(screen.queryByRole('listbox') !== null, 'Shift+Tab: the list stays open');
+  same(document.activeElement, first, `Shift+Tab: the focus stays on the option (${focused()})`);
+  await user.click(document.body);
+  await frame();
+  assert.ok(screen.queryByRole('listbox') === null, 'a press outside closes it');
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+});
+
+// Issue 15 (the Select README): how the invalid state reaches assistive technology. React Aria 1.22.1 puts
+// no aria-invalid on the trigger button; the error is in its aria-describedby, the boundary turns danger
+// (`.pklnx-select[data-invalid] .pklnx-select__button`, its colour checked in ui-states).
+test('Select: invalid sets no aria-invalid anywhere; the error is announced through the trigger\'s aria-describedby, after the description; the root carries data-invalid', async () => {
+  render(de(h('div', null,
+    h(ui.Select, { label: 'Ordner', description: 'Wohin die Nachricht kommt', error: 'Bitte wählen.' }, h(ui.SelectItem, { id: 'a' }, 'Archiv')),
+    h(ui.Select, { label: 'Konto', isInvalid: true }, h(ui.SelectItem, { id: 'b' }, 'Arbeit')),
+  )));
+  const user = userEvent.setup();
+  const trigger = screen.getByRole('button', { name: /Ordner/ });
+  const root = trigger.closest('.pklnx-select');
+  assert.equal(trigger.getAttribute('aria-invalid'), null, 'no aria-invalid on the trigger');
+  assert.deepEqual(described(trigger), ['Wohin die Nachricht kommt', 'Bitte wählen.'], 'the description, then the error');
+  assert.equal(root.getAttribute('data-invalid'), 'true', 'the root: the danger boundary');
+  const other = screen.getByRole('button', { name: /Konto/ });
+  assert.equal(other.getAttribute('aria-invalid'), null, 'isInvalid without an error: no aria-invalid either');
+  assert.equal(other.closest('.pklnx-select').getAttribute('data-invalid'), 'true', 'isInvalid alone: the danger boundary');
+  assert.equal(document.querySelectorAll('[aria-invalid]').length, 0, 'no element of either select (the hidden <select> included) carries aria-invalid');
+  await user.click(trigger);
+  assert.ok(screen.queryByRole('listbox') !== null, 'open');
+  assert.equal(document.querySelectorAll('[aria-invalid]').length, 0, 'nor the open list');
+});
+
+// Issue 15: the list is at least as wide as the trigger through the CSSOM min-width var(--trigger-width) on the
+// popover (an inline style, which `style-src 'self'` allows); a class rule setting a width on the select popover
+// never applied against it (the dead `.pklnx-popover--select { min-width: 180px }`, removed).
+test('Select: the popover takes its min-width from the trigger (CSSOM var(--trigger-width)); ui/pklnx-ui.css sets no width on the select popover', async () => {
+  render(selectApp({ defaultOpen: true }));
+  await frame();
+  const popover = document.querySelector('.pklnx-popover.pklnx-popover--select');
+  assert.ok(popover !== null, 'the open select popover');
+  assert.equal(popover.style.minWidth, 'var(--trigger-width)');
+  const css = readFileSync(new URL('../ui/pklnx-ui.css', import.meta.url), 'utf8');
+  const widths = parseCss(css).rules
+    .filter((r) => r.selector.includes('pklnx-popover--select'))
+    .flatMap((r) => r.decls.filter((d) => /^(min-|max-)?width$/.test(d.prop)).map((d) => `${r.selector} { ${d.prop}: ${d.value} }`));
+  assert.deepEqual(widths, [], 'a width rule on the select popover');
+});
+
 // ------------------------------------------------------------------ Checkbox
 
 test('Checkbox: a named checkbox; Space toggles it, a click on the label too; the check mark is drawn only when checked', async () => {
@@ -304,6 +366,37 @@ test('Checkbox: indeterminate reads as mixed and draws the dash; an error marks 
   assert.deepEqual(described(terms), ['Bitte zustimmen.']);
   assert.equal(terms.closest('.pklnx-checkbox__button').getAttribute('data-invalid'), 'true');
   assert.equal(screen.getByRole('checkbox', { name: 'Nachricht auswählen' }).checked, true);
+});
+
+// Issue 15 (the Checkbox README): isIndeterminate is controlled in React Aria 1.22.1. A press calls onChange(true)
+// and checks the input, but the box stays mixed with the dash while the prop is true; cleared in onChange, it
+// shows the check mark.
+test('Checkbox: isIndeterminate is controlled: a press calls onChange(true) but the dash stays until the app clears isIndeterminate in onChange', async () => {
+  const kept = [];
+  function Clearing() {
+    const [state, setState] = React.useState({ selected: false, mixed: true });
+    return h(ui.Checkbox, { isSelected: state.selected, isIndeterminate: state.mixed, onChange: (v) => setState({ selected: v, mixed: false }) }, 'Alle (geklärt)');
+  }
+  render(de(h('div', null,
+    h(ui.Checkbox, { isIndeterminate: true, onChange: (v) => kept.push(v) }, 'Alle (bleibt)'),
+    h(Clearing),
+  )));
+  const user = userEvent.setup();
+  const path = (box) => box.closest('.pklnx-checkbox__button').querySelector('.pklnx-checkbox__box svg path')?.getAttribute('d') ?? null;
+  const stays = screen.getByRole('checkbox', { name: 'Alle (bleibt)' });
+  await user.click(stays);
+  assert.deepEqual(kept, [true], 'onChange(true)');
+  assert.equal(stays.checked, true, 'the input is checked');
+  assert.equal(stays.indeterminate, true, 'but still mixed');
+  assert.equal(stays.closest('.pklnx-checkbox__button').getAttribute('data-indeterminate'), 'true');
+  assert.equal(path(stays), 'M5 12h14', 'the dash stays');
+  const cleared = screen.getByRole('checkbox', { name: 'Alle (geklärt)' });
+  assert.equal(cleared.indeterminate, true);
+  await user.click(cleared);
+  assert.equal(cleared.checked, true);
+  assert.equal(cleared.indeterminate, false, 'cleared in onChange: no longer mixed');
+  assert.equal(cleared.closest('.pklnx-checkbox__button').getAttribute('data-indeterminate'), null);
+  assert.equal(path(cleared), 'M20 6 9 17l-5-5', 'the check mark');
 });
 
 // ------------------------------------------------------------------ RadioGroup
@@ -411,6 +504,22 @@ test('disabled: a disabled field, checkbox, radio group and switch take no focus
   for (const sel of ['.pklnx-text-field', '.pklnx-search-field', '.pklnx-select', '.pklnx-checkbox', '.pklnx-radio-group', '.pklnx-switch']) {
     assert.equal(document.querySelector(sel).getAttribute('data-disabled'), 'true', `${sel}: data-disabled on the root`);
   }
+});
+
+// Issue 15: where FieldBaseProps.id goes (its comment in src/ui/index.d.ts).
+test('id: on the input of TextField, SearchField and Checkbox, on the trigger button of Select, on the group element of RadioGroup', () => {
+  render(de(h('div', null,
+    h(ui.TextField, { label: 'Name', id: 'f-text' }),
+    h(ui.SearchField, { 'aria-label': 'Suchen', id: 'f-search' }),
+    h(ui.Select, { label: 'Ordner', id: 'f-select' }, h(ui.SelectItem, { id: 'a' }, 'Archiv')),
+    h(ui.Checkbox, { id: 'f-check' }, 'Merken'),
+    h(ui.RadioGroup, { label: 'Ansicht', id: 'f-group' }, h(ui.Radio, { value: 'a' }, 'A')),
+  )));
+  same(document.getElementById('f-text'), screen.getByRole('textbox', { name: 'Name' }), 'TextField: the input');
+  same(document.getElementById('f-search'), screen.getByRole('searchbox', { name: 'Suchen' }), 'SearchField: the input');
+  same(document.getElementById('f-select'), screen.getByRole('button', { name: /Ordner/ }), 'Select: the trigger button');
+  same(document.getElementById('f-check'), screen.getByRole('checkbox', { name: 'Merken' }), 'Checkbox: the input');
+  same(document.getElementById('f-group'), screen.getByRole('radiogroup', { name: 'Ansicht' }), 'RadioGroup: the group element');
 });
 
 // ------------------------------------------------------------------ refs on React 18.3 (pklnx/design-system-legacy#107, coordinator note)

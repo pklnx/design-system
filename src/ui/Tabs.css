@@ -1,0 +1,87 @@
+/* Tabs (plan, part 5; A5): a row of tabs over a `separator` hairline. A tab is 36px high, padding 0 12px,
+   `pklnx-control` type; unselected `text-secondary`, `text` under the pointer; selected `text` at weight
+   600 with the 2px `accent` indicator at its lower edge (the tab indicator of A5: accent holds 4.5:1 on
+   ground, surface and surface-raised). The labels lie on the container's ground (no fill of their own).
+   The focus ring lies outside the tab (a control); the tabs keep 4px between them, so the ring never
+   reaches the next tab. A focused panel (it takes the focus when it holds nothing focusable) gets the
+   same ring. */
+.pklnx-tabs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pklnx-tab-list {
+  display: flex;
+  gap: var(--pklnx-space-4);
+  border-bottom: 1px solid var(--pklnx-separator);
+}
+.pklnx-tab {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pklnx-space-6);
+  min-height: var(--pklnx-size-control);
+  padding: 0 var(--pklnx-space-12);
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-control-font-family);
+  font-size: var(--pklnx-control-font-size);
+  line-height: var(--pklnx-control-line-height);
+  font-weight: var(--pklnx-control-font-weight);
+  letter-spacing: var(--pklnx-control-letter-spacing);
+  border-radius: var(--pklnx-radius-s) var(--pklnx-radius-s) 0 0;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--pklnx-duration-fast) var(--pklnx-ease);
+}
+.pklnx-tab__icon {
+  display: inline-flex;
+  flex: none;
+}
+.pklnx-tab__icon > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-tab[data-hovered]:not([data-selected]) {
+  color: var(--pklnx-text);
+}
+.pklnx-tab[data-selected] {
+  color: var(--pklnx-text);
+  font-weight: var(--pklnx-control-font-weight-label);
+}
+.pklnx-tab::after {
+  content: "";
+  position: absolute;
+  left: var(--pklnx-space-12);
+  right: var(--pklnx-space-12);
+  bottom: -1px;
+  height: 2px;
+  border-radius: var(--pklnx-radius-full);
+  background-color: transparent;
+}
+.pklnx-tab[data-selected]::after {
+  background-color: var(--pklnx-accent);
+}
+.pklnx-tab[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+.pklnx-tab[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-tab-panel {
+  outline: none;
+}
+.pklnx-tab-panel[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: var(--pklnx-focus-offset);
+}
+
+/* Touch: every tab is 44px high. */
+@media (pointer: coarse) {
+  .pklnx-tab {
+    min-height: var(--pklnx-size-control-l);
+  }
+}
