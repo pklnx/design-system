@@ -19,6 +19,71 @@ import {
   Notification, ProgressBar, Skeleton, SkeletonShape, Spinner, Tag, TagGroup, ToastRegion, createToastQueue,
 } from '@pklnx/design-system/ui';
 import type { CreateToastQueueOptions, NotificationStatus, Toast, ToastQueue } from '@pklnx/design-system/ui';
+import {
+  DatePicker, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, Tree, TreeItem, FolderIcon,
+} from '@pklnx/design-system/ui';
+import type { DatePickerProps, IsoDate, SortDescriptor, TableProps, TreeProps } from '@pklnx/design-system/ui';
+
+// Part 7: data, with refs.
+interface File { id: string; name: string; size: string }
+export function Data() {
+  const tableRef = useRef<HTMLTableElement>(null);
+  const rowRef = useRef<HTMLTableRowElement>(null);
+  const cellRef = useRef<HTMLTableCellElement>(null);
+  const sectionRef = useRef<HTMLTableSectionElement>(null);
+  const divRef = useRef<HTMLDivElement>(null);
+  const [sort, setSort] = useState<SortDescriptor>({ column: 'name', direction: 'ascending' });
+  const [due, setDue] = useState<IsoDate | null>('2026-11-24');
+  const files: File[] = [{ id: 'a', name: 'Rechnung.pdf', size: '1,2 MB' }];
+  const columns = [{ id: 'name', name: 'Name' }, { id: 'size', name: 'Größe' }];
+  const tableProps: TableProps = { 'aria-label': 'Anhänge', children: null };
+  const pickerProps: DatePickerProps = { label: 'Datum' };
+  const treeProps: TreeProps = { 'aria-labelledby': 'folders', children: null };
+  return (
+    <I18nProvider locale="de-DE">
+      <Table ref={tableRef} aria-label="Anhänge" selectionMode="multiple" onSelectionChange={(keys: Selection) => keys} sortDescriptor={sort} onSortChange={setSort} onRowAction={(key: Key) => key}>
+        <TableHeader ref={sectionRef}>
+          <TableColumn id="name" isRowHeader allowsSorting ref={cellRef}>Name</TableColumn>
+          <TableColumn id="size" align="end">Größe</TableColumn>
+        </TableHeader>
+        <TableBody ref={sectionRef} items={files} renderEmptyState={() => 'Keine Dateien'}>
+          {(file) => <TableRow id={file.id} ref={rowRef}><TableCell ref={cellRef}>{file.name}</TableCell><TableCell align="end">{file.size}</TableCell></TableRow>}
+        </TableBody>
+      </Table>
+      <Table {...tableProps}>
+        <TableHeader columns={columns}>{(c) => <TableColumn id={c.id} isRowHeader={c.id === 'name'}>{c.name}</TableColumn>}</TableHeader>
+        <TableBody emptyLabel="Leer" />
+      </Table>
+      <DatePicker ref={divRef} label="Fällig am" value={due} onChange={(v: IsoDate | null) => setDue(v)} minValue="2026-11-01" maxValue={null} isDateUnavailable={(d: IsoDate) => d.endsWith('-25')} description="TT.MM.JJJJ" error="Zu spät" firstDayOfWeek="mon" />
+      <DatePicker {...pickerProps} defaultValue="" defaultOpen />
+      <Tree ref={divRef} aria-label="Ordner" selectionMode="single" defaultExpandedKeys={['inbox']} onExpandedChange={(keys: Set<Key>) => keys} onAction={(key: Key) => key}>
+        <TreeItem id="inbox" label="Posteingang" icon={<InboxIcon />} count={12} ref={divRef}>
+          <TreeItem id="receipts" label="Belege" icon={<FolderIcon />} />
+        </TreeItem>
+        <TreeItem id="sent" label={<b>Gesendet</b>} textValue="Gesendet" />
+      </Tree>
+      <Tree {...treeProps} />
+      {/* @ts-expect-error a Table needs aria-label or aria-labelledby */}
+      <Table><TableHeader><TableColumn isRowHeader>Name</TableColumn></TableHeader><TableBody /></Table>
+      {/* @ts-expect-error a TableRow needs an id */}
+      <Table aria-label="X"><TableHeader><TableColumn isRowHeader>Name</TableColumn></TableHeader><TableBody><TableRow><TableCell>A</TableCell></TableRow></TableBody></Table>
+      {/* @ts-expect-error no such alignment */}
+      <TableColumn align="center">Name</TableColumn>
+      {/* @ts-expect-error a DatePicker takes ISO strings, not Dates */}
+      <DatePicker label="Datum" value={new Date()} />
+      {/* @ts-expect-error a DatePicker needs a label, aria-label or aria-labelledby */}
+      <DatePicker value="2026-11-24" />
+      {/* @ts-expect-error onChange receives a string */}
+      <DatePicker label="Datum" onChange={(d: Date) => d} />
+      {/* @ts-expect-error a Tree needs aria-label or aria-labelledby */}
+      <Tree><TreeItem id="a" label="A" /></Tree>
+      {/* @ts-expect-error a TreeItem whose label is no string needs textValue */}
+      <Tree aria-label="X"><TreeItem id="a" label={<b>A</b>} /></Tree>
+      {/* @ts-expect-error a TreeItem needs an id */}
+      <Tree aria-label="X"><TreeItem label="A" /></Tree>
+    </I18nProvider>
+  );
+}
 
 // Part 6: feedback, with refs.
 const queueOptions: CreateToastQueueOptions = { maxVisibleToasts: 2 };

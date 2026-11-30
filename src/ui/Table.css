@@ -1,0 +1,148 @@
+/* Table (plan, part 7; A5 "Selection", "State rules", geometry): the table lies on `surface` and fills its
+   width; it draws no scroll container (a wide table goes into the app's scroll area). `--end` right-aligns
+   a column and its cells and sets `tabular-nums`, so numbers line up (only there: Inter's tabular forms
+   also widen the hyphen and the period of names and words).
+   Column headers: padding 8px 10px, `pklnx-footnote` type at weight 600, `text-secondary` on surface; a sorted
+   column and a sortable one under the pointer are `text`; the sorted column shows its chevron (up ascending,
+   down descending) in `text-secondary`. A `separator` hairline under the header row and between the rows.
+   Rows: cells padding 8px 10px (36px high at least, 44px on a touch screen), `pklnx-row` type in `text`. The
+   row under the pointer lies on `highlight`; a selected row on `accent-subtle` (text holds 4.5:1 on it over
+   surface), its text at weight 600, and its checkbox is checked (`accent` holds 3:1 on accent-subtle over
+   surface): the fill is below 3:1 against the table, so the weight and the checked box tell it apart.
+   The selection column is as narrow as its checkbox.
+   Keyboard focus draws the inset ring of rows (offset minus its width) on a row, a cell, a column header or
+   the empty table, on its own ground. A disabled row: pklnx-opacity-disabled. The empty state is
+   `text-secondary`, centred, 24px above and below. */
+.pklnx-table {
+  box-sizing: border-box;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--pklnx-surface);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-row-font-family);
+  font-size: var(--pklnx-row-font-size);
+  line-height: var(--pklnx-row-line-height);
+  font-weight: var(--pklnx-row-font-weight);
+  letter-spacing: var(--pklnx-row-letter-spacing);
+  outline: none;
+}
+.pklnx-table[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-table__column {
+  box-sizing: border-box;
+  padding: var(--pklnx-space-8) var(--pklnx-space-10);
+  border-bottom: 1px solid var(--pklnx-separator);
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  line-height: var(--pklnx-footnote-line-height);
+  font-weight: var(--pklnx-control-font-weight-label);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+  text-align: start;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-table__column[data-allows-sorting] {
+  cursor: pointer;
+}
+.pklnx-table__column[data-hovered] {
+  color: var(--pklnx-text);
+}
+.pklnx-table__column[data-sort-direction] {
+  color: var(--pklnx-text);
+}
+.pklnx-table__column[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-table__column-content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pklnx-space-4);
+  max-width: 100%;
+}
+.pklnx-table__column-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pklnx-table__sort {
+  display: inline-flex;
+  flex: none;
+  color: var(--pklnx-text-secondary);
+}
+.pklnx-table__sort > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+}
+.pklnx-table__column--end,
+.pklnx-table__cell--end {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.pklnx-table__column--end .pklnx-table__column-content {
+  flex-direction: row-reverse;
+}
+.pklnx-table__column--selection,
+.pklnx-table__cell--selection {
+  width: var(--pklnx-size-icon);
+  padding-right: 0;
+}
+.pklnx-table__row {
+  cursor: default;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-table__row[data-hovered]:not([data-selected]) {
+  background-color: var(--pklnx-highlight);
+}
+.pklnx-table__row[data-selected] {
+  background-color: var(--pklnx-accent-subtle);
+  font-weight: var(--pklnx-row-font-weight-selected);
+}
+.pklnx-table__row[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-table__row[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+.pklnx-table__cell {
+  box-sizing: border-box;
+  height: var(--pklnx-size-control);
+  padding: var(--pklnx-space-8) var(--pklnx-space-10);
+  border-bottom: 1px solid var(--pklnx-separator);
+  vertical-align: middle;
+  outline: none;
+}
+.pklnx-table__row:last-child > .pklnx-table__cell {
+  border-bottom: 0;
+}
+.pklnx-table__cell[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-table__empty {
+  display: block;
+  padding: var(--pklnx-space-24) var(--pklnx-space-10);
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  line-height: var(--pklnx-footnote-line-height);
+  font-weight: var(--pklnx-footnote-font-weight);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+  text-align: center;
+}
+
+/* Touch: every row is 44px high (Apple HIG touch target). */
+@media (pointer: coarse) {
+  .pklnx-table__cell {
+    height: var(--pklnx-size-control-l);
+  }
+}

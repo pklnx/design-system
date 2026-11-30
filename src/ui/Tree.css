@@ -1,0 +1,130 @@
+/* Tree (plan, part 7; A5 "Selection", "State rules", geometry): rows on `surface` (the folder column), as the
+   List's: 36px high at least, padding 8px 10px (11px 10px compact), gap 8px, radius-m, `pklnx-row` type in
+   `text`; a row of level n is indented by a further (n - 1) × 20px (`--pklnx-tree-level`, which the
+   component writes from React Aria's level). The chevron is a 20px button in `text-secondary`, pointing right,
+   turned down while the row is expanded; a row without children keeps its place empty, so the labels of one
+   level line up. The icon is `accent`, the count `text-secondary` (caption, tabular figures). The row under
+   the pointer lies on `highlight`; a selected row is `selected` with everything in it `on-selected` and the
+   label at weight 600 (secondary text and accent icons do not hold on `selected`; the fill is below 3:1
+   against the tree, the weight tells it apart too). Keyboard focus draws the inset ring of rows, `on-selected`
+   on a selected row (`focus` on `selected` is 2.95 in dark). Disabled: pklnx-opacity-disabled. The turn of the
+   chevron takes pklnx-duration-fast (0ms under reduced motion). */
+.pklnx-tree {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--pklnx-surface);
+  color: var(--pklnx-text);
+  outline: none;
+}
+.pklnx-tree[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-tree-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-8);
+  min-height: var(--pklnx-size-control);
+  padding: var(--pklnx-space-8) var(--pklnx-space-10);
+  padding-left: calc(var(--pklnx-space-10) + (var(--pklnx-tree-level) - 1) * var(--pklnx-space-20));
+  border-radius: var(--pklnx-radius-m);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-row-font-family);
+  font-size: var(--pklnx-row-font-size);
+  line-height: var(--pklnx-row-line-height);
+  font-weight: var(--pklnx-row-font-weight);
+  letter-spacing: var(--pklnx-row-letter-spacing);
+  cursor: default;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-tree-item__chevron,
+.pklnx-tree-item__spacer {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--pklnx-size-icon);
+  height: var(--pklnx-size-icon);
+}
+.pklnx-tree-item__chevron {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pklnx-radius-full);
+  background-color: transparent;
+  color: var(--pklnx-text-secondary);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-tree-item__chevron > .pklnx-icon {
+  width: var(--pklnx-size-icon-s);
+  height: var(--pklnx-size-icon-s);
+  transition: transform var(--pklnx-duration-fast) var(--pklnx-ease);
+}
+.pklnx-tree-item[data-expanded] .pklnx-tree-item__chevron > .pklnx-icon {
+  transform: rotate(90deg);
+}
+.pklnx-tree-item__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--pklnx-accent);
+}
+.pklnx-tree-item__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pklnx-tree-item__count {
+  flex: none;
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-caption-font-family);
+  font-size: var(--pklnx-caption-font-size);
+  line-height: var(--pklnx-caption-line-height);
+  font-weight: var(--pklnx-caption-font-weight);
+  letter-spacing: var(--pklnx-caption-letter-spacing);
+  font-variant-numeric: var(--pklnx-caption-font-variant-numeric);
+}
+.pklnx-tree-item[data-hovered]:not([data-selected]) {
+  background-color: var(--pklnx-highlight);
+}
+.pklnx-tree-item[data-selected] {
+  background-color: var(--pklnx-selected);
+  color: var(--pklnx-on-selected);
+  font-weight: var(--pklnx-row-font-weight-selected);
+}
+.pklnx-tree-item[data-selected] .pklnx-tree-item__icon,
+.pklnx-tree-item[data-selected] .pklnx-tree-item__count,
+.pklnx-tree-item[data-selected] .pklnx-tree-item__chevron {
+  color: var(--pklnx-on-selected);
+}
+.pklnx-tree-item[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-tree-item[data-selected][data-focus-visible] {
+  outline-color: var(--pklnx-on-selected);
+}
+.pklnx-tree-item[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+}
+
+@media (--pklnx-compact) {
+  .pklnx-tree-item {
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+}
+/* Touch: every row is 44px high (Apple HIG touch target). */
+@media (pointer: coarse) {
+  .pklnx-tree-item {
+    min-height: var(--pklnx-size-control-l);
+  }
+}

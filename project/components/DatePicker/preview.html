@@ -1,0 +1,26 @@
+<!-- @dsCard group="Data" height=520 subtitle="Date segments after the locale, the focused one on the accent; a calendar in the popover card; ISO strings in and out" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>DatePicker</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px 24px;padding:24px;align-items:start}.value{margin:6px 0 0;color:var(--pklnx-text-secondary);font:13px/1.45 var(--pklnx-font-sans)}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+function Due() {
+  var state = React.useState('2026-11-24');
+  return h('div', null,
+    h(P.DatePicker, { label: 'Fällig am', value: state[0], onChange: state[1], minValue: '2026-11-01', maxValue: '2026-12-31', isDateUnavailable: function (d) { return d === '2026-11-26'; }, defaultOpen: true }),
+    h('p', { className: 'value' }, 'Wert: ' + (state[0] === null ? 'kein Datum' : state[0]))
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'grid' },
+  h(Due),
+  h(P.DatePicker, { label: 'Geburtstag', description: 'TT.MM.JJJJ' }),
+  h(P.DatePicker, { label: 'Abreise', defaultValue: '2026-11-02', error: 'Das Datum liegt in der Vergangenheit.' }),
+  h(P.DatePicker, { label: 'Gesperrt', defaultValue: '2026-11-24', isDisabled: true })
+)));
+</script>
+</body>
+</html>

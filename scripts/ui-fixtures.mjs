@@ -199,7 +199,61 @@ export function fixtures(ui, h) {
     SkeletonShape: [
       () => de(h(ui.Skeleton, { shapes: [h(ui.SkeletonShape, { key: 'c', variant: 'circle' }), h(ui.SkeletonShape, { key: 'r', variant: 'rect', height: 120 }), h(ui.SkeletonShape, { key: 't', width: '50%' })] })),
     ],
+    // Data (part 7): the table (plain, sortable, with single and multiple selection, empty), the date picker
+    // (empty, with a date, invalid, open, without a visible label) and the tree (expanded, with a selection).
+    Table: [
+      () => table({}),
+      () => table({ selectionMode: 'multiple', defaultSelectedKeys: ['a'] }),
+      () => table({ selectionMode: 'single' }),
+      () => de(h(ui.Table, { 'aria-label': 'Leer' }, h(ui.TableHeader, null, h(ui.TableColumn, { isRowHeader: true }, 'Name')), h(ui.TableBody, null))),
+    ],
+    TableHeader: [
+      () => table({ selectionMode: 'multiple' }),
+    ],
+    TableColumn: [
+      () => table({ sortDescriptor: { column: 'size', direction: 'descending' } }),
+    ],
+    TableBody: [
+      () => de(h(ui.Table, { 'aria-label': 'Leer' }, h(ui.TableHeader, null, h(ui.TableColumn, { isRowHeader: true }, 'Name')), h(ui.TableBody, { renderEmptyState: () => 'Keine Dateien' }))),
+    ],
+    TableRow: [
+      () => table({ selectionMode: 'multiple', disabledKeys: ['b'] }),
+    ],
+    TableCell: [
+      () => table({}),
+    ],
+    DatePicker: [
+      () => de(h(ui.DatePicker, { label: 'Datum', description: 'TT.MM.JJJJ' })),
+      () => de(h(ui.DatePicker, { label: 'Fällig am', defaultValue: '2026-11-24', minValue: '2026-11-01', maxValue: '2026-12-31' })),
+      () => de(h(ui.DatePicker, { label: 'Datum', defaultValue: '2026-11-24', error: 'Das Datum liegt in der Vergangenheit.' })),
+      () => de(h(ui.DatePicker, { label: 'Datum', defaultValue: '2026-11-24', defaultOpen: true, isDateUnavailable: (d) => d === '2026-11-25' })),
+      () => h(ui.I18nProvider, { locale: 'en-US' }, h(ui.DatePicker, { 'aria-label': 'Due date', defaultOpen: true })),
+    ],
+    Tree: [
+      () => tree({}),
+      () => tree({ selectionMode: 'single', defaultSelectedKeys: ['receipts'] }),
+    ],
+    TreeItem: [
+      () => tree({ selectionMode: 'multiple', disabledKeys: ['news'] }),
+    ],
   };
+
+  function table(props) {
+    return de(h(ui.Table, { 'aria-label': 'Anhänge', ...props },
+      h(ui.TableHeader, null, h(ui.TableColumn, { id: 'name', isRowHeader: true, allowsSorting: true }, 'Name'), h(ui.TableColumn, { id: 'size', align: 'end', allowsSorting: true }, 'Größe'), h(ui.TableColumn, { id: 'date' }, 'Datum')),
+      h(ui.TableBody, null,
+        h(ui.TableRow, { id: 'a' }, h(ui.TableCell, null, 'Rechnung.pdf'), h(ui.TableCell, { align: 'end' }, '1,2 MB'), h(ui.TableCell, null, '24.11.2026')),
+        h(ui.TableRow, { id: 'b' }, h(ui.TableCell, null, 'Foto.jpg'), h(ui.TableCell, { align: 'end' }, '3,4 MB'), h(ui.TableCell, null, '23.11.2026')))));
+  }
+  function tree(props) {
+    return de(h(ui.Tree, { 'aria-label': 'Ordner', defaultExpandedKeys: ['inbox'], ...props },
+      h(ui.TreeItem, { id: 'inbox', label: 'Posteingang', icon: h(ui.InboxIcon), count: 12 },
+        h(ui.TreeItem, { id: 'receipts', label: 'Belege', icon: h(ui.FolderIcon), count: '38' }),
+        h(ui.TreeItem, { id: 'news', label: 'Newsletter', icon: h(ui.FolderIcon) })),
+      h(ui.TreeItem, { id: 'archive', label: 'Archiv', icon: h(ui.ArchiveIcon) },
+        h(ui.TreeItem, { id: '2025', label: '2025' })),
+      h(ui.TreeItem, { id: 'sent', textValue: 'Gesendet', label: h('span', null, 'Gesendet'), icon: h(ui.SendIcon) })));
+  }
 
   function de(el) {
     return h(ui.I18nProvider, { locale: 'de-DE' }, el);
@@ -354,5 +408,34 @@ export function isolated(h, aria, { createToastQueue }) {
     Skeleton: { root: 'pklnx-skeleton', fixtures: [(C) => next(h(C, { shapes: h('span', null, 'Platzhalter') })), (C) => h(C, { isLoading: false }, own())] },
     // A group of lines (lines > 1) is drawn as .pklnx-skeleton-lines; the fixtures of ui-a11y render it.
     SkeletonShape: { root: 'pklnx-skeleton-shape', fixtures: [(C) => next(h(C, { variant: 'circle' })), (C) => next(h(C, { width: '50%' }))] },
+    // Part 7. The rows of a bare React Aria table, grid list or tree are its pressables; without a selection the
+    // table parts draw no Checkbox; the date picker always draws its calendar icon; a tree row without children
+    // draws no chevron.
+    Table: { root: 'pklnx-table', fixtures: [(C) => next(h(C, { 'aria-label': 'Anhänge' }, ariaTableParts(aria, h)))] },
+    TableHeader: { root: 'pklnx-table__header', elementless: 'a collection section: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(ariaTable(aria, h, { header: (cols) => h(C, null, cols) }))] },
+    TableColumn: { root: 'pklnx-table__column', elementless: 'a collection item: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(ariaTable(aria, h, { column: C }))] },
+    TableBody: { root: 'pklnx-table__body', elementless: 'a collection section: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(ariaTable(aria, h, { body: (rows) => h(C, null, rows) }))] },
+    TableRow: { root: 'pklnx-table__row', elementless: 'a collection item: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(ariaTable(aria, h, { row: C }))] },
+    TableCell: { root: 'pklnx-table__cell', elementless: 'a collection item: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(ariaTable(aria, h, { cell: C }))] },
+    DatePicker: { root: 'pklnx-date-picker', inside: ['pklnx-icon'], fixtures: [(C) => next(h(C, { label: 'Datum', defaultValue: '2026-11-24' }))] },
+    Tree: { root: 'pklnx-tree', fixtures: [(C) => next(h(C, { 'aria-label': 'Ordner', selectionMode: 'single' }, h(aria.TreeItem, { id: 'a', textValue: 'Archiv' }, h(aria.TreeItemContent, null, 'Archiv')), h(aria.TreeItem, { id: 'b', textValue: 'Belege' }, h(aria.TreeItemContent, null, 'Belege'))))] },
+    TreeItem: { root: 'pklnx-tree-item', elementless: 'a collection item: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(h(aria.Tree, { 'aria-label': 'Ordner', selectionMode: 'single' }, h(C, { id: 'a', label: 'Archiv', count: 3 }), h(C, { id: 'b', label: 'Belege' })))] },
   };
+}
+
+// A bare React Aria table (selectable, so its rows are pressables) with one library part in place of React
+// Aria's own: `header` and `body` wrap the columns and the rows, `column`, `row` and `cell` replace them.
+function ariaTable(aria, h, { header, column = aria.Column, body, row = aria.Row, cell = aria.Cell }) {
+  const cols = [h(column, { key: 'n', id: 'n', isRowHeader: true }, 'Name'), h(column, { key: 's', id: 's' }, 'Größe')];
+  const rows = ['a', 'b'].map((id) => h(row, { key: id, id }, h(cell, null, id === 'a' ? 'Rechnung.pdf' : 'Foto.jpg'), h(cell, null, '1 MB')));
+  return h(aria.Table, { 'aria-label': 'Anhänge', selectionMode: 'single', selectionBehavior: 'replace' },
+    header ? header(cols) : h(aria.TableHeader, null, cols),
+    body ? body(rows) : h(aria.TableBody, null, rows));
+}
+// The header and the body of a bare React Aria table, for the library Table around them.
+function ariaTableParts(aria, h) {
+  return [
+    h(aria.TableHeader, { key: 'h' }, h(aria.Column, { id: 'n', isRowHeader: true }, 'Name')),
+    h(aria.TableBody, { key: 'b' }, h(aria.Row, { id: 'a' }, h(aria.Cell, null, 'Rechnung.pdf'))),
+  ];
 }

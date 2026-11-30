@@ -13,22 +13,22 @@ import {
 } from './check-pack.mjs';
 
 // Captured with npm: `npm pack --dry-run --json --ignore-scripts` of this package (npm 10.9.9, with
-// the foundation files and the component library ui/ of #4, parts 1 to 6, NOTICE of pklnx/design-system-legacy#135 and without theme/vitepress.css since pklnx/design-system-legacy#136), and of the package.json before it had a
+// the foundation files and the component library ui/ of #4, parts 1 to 7, NOTICE of pklnx/design-system-legacy#135 and without theme/vitepress.css since pklnx/design-system-legacy#136), and of the package.json before it had a
 // `files` list (brand assets, scripts, src; npm 10.9.4).
 const sample = readFileSync(new URL('./fixtures/pack-dry-run.json', import.meta.url), 'utf8');
 const sampleWithoutFiles = readFileSync(new URL('./fixtures/pack-dry-run-without-files.json', import.meta.url), 'utf8');
 const pkg = {
   name: '@pklnx/design-system', scripts: { build: 'node scripts/build.mjs', test: 'node --test' },
-  dependencies: { 'react-aria-components': '1.22.1' },
+  dependencies: { '@internationalized/date': '3.12.4', 'react-aria-components': '1.22.1' },
   peerDependencies: { react: '^18.3.0 || ^19.0.0', 'react-dom': '^18.3.0 || ^19.0.0' },
   peerDependenciesMeta: { react: { optional: true }, 'react-dom': { optional: true } },
 };
 
 const packText = (paths) => JSON.stringify([{ name: '@pklnx/design-system', files: paths.map((path) => ({ path, size: 1, mode: 420 })) }]);
 
-test('the captured npm pack sample parses to the 58 expected files', () => {
+test('the captured npm pack sample parses to the 61 expected files', () => {
   const files = parsePackOutput(sample);
-  assert.equal(files.length, 58);
+  assert.equal(files.length, 61);
   assert.deepEqual([...files].sort(), [...EXPECTED_FILES].sort());
   assert.deepEqual(checkPack(sample, pkg), []);
 });
@@ -165,30 +165,61 @@ test('the component library ui/ is expected in the tarball and exported', () => 
   assert.equal(repoPkg.license, 'SEE LICENSE IN LICENSE');
 });
 
-test('checkDependencies: the repository package.json has exactly react-aria-components at an exact version and the optional React peers', () => {
-  assert.deepEqual(ALLOWED_DEPENDENCIES, ['react-aria-components']);
+test('checkDependencies: the repository package.json has exactly @internationalized/date and react-aria-components, each at an exact version, and the optional React peers', () => {
+  assert.deepEqual(ALLOWED_DEPENDENCIES, ['@internationalized/date', 'react-aria-components']);
   assert.deepEqual(checkDependencies(repoPkg), []);
-  assert.deepEqual(Object.keys(repoPkg.dependencies), ['react-aria-components']);
-  assert.match(repoPkg.dependencies['react-aria-components'], /^\d+\.\d+\.\d+$/);
+  assert.deepEqual(Object.keys(repoPkg.dependencies), ['@internationalized/date', 'react-aria-components']);
+  for (const name of ALLOWED_DEPENDENCIES) assert.match(repoPkg.dependencies[name], /^\d+\.\d+\.\d+$/, name);
   assert.deepEqual(checkPack(sample, repoPkg), []);
+});
+
+// Part 7 of #4: the DatePicker converts ISO strings with parseDate of @internationalized/date, which React Aria
+// depends on too. The package names it at the version React Aria resolves, so the lockfile (what this repository
+// and a consumer's fresh install resolve) holds exactly one copy: two copies would give the DatePicker other
+// CalendarDate objects than React Aria's.
+function dateLibraryProblems(lock, pkg) {
+  const problems = [];
+  const copies = Object.entries(lock.packages ?? {}).filter(([p]) => /(^|\/)node_modules\/@internationalized\/date$/.test(p));
+  if (copies.length !== 1) problems.push(`package-lock.json holds ${copies.length} copies of @internationalized/date: ${copies.map(([p, e]) => `${p}@${e.version}`).join(', ')}`);
+  const want = pkg.dependencies?.['@internationalized/date'];
+  for (const [p, e] of copies) if (e.version !== want) problems.push(`${p} is ${e.version}, package.json names ${want}`);
+  if (lock.packages?.['']?.dependencies?.['@internationalized/date'] !== want) problems.push('package-lock.json: the root does not name @internationalized/date as package.json does');
+  return problems;
+}
+
+test('checkDependencies: package-lock.json holds one copy of @internationalized/date, at the version package.json names (React Aria resolves the same)', () => {
+  const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  assert.deepEqual(dateLibraryProblems(lock, repoPkg), []);
+  assert.equal(repoPkg.dependencies['@internationalized/date'], '3.12.4');
+  // React Aria's packages ask for a range that this version satisfies (they share the one copy).
+  const ranges = Object.entries(lock.packages).filter(([p]) => p !== '').map(([, e]) => e.dependencies?.['@internationalized/date']).filter(Boolean);
+  assert.ok(ranges.length >= 2 && ranges.every((r) => r === '^3.12.4'), `the ranges of the packages that need it: ${[...new Set(ranges)].join(', ')}`);
+  // The check itself: a second copy nested under a package, and a version that differs, fail.
+  const nested = structuredClone(lock);
+  nested.packages['node_modules/react-aria/node_modules/@internationalized/date'] = { version: '3.13.0' };
+  assert.equal(dateLibraryProblems(nested, repoPkg).length, 2);
+  assert.match(dateLibraryProblems(lock, { dependencies: { '@internationalized/date': '3.12.5' } }).join('\n'), /is 3\.12\.4, package\.json names 3\.12\.5/);
 });
 
 test('checkDependencies: a range, a tag, a URL, another package, a missing dependency or a required React peer fail', () => {
   const withDeps = (dependencies, extra = {}) => ({ ...pkg, dependencies, ...extra });
+  const both = (rac, date = '3.12.4') => ({ '@internationalized/date': date, 'react-aria-components': rac });
   for (const v of ['^1.22.1', '~1.22.1', '1.22', '1.x', '*', 'latest', '>=1.22.1', 'github:adobe/react-spectrum', 'https://example.test/rac.tgz', 'file:../rac', '', 1.22]) {
-    assert.deepEqual(checkDependencies(withDeps({ 'react-aria-components': v })), [`package.json: dependency "react-aria-components" is "${v}", not an exact version`], `version ${v}`);
+    assert.deepEqual(checkDependencies(withDeps(both(v))), [`package.json: dependency "react-aria-components" is "${v}", not an exact version`], `version ${v}`);
+    assert.deepEqual(checkDependencies(withDeps(both('1.22.1', v))), [`package.json: dependency "@internationalized/date" is "${v}", not an exact version`], `@internationalized/date ${v}`);
   }
-  assert.deepEqual(checkDependencies(withDeps({ 'react-aria-components': '1.23.0' })), [], 'another exact version passes (Dependabot)');
-  assert.deepEqual(checkDependencies(withDeps({ 'react-aria-components': '1.23.0-nightly.1' })), [], 'an exact prerelease passes');
-  assert.deepEqual(checkDependencies(withDeps({ 'react-aria-components': '1.22.1', lodash: '4.17.21' })), ['package.json depends on "lodash", which is not allowed']);
-  assert.deepEqual(checkDependencies(withDeps({})), ['package.json: the dependency "react-aria-components" is missing']);
-  assert.deepEqual(checkDependencies(withDeps(undefined)), ['package.json: the dependency "react-aria-components" is missing']);
+  assert.deepEqual(checkDependencies(withDeps(both('1.23.0', '3.13.0'))), [], 'other exact versions pass (Dependabot)');
+  assert.deepEqual(checkDependencies(withDeps(both('1.23.0-nightly.1'))), [], 'an exact prerelease passes');
+  assert.deepEqual(checkDependencies(withDeps({ ...both('1.22.1'), lodash: '4.17.21' })), ['package.json depends on "lodash", which is not allowed']);
+  assert.deepEqual(checkDependencies(withDeps({ 'react-aria-components': '1.22.1' })), ['package.json: the dependency "@internationalized/date" is missing']);
+  assert.deepEqual(checkDependencies(withDeps({})), ['package.json: the dependency "@internationalized/date" is missing', 'package.json: the dependency "react-aria-components" is missing']);
+  assert.deepEqual(checkDependencies(withDeps(undefined)), ['package.json: the dependency "@internationalized/date" is missing', 'package.json: the dependency "react-aria-components" is missing']);
   assert.deepEqual(checkDependencies({ ...pkg, peerDependenciesMeta: { react: { optional: true } } }), ['package.json: the peer dependency "react-dom" is not optional']);
   assert.deepEqual(checkDependencies({ ...pkg, peerDependencies: { react: '^18.3.0 || ^19.0.0' } }), ['package.json: the peer dependency "react-dom" is missing']);
   for (const field of ['optionalDependencies', 'bundleDependencies', 'bundledDependencies']) {
     assert.deepEqual(checkDependencies({ ...pkg, [field]: {} }), [`package.json has ${field}`]);
   }
   // checkPack runs it.
-  assert.deepEqual(checkPack(sample, withDeps({ 'react-aria-components': '^1.22.1' })), ['package.json: dependency "react-aria-components" is "^1.22.1", not an exact version']);
+  assert.deepEqual(checkPack(sample, withDeps(both('^1.22.1'))), ['package.json: dependency "react-aria-components" is "^1.22.1", not an exact version']);
   assert.ok(checkPack('nonsense', withDeps({})).includes('package.json: the dependency "react-aria-components" is missing'), 'also when the pack output does not parse');
 });

@@ -174,9 +174,9 @@ test('foundation.json names palette colours by reference only, never by a hex of
   assert.deepEqual(source.colors.accent, { light: { fit: 'step:60' }, dark: { fit: 'step:40' } });
 });
 
-test('every FOUNDATION_PAIRS pair holds in both themes: 150 checks', () => {
+test('every FOUNDATION_PAIRS pair holds in both themes: 152 checks', () => {
   const report = foundationReport(resolved);
-  assert.equal(report.length, 150);
+  assert.equal(report.length, 152);
   const failing = report.filter((e) => !e.ok);
   assert.deepEqual(failing.map((e) => `${e.theme} ${e.fg}/${e.ground} ${e.ratio} < ${e.min}`), []);
   // Independently of foundationReport: the ratio of each pair from the resolved colours.
@@ -193,6 +193,9 @@ test('every FOUNDATION_PAIRS pair holds in both themes: 150 checks', () => {
   // The search field in the AppHeader (part 5): its boundary on the translucent header over the ground.
   assert.equal(ratio('light', 'control-border', 'header@ground'), 3.38);
   assert.equal(ratio('dark', 'control-border', 'header@ground'), 3.88);
+  // The focused date segment and calendar button of the DatePicker (part 7): the accent fill on the field.
+  assert.equal(ratio('light', 'accent', 'field'), 7.41);
+  assert.equal(ratio('dark', 'accent', 'field'), 6.79);
 });
 
 test('every colour token is in a pair or in the exempt list with its reason, and no exempt token is in a pair', () => {

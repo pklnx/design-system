@@ -40,6 +40,7 @@ export const EXPECTED_FILES = [
   'ui/Button.js',
   'ui/Card.js',
   'ui/Checkbox.js',
+  'ui/DatePicker.js',
   'ui/Dialog.js',
   'ui/List.js',
   'ui/Menu.js',
@@ -54,10 +55,12 @@ export const EXPECTED_FILES = [
   'ui/Skeleton.js',
   'ui/Spinner.js',
   'ui/Switch.js',
+  'ui/Table.js',
   'ui/Tabs.js',
   'ui/Tag.js',
   'ui/TextField.js',
   'ui/Toast.js',
+  'ui/Tree.js',
   'ui/colorScheme.js',
   'ui/icons.js',
   'ui/index.d.ts',
@@ -78,7 +81,7 @@ export const EXPECTED_FILES = [
 // passes check-pack, and the CSP tests (scripts/ui-csp.test.mjs) fail when a bump changes those
 // internals. React and React DOM are optional peers here; React Aria Components declares them as required
 // peers, so npm still installs them for a consumer that only uses the CSS (README, "Package").
-export const ALLOWED_DEPENDENCIES = ['react-aria-components'];
+export const ALLOWED_DEPENDENCIES = ['@internationalized/date', 'react-aria-components'];
 export const OPTIONAL_PEERS = ['react', 'react-dom'];
 const EXACT = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 

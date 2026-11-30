@@ -299,8 +299,8 @@ test('ui/: exactly the files check-pack expects, one module per source of src/ui
   }
 });
 
-test('ui/: the only bare imports are react, react/jsx-runtime, react-dom and react-aria-components; relative imports carry .js and resolve', () => {
-  assert.deepEqual(UI_BARE_IMPORTS, ['react', 'react/jsx-runtime', 'react-dom', 'react-aria-components']);
+test('ui/: the only bare imports are react, react/jsx-runtime, react-dom, react-aria-components and @internationalized/date (part 7); relative imports carry .js and resolve', () => {
+  assert.deepEqual(UI_BARE_IMPORTS, ['react', 'react/jsx-runtime', 'react-dom', 'react-aria-components', '@internationalized/date']);
   const seen = new Set();
   for (const f of walk('ui').filter((x) => x.endsWith('.js'))) {
     const code = read(f);
@@ -310,9 +310,9 @@ test('ui/: the only bare imports are react, react/jsx-runtime, react-dom and rea
       else seen.add(s);
     }
   }
-  assert.deepEqual([...seen].sort(), ['react', 'react-aria-components', 'react/jsx-runtime']);
+  assert.deepEqual([...seen].sort(), ['@internationalized/date', 'react', 'react-aria-components', 'react/jsx-runtime']);
   // The checker itself.
-  assert.deepEqual(importProblems('import { x } from "lodash";\nexport * from "./a";\nimport("./b.js");', 'f'), ['f: import of lodash (allowed: react, react/jsx-runtime, react-dom, react-aria-components)', 'f: relative import without .js: ./a']);
+  assert.deepEqual(importProblems('import { x } from "lodash";\nexport * from "./a";\nimport("./b.js");', 'f'), ['f: import of lodash (allowed: react, react/jsx-runtime, react-dom, react-aria-components, @internationalized/date)', 'f: relative import without .js: ./a']);
   assert.deepEqual(importsOf('import a from "./a.js";\nexport { b } from \'./b.js\';\nimport "./c.js";\nconst d = import("./d.js");'), ['./a.js', './b.js', './c.js', './d.js']);
 });
 
@@ -323,7 +323,7 @@ test('ui/: every forwardRef and memo call carries /* @__PURE__ */, so bundlers d
     calls += [...code.matchAll(/\/\* @__PURE__ \*\/ forwardRef\(/g)].length;
     assert.deepEqual(purityProblems(code, f), [], f);
   }
-  assert.equal(calls, 36, 'PopoverSurface, Popover, Menu, MenuItem, MenuSection, MenuSeparator, Dialog; TextField, SearchField, Select, SelectItem, Checkbox, RadioGroup, Radio, Switch; List, ListSection, ListItem, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader; TagGroup, Tag, Notification, ToastRegion, ProgressBar, Spinner, Skeleton, SkeletonShape');
+  assert.equal(calls, 45, 'PopoverSurface, Popover, Menu, MenuItem, MenuSection, MenuSeparator, Dialog; TextField, SearchField, Select, SelectItem, Checkbox, RadioGroup, Radio, Switch; List, ListSection, ListItem, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader; TagGroup, Tag, Notification, ToastRegion, ProgressBar, Spinner, Skeleton, SkeletonShape; Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, DatePicker, Tree, TreeItem');
   // The checker itself: esbuild's two spellings pass, a bare call, React.memo and a second call on one line fail.
   assert.deepEqual(purityProblems('const A = /* @__PURE__ */ forwardRef(f);\nconst B = /*#__PURE__*/ memo(g);\nconst C = useMemo(h);', 'f'), []);
   assert.deepEqual(purityProblems('const A = forwardRef(f);\nconst B = React.memo(g); const C = /* @__PURE__ */ memo(h), D = memo (i);', 'f'), [

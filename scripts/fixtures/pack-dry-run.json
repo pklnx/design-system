@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.3.0",
     "name": "@pklnx/design-system",
     "version": "0.3.0",
-    "size": 582529,
-    "unpackedSize": 873696,
-    "shasum": "46a034a606325b275f22b3d71f363497de17c30e",
-    "integrity": "sha512-ZWVvRO/tVm0eUZvExbZyqP76vXPU+3JOsR1ofrFmLnu6XVxRvZ5HDiOuczfR3ejeMFHOM6kU5TvAEHiEHmNrcg==",
+    "size": 588707,
+    "unpackedSize": 909641,
+    "shasum": "e8b7aa19ebb17a14d3d610d311da36729f91995e",
+    "integrity": "sha512-1yBgdEcsYD0FBUryL95MB9oj5pnl5t4/yT+AwkOANeGqhztWsFCoHolG8Pf33j1im4QrQe2UJxBkkKMRFgoRIw==",
     "filename": "pklnx-design-system-0.3.0.tgz",
     "files": [
       {
@@ -21,7 +21,7 @@
       },
       {
         "path": "README.md",
-        "size": 76394,
+        "size": 80940,
         "mode": 420
       },
       {
@@ -31,7 +31,7 @@
       },
       {
         "path": "package.json",
-        "size": 2813,
+        "size": 2854,
         "mode": 420
       },
       {
@@ -155,6 +155,11 @@
         "mode": 420
       },
       {
+        "path": "ui/DatePicker.js",
+        "size": 3892,
+        "mode": 420
+      },
+      {
         "path": "ui/Dialog.js",
         "size": 4272,
         "mode": 420
@@ -166,12 +171,12 @@
       },
       {
         "path": "ui/index.d.ts",
-        "size": 40232,
+        "size": 47524,
         "mode": 420
       },
       {
         "path": "ui/index.js",
-        "size": 2127,
+        "size": 2422,
         "mode": 420
       },
       {
@@ -226,7 +231,7 @@
       },
       {
         "path": "ui/pklnx-ui.css",
-        "size": 52668,
+        "size": 65964,
         "mode": 420
       },
       {
@@ -271,12 +276,17 @@
       },
       {
         "path": "ui/strings.js",
-        "size": 1002,
+        "size": 1059,
         "mode": 420
       },
       {
         "path": "ui/Switch.js",
         "size": 1166,
+        "mode": 420
+      },
+      {
+        "path": "ui/Table.js",
+        "size": 4144,
         "mode": 420
       },
       {
@@ -298,9 +308,14 @@
         "path": "ui/Toast.js",
         "size": 2823,
         "mode": 420
+      },
+      {
+        "path": "ui/Tree.js",
+        "size": 2382,
+        "mode": 420
       }
     ],
-    "entryCount": 58,
+    "entryCount": 61,
     "bundled": []
   }
 ]

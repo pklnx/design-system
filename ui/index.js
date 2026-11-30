@@ -24,6 +24,9 @@ import { ToastRegion, createToastQueue } from "./Toast.js";
 import { ProgressBar } from "./ProgressBar.js";
 import { Spinner } from "./Spinner.js";
 import { Skeleton, SkeletonShape } from "./Skeleton.js";
+import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "./Table.js";
+import { DatePicker } from "./DatePicker.js";
+import { Tree, TreeItem } from "./Tree.js";
 import { setColorScheme, useColorScheme } from "./colorScheme.js";
 export * from "./icons.js";
 import { I18nProvider } from "react-aria-components";
@@ -35,6 +38,7 @@ export {
   Button,
   Card,
   Checkbox,
+  DatePicker,
   Dialog,
   DialogTrigger,
   I18nProvider,
@@ -65,11 +69,19 @@ export {
   Tab,
   TabList,
   TabPanel,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
   Tabs,
   Tag,
   TagGroup,
   TextField,
   ToastRegion,
+  Tree,
+  TreeItem,
   createToastQueue,
   setColorScheme,
   useColorScheme

@@ -5,8 +5,8 @@
 import { useLocale } from 'react-aria-components';
 
 export const STRINGS = {
-  de: { appearance: 'Darstellung', system: 'System', light: 'Hell', dark: 'Dunkel', close: 'Schließen', openNavigation: 'Navigation öffnen', accounts: 'Konten', allAccounts: 'Alle Konten', addAccount: 'Konto hinzufügen', loading: 'Wird geladen', info: 'Hinweis', success: 'Erfolg', warning: 'Warnung', danger: 'Fehler' },
-  en: { appearance: 'Appearance', system: 'System', light: 'Light', dark: 'Dark', close: 'Close', openNavigation: 'Open navigation', accounts: 'Accounts', allAccounts: 'All accounts', addAccount: 'Add account', loading: 'Loading', info: 'Info', success: 'Success', warning: 'Warning', danger: 'Error' },
+  de: { appearance: 'Darstellung', system: 'System', light: 'Hell', dark: 'Dunkel', close: 'Schließen', openNavigation: 'Navigation öffnen', accounts: 'Konten', allAccounts: 'Alle Konten', addAccount: 'Konto hinzufügen', loading: 'Wird geladen', info: 'Hinweis', success: 'Erfolg', warning: 'Warnung', danger: 'Fehler', noEntries: 'Keine Einträge' },
+  en: { appearance: 'Appearance', system: 'System', light: 'Light', dark: 'Dark', close: 'Close', openNavigation: 'Open navigation', accounts: 'Accounts', allAccounts: 'All accounts', addAccount: 'Add account', loading: 'Loading', info: 'Info', success: 'Success', warning: 'Warning', danger: 'Error', noEntries: 'No entries' },
 };
 
 export const languageOf = (locale) => (/^de(-|$)/i.test(locale || '') ? 'de' : 'en');

@@ -458,6 +458,99 @@ export declare function Skeleton(props: SkeletonProps & React.RefAttributes<HTML
 export interface SkeletonShapeProps { variant?: 'text' | 'circle' | 'rect'; width?: number | string; height?: number | string; lines?: number; className?: string; }
 export declare function SkeletonShape(props: SkeletonShapeProps & React.RefAttributes<HTMLSpanElement>): React.ReactElement;
 
+/** The sorted column and its direction (React Aria). */
+export interface SortDescriptor { column: Key; direction: 'ascending' | 'descending'; }
+/** Table: column headers, sortable columns (`aria-sort`), rows with an optional selection (a checkbox per row, the selected row on `accent-subtle` at weight 600), an empty state; every cell `tabular-nums` (React Aria Table). Needs `aria-label` or `aria-labelledby`, and one TableColumn with `isRowHeader`. It draws no scroll container. The ref reaches the `<table>`. */
+export type TableProps = {
+  children: React.ReactNode;
+  selectionMode?: 'none' | 'single' | 'multiple';
+  selectedKeys?: 'all' | Iterable<Key>;
+  defaultSelectedKeys?: 'all' | Iterable<Key>;
+  onSelectionChange?: (keys: Selection) => void;
+  disallowEmptySelection?: boolean;
+  disabledKeys?: Iterable<Key>;
+  /** The sorted column (controlled); the app sorts the rows. */
+  sortDescriptor?: SortDescriptor;
+  onSortChange?: (descriptor: SortDescriptor) => void;
+  /** Enter or a press on a row (when it does not select). */
+  onRowAction?: (key: Key) => void;
+  id?: string;
+  className?: string;
+} & ({ 'aria-label': string; 'aria-labelledby'?: string } | { 'aria-label'?: string; 'aria-labelledby': string });
+export declare function Table(props: TableProps & React.RefAttributes<HTMLTableElement>): React.ReactElement;
+
+/** TableHeader: the TableColumns; with a selection it adds the first column with the "select all" checkbox (`multiple`). `columns` with a function as children renders them from data. */
+export type TableHeaderProps<T extends object = object> = { className?: string } & ({ children: React.ReactNode; columns?: undefined } | { columns: Iterable<T>; children: (column: T) => React.ReactElement });
+export declare function TableHeader<T extends object = object>(props: TableHeaderProps<T> & React.RefAttributes<HTMLTableSectionElement>): React.ReactElement;
+
+/** TableColumn: a column header. `isRowHeader` on the column whose cells name the rows; `allowsSorting` makes it sortable (a press or Enter; the sorted one shows a chevron); `align="end"` right-aligns it and its cells set the same. */
+export interface TableColumnProps { children: React.ReactNode; id?: Key; isRowHeader?: boolean; allowsSorting?: boolean; align?: 'start' | 'end'; textValue?: string; width?: number | string; className?: string; }
+export declare function TableColumn(props: TableColumnProps & React.RefAttributes<HTMLTableCellElement>): React.ReactElement;
+
+/** TableBody: the TableRows; without rows it shows `renderEmptyState()`, else `emptyLabel`, else "Keine Einträge" / "No entries". `items` with a function as children renders the rows from data. */
+export type TableBodyProps<T extends object = object> = { renderEmptyState?: () => React.ReactNode; emptyLabel?: React.ReactNode; className?: string } & ({ children?: React.ReactNode; items?: undefined } | { items: Iterable<T>; children: (item: T) => React.ReactElement });
+export declare function TableBody<T extends object = object>(props: TableBodyProps<T> & React.RefAttributes<HTMLTableSectionElement>): React.ReactElement;
+
+/** TableRow: a row of TableCells, one per column; with a selection it adds the checkbox cell first. `id` identifies it for the selection; `textValue` names it for typeahead. */
+export interface TableRowProps { id: Key; children: React.ReactNode; textValue?: string; isDisabled?: boolean; onAction?: () => void; href?: string; className?: string; }
+export declare function TableRow(props: TableRowProps & React.RefAttributes<HTMLTableRowElement>): React.ReactElement;
+
+/** TableCell: one cell; `align="end"` as its column. */
+export interface TableCellProps { children?: React.ReactNode; align?: 'start' | 'end'; textValue?: string; colSpan?: number; className?: string; }
+export declare function TableCell(props: TableCellProps & React.RefAttributes<HTMLTableCellElement>): React.ReactElement;
+
+/** An ISO date, `'2026-11-24'`. */
+export type IsoDate = string;
+/** The props of DatePicker without its name. Every date is an ISO date string; a string that is no ISO date throws a RangeError. */
+export interface DatePickerBaseProps extends FieldBaseProps {
+  /** The chosen date (controlled); null or '' for none. */
+  value?: IsoDate | null;
+  defaultValue?: IsoDate | null;
+  /** The chosen date as an ISO string, or null when the field was cleared. */
+  onChange?: (value: IsoDate | null) => void;
+  minValue?: IsoDate | null;
+  maxValue?: IsoDate | null;
+  /** The date the empty segments and the calendar start from (default today). */
+  placeholderValue?: IsoDate | null;
+  /** Days that cannot be chosen (struck through in the calendar). */
+  isDateUnavailable?: (date: IsoDate) => boolean;
+  /** The first day of the week in the calendar; default after the locale. */
+  firstDayOfWeek?: 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
+  isReadOnly?: boolean;
+  isOpen?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+}
+/** DatePicker: a date field (day, month and year segments after the locale) with a calendar in the popover card (a modal overlay); takes and returns ISO date strings. Needs `label`, `aria-label` or `aria-labelledby`. The ref reaches the root element. */
+export type DatePickerProps = DatePickerBaseProps & FieldLabelProps;
+export declare function DatePicker(props: DatePickerProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** Tree: TreeItems in levels that expand and collapse, with an optional selection (React Aria Tree), for the folder tree. Needs `aria-label` or `aria-labelledby`. The ref reaches the tree element. */
+export type TreeProps = {
+  children: React.ReactNode;
+  selectionMode?: 'none' | 'single' | 'multiple';
+  /** `toggle` (default): a press adds or removes a row; `replace`: a press or an arrow key replaces the selection. */
+  selectionBehavior?: 'toggle' | 'replace';
+  selectedKeys?: 'all' | Iterable<Key>;
+  defaultSelectedKeys?: 'all' | Iterable<Key>;
+  onSelectionChange?: (keys: Selection) => void;
+  disallowEmptySelection?: boolean;
+  disabledKeys?: Iterable<Key>;
+  /** The expanded rows (controlled). */
+  expandedKeys?: Iterable<Key>;
+  defaultExpandedKeys?: Iterable<Key>;
+  onExpandedChange?: (keys: Set<Key>) => void;
+  /** Enter or a press on a row (when it does not select). */
+  onAction?: (key: Key) => void;
+  id?: string;
+  className?: string;
+} & ({ 'aria-label': string; 'aria-labelledby'?: string } | { 'aria-label'?: string; 'aria-labelledby': string });
+export declare function Tree(props: TreeProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** TreeItem: a row with its label, an optional icon and count; its children are the TreeItems of the next level (it then carries the chevron). A count joins the row's name; `textValue` names a row whose label is not a string. The ref reaches the row element. */
+export type TreeItemProps = { id: Key; children?: React.ReactNode; icon?: React.ReactNode; count?: React.ReactNode; isDisabled?: boolean; onAction?: () => void; href?: string; className?: string; style?: React.CSSProperties } & ({ label: string; textValue?: string } | { label: React.ReactNode; textValue: string });
+export declare function TreeItem(props: TreeItemProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
 /** React Aria's I18nProvider: sets the locale of the components below it (built-in strings and React Aria's own). Without it they follow navigator.language. */
 export interface I18nProviderProps { locale?: string; children: React.ReactNode; }
 export declare function I18nProvider(props: I18nProviderProps): React.ReactElement;
