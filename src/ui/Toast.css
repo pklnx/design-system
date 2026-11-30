@@ -6,7 +6,8 @@
    info, `success`, `warning`, `danger`; 4.5:1 on surface-raised, FOUNDATION_PAIRS), an optional title
    (`text`, weight 600) and the description (`text`). The close button is a plain Button; it reaches 6px into
    the padding, and its outside ring stays on the toast. Keyboard focus on a toast draws the inset ring of
-   rows on its own `surface-raised`. A toast fades and rises in (duration-base; 0ms under reduced motion,
+   rows on its own `surface-raised`; keyboard focus on the region itself (F6) draws that ring on every toast
+   (the region has no ground of its own: what lies behind it is unknown). A toast fades and rises in (duration-base; 0ms under reduced motion,
    theme/pklnx.css). */
 .pklnx-toast-region {
   position: fixed;
@@ -43,7 +44,8 @@
     transform: translateY(8px);
   }
 }
-.pklnx-toast[data-focus-visible] {
+.pklnx-toast[data-focus-visible],
+.pklnx-toast-region[data-focus-visible] .pklnx-toast {
   outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
   outline-offset: calc(-1 * var(--pklnx-focus-width));
 }

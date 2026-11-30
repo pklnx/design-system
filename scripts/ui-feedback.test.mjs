@@ -93,6 +93,21 @@ test('TagGroup: with onRemove, Delete and Backspace remove the focused tag, and 
   assert.equal(screen.queryAllByRole('row').length, 0);
 });
 
+test('TagGroup: with onRemove the x is out of the tab order: Tab from a tag leaves the group to the next control (it has no ring)', async () => {
+  render(tagApp({ onRemove: () => {} }));
+  const buttons = [...document.querySelectorAll('.pklnx-tag__remove')];
+  assert.equal(buttons.length, 3);
+  assert.deepEqual(buttons.map((b) => b.getAttribute('tabindex')), ['-1', '-1', '-1'], 'no remove button is in the tab order');
+  const user = userEvent.setup();
+  await user.tab();
+  await user.tab();
+  assert.equal(focused(), 'div row "Rechnung"');
+  await user.tab();
+  assert.equal(focused(), 'button  "Danach"', 'Tab from a tag reaches the next control after the group');
+  await user.tab({ shift: true });
+  assert.equal(focused(), 'div row "Rechnung"', 'Shift+Tab comes back to the tag, not to its x');
+});
+
 test('TagGroup: without onRemove no tag allows removing: no x, and Delete and Backspace leave the tags', async () => {
   render(tagApp());
   assert.equal(document.querySelectorAll('.pklnx-tag__remove').length, 0);
@@ -255,6 +270,9 @@ test('ToastRegion: F6 moves the focus to the region, Tab to the toast and its cl
   await act(async () => { queue.add({ status: 'success', title: 'Gesendet' }); });
   await user.keyboard('{F6}');
   same(document.activeElement, screen.getByRole('region'), `F6: the region has the focus: ${focused()}`);
+  // The keyboard focus is visible: React Aria marks the region, and the stylesheet rings its toasts then
+  // (ui-states, FOCUS "ToastRegion").
+  assert.equal(screen.getByRole('region').getAttribute('data-focus-visible'), 'true', 'F6: the region is data-focus-visible');
   await user.tab();
   same(document.activeElement, screen.getByRole('alertdialog'), `Tab: the toast has the focus: ${focused()}`);
   await user.tab();

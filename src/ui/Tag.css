@@ -4,10 +4,10 @@
    weight 600, `tag` on `tag-fill` (4.5:1 in both themes; tag-fill is opaque, so the tag reads on every row
    and ground). A selected tag (with `selectionMode`) is filled with `accent`, its label and x `on-accent`
    (4.5:1; the fill holds 4.5:1 and more on ground, surface and surface-raised). The remove button is an x in
-   the tag's colour, 18px; it takes no keyboard focus (Delete or Backspace removes the focused tag), so it
-   has no ring and no fill of its own. The focus ring lies outside the tag (a control); 6px between tags
-   keep it off the next one. Disabled: pklnx-opacity-disabled. On a touch screen a tag is 32px high and its
-   remove button 28px. */
+   the tag's colour, 18px; it is out of the tab order and takes no keyboard focus (Delete or Backspace
+   removes the focused tag), so it has no ring and no fill of its own. The focus ring lies outside the tag
+   (a control); 6px between tags keep it off the next one. Disabled: pklnx-opacity-disabled. On a touch
+   screen a tag is 32px high and its remove button 28px. */
 .pklnx-tag-group {
   display: flex;
   flex-direction: column;

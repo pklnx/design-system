@@ -14,7 +14,8 @@
 // Look: bottom right, 16px from the edges (below the compact breakpoint centred, the full width less 16px
 // on each side); a toast is `surface-raised` with radius-xl and shadow-popover, padding 12px 14px, the
 // status icon and word as in Notification, the description `text`; newest at the bottom. Keyboard focus on a
-// toast draws the ring of rows, inset on its own `surface-raised` (what lies behind a toast is unknown).
+// toast draws the ring of rows, inset on its own `surface-raised` (what lies behind a toast is unknown);
+// keyboard focus on the region itself (F6) draws that ring on every toast.
 // Refs: forwardRef to the region element, which exists while a toast is shown (React 18.3 and 19).
 import { forwardRef } from 'react';
 import {

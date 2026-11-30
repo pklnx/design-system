@@ -113,6 +113,8 @@ const NAMED_ICON_BUDGET = 6000;
 // stops and asks for a plan revision.
 // Part 5 measured: 37 359 (as shipped 42 620, gzip of the minified file 4 289); budget 26 000 -> 42 000.
 // Part 6 measured: 45 988 (as shipped 52 614, gzip of the minified file 5 316); budget 42 000 -> 51 000.
+// Part 6 fix round (the toast region's focus ring) measured: 46 041 (as shipped 52 668, gzip of the minified
+// file 5 327); the budget stays 51 000 (46 041 + 10 % = 50 646, rounded up).
 export const CSS_BUDGET = 51000;
 export const CSS_CAP = 80000;
 export const cssSize = (css) => Buffer.byteLength(esbuild.transformSync(css, { loader: 'css', minify: true }).code);

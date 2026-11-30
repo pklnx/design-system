@@ -1,8 +1,10 @@
 // Notification (plan, part 6): an inline message on its own `surface`, with a status icon and a status word
 // (never colour alone), the message, an optional action and an optional close button. `status`: `info`
 // (default; the accent), `success`, `warning` or `danger`. It is a live region: `role="status"` (polite) for
-// info and success, `role="alert"` (assertive) for warning and danger (plan, part 6), so a screen reader
-// reads a notification that appears or whose text changes. `action` is drawn after the message (a Button);
+// info and success, `role="alert"` (assertive) for warning and danger (plan, part 6). Appearing is announced
+// reliably only for `role="alert"` (warning, danger); many screen readers do not read a `status` region
+// inserted together with its text, so for info and success render the notification where it stays and
+// change its text (a change is read), or use a toast. `action` is drawn after the message (a Button);
 // `onClose` adds the close button (a plain icon Button, "Schließen" / "Close", `closeLabel` overrides it),
 // which calls it: removing the notification is the app's job. `statusLabel` overrides the status word.
 // Look: `surface` with a 1px `separator` hairline, radius-l, padding 12px 14px, gap 10px; the icon and the

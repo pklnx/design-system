@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.3.0",
     "name": "@pklnx/design-system",
     "version": "0.3.0",
-    "size": 582492,
-    "unpackedSize": 873615,
-    "shasum": "23ad89f0e36f52043a8d7a230c7dfadd14d87f2c",
-    "integrity": "sha512-Nfbs8ptwPbMMx36gsr6bGD4OQGsqhyeFS5MASWba1+6Q98mF7ZoDnCAA8G16WsNnDbr5P3MUzS8CM1LQ3iaayg==",
+    "size": 582529,
+    "unpackedSize": 873696,
+    "shasum": "46a034a606325b275f22b3d71f363497de17c30e",
+    "integrity": "sha512-ZWVvRO/tVm0eUZvExbZyqP76vXPU+3JOsR1ofrFmLnu6XVxRvZ5HDiOuczfR3ejeMFHOM6kU5TvAEHiEHmNrcg==",
     "filename": "pklnx-design-system-0.3.0.tgz",
     "files": [
       {
@@ -226,7 +226,7 @@
       },
       {
         "path": "ui/pklnx-ui.css",
-        "size": 52614,
+        "size": 52668,
         "mode": 420
       },
       {
@@ -286,7 +286,7 @@
       },
       {
         "path": "ui/Tag.js",
-        "size": 1888,
+        "size": 1915,
         "mode": 420
       },
       {

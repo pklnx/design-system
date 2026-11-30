@@ -22,7 +22,8 @@
 //     against the grounds and an unselected tag); the status word and icon of a notification (on its own
 //     `surface`) and of a toast (on its own `surface-raised`) are in the status colour; the progress bar and
 //     the spinner's arc are `accent` on their `fill` track and the grounds around; a toast's keyboard ring is
-//     inset (what lies behind a toast is unknown). Skeleton shapes are exempt (hidden, plan A5).
+//     inset (what lies behind a toast is unknown), and so is the ring every toast draws while the region
+//     itself has the keyboard focus (F6). Skeleton shapes are exempt (hidden, plan A5).
 // Every state rule of the stylesheet is in the table, so a new state cannot go unchecked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -258,6 +259,8 @@ const FOCUS = [
     { name: 'the gap between tags', selector: '.pklnx-tag-group__list', prop: 'gap', grounds: ['tag-fill', 'accent'] },
   ] },
   { name: 'Toast', selector: '.pklnx-toast[data-focus-visible]', containers: TOAST, inset: true },
+  // The region itself after F6: it has no ground of its own, so each toast draws the inset ring.
+  { name: 'ToastRegion', selector: '.pklnx-toast-region[data-focus-visible] .pklnx-toast', containers: TOAST, inset: true },
 ];
 // The keyboard ring of a `selected` row and of the current link (plan A5, "State rules"): inset, in
 // `on-selected`, never `focus` (dark `focus` on `selected` is 2.95). `chain` is the ring's rules in cascade order.
@@ -534,6 +537,7 @@ test('ui-states: controls draw the focus ring outside and rows inset, in `focus`
     'SearchField in the AppHeader: header@ground',
     'Tag: ground, surface, surface-raised',
     'Toast: surface-raised',
+    'ToastRegion: surface-raised',
   ]);
   // The checker against the layout of issue 119: a 2px gap puts the ring on a selected neighbour.
   const css = read('ui/pklnx-ui.css');

@@ -1707,7 +1707,8 @@
     transform: translateY(8px);
   }
 }
-.pklnx-toast[data-focus-visible] {
+.pklnx-toast[data-focus-visible],
+.pklnx-toast-region[data-focus-visible] .pklnx-toast {
   outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
   outline-offset: calc(-1 * var(--pklnx-focus-width));
 }

@@ -19,7 +19,7 @@ const Tag = /* @__PURE__ */ forwardRef(function Tag2({ textValue, className, chi
   const text = textValue !== void 0 && textValue !== null ? textValue : typeof children === "string" ? children : void 0;
   return /* @__PURE__ */ jsx(AriaTag, { ...rest, ref: markerRef, textValue: text, className: cx("pklnx-tag", className), children: ({ allowsRemoving }) => /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx("span", { className: "pklnx-tag__label", children }),
-    allowsRemoving ? /* @__PURE__ */ jsx(AriaButton, { slot: "remove", className: "pklnx-tag__remove", children: /* @__PURE__ */ jsx(XIcon, {}) }) : null
+    allowsRemoving ? /* @__PURE__ */ jsx(AriaButton, { slot: "remove", excludeFromTabOrder: true, className: "pklnx-tag__remove", children: /* @__PURE__ */ jsx(XIcon, {}) }) : null
   ] }) });
 });
 export {

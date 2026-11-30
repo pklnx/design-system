@@ -2,9 +2,11 @@
 // in `pklnx-footnote` type at weight 600, `tag` on `tag-fill` (4.5:1, FOUNDATION_PAIRS; `tag-fill` is opaque,
 // so a tag reads on any row). With `onRemove` on the group every tag carries a remove button (an x, React
 // Aria's localized "Entfernen" / "Remove" label, named after its tag), and Delete or Backspace removes the
-// focused tag (React Aria). With `selectionMode` a selected tag is filled with the `accent` and its label is
-// `on-accent` (the fill holds 3:1 and more on every ground around it). The focus ring lies outside the tag (a
-// control, plan A5); the tags keep 6px between them, so it never reaches the next one.
+// focused tag (React Aria); the x is out of the tab order (keyboard: Delete or Backspace; the pointer: the x),
+// so it takes no keyboard focus and needs no ring. With `selectionMode` a selected tag is filled with the
+// `accent` and its label is `on-accent` (the fill holds 3:1 and more on every ground around it). The focus
+// ring lies outside the tag (a control, plan A5); the tags keep 6px between them, so it never reaches the
+// next one.
 // Keyboard (React Aria): Tab enters the group at a tag; the arrow keys move between tags, Home and End jump;
 // Delete or Backspace removes the focused tag (with `onRemove`); Space selects (with `selectionMode`).
 // The group needs `label`, `aria-label` or `aria-labelledby`. `description` links a help text to it.
@@ -36,7 +38,7 @@ export const Tag = /* @__PURE__ */ forwardRef(function Tag({ textValue, classNam
       {({ allowsRemoving }) => (
         <>
           <span className="pklnx-tag__label">{children}</span>
-          {allowsRemoving ? <AriaButton slot="remove" className="pklnx-tag__remove"><XIcon /></AriaButton> : null}
+          {allowsRemoving ? <AriaButton slot="remove" excludeFromTabOrder className="pklnx-tag__remove"><XIcon /></AriaButton> : null}
         </>
       )}
     </AriaTag>
