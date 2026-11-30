@@ -45,8 +45,8 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // Part 6 measured: TagGroup 116 430, Tag 85 786 (React Aria's tag group), Notification 49 246 (with a Button and
 // the four status icons), ToastRegion 71 691 (React Aria's toast region, a Button and the status icons),
 // createToastQueue 3 779, ProgressBar 13 670, Spinner 13 288, Skeleton 3 928, SkeletonShape 1 236, the whole
-// library 367 261 (budget 362 000 -> 405 000). The strings of part 6 in strings.js: AppearanceSwitch 54 500,
-// Dialog 101 287, NavigationSidebar 87 132, AccountSwitcher 169 378, within their budgets; every other export
+// library 367 348 (budget 362 000 -> 405 000). The strings of part 6 in strings.js: AppearanceSwitch 54 500,
+// Dialog 101 287, NavigationSidebar 87 223, AccountSwitcher 169 378, within their budgets; every other export
 // unchanged.
 const BUDGETS = {
   Button: 46000,
@@ -112,7 +112,7 @@ const NAMED_ICON_BUDGET = 6000;
 // sets CSS_BUDGET = CSS_CAP and says so in its PR body; when the measured size passes CSS_CAP, the part
 // stops and asks for a plan revision.
 // Part 5 measured: 37 359 (as shipped 42 620, gzip of the minified file 4 289); budget 26 000 -> 42 000.
-// Part 6 measured: 45 929 (as shipped 52 560, gzip of the minified file 5 310); budget 41 000 -> 51 000.
+// Part 6 measured: 45 988 (as shipped 52 614, gzip of the minified file 5 316); budget 42 000 -> 51 000.
 export const CSS_BUDGET = 51000;
 export const CSS_CAP = 80000;
 export const cssSize = (css) => Buffer.byteLength(esbuild.transformSync(css, { loader: 'css', minify: true }).code);
