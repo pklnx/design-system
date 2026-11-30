@@ -4,32 +4,68 @@
 //
 // The header names the install command, the tarball's sha512 integrity (what a
 // consumer's pnpm-lock.yaml must show) and the verify commands. Then follows the
-// token diff of theme/tokens.json against the previous v* tag, per theme.
-// The release workflow runs it before the tag exists, so the previous tag is
-// the newest v* tag reachable from the checked-out commit (HEAD).
+// token diff of theme/tokens.json against the previous release, per theme.
+//
+// The previous release is the newest v* tag reachable from the checked-out
+// commit (HEAD): the release workflow runs this before the new tag exists.
+// While this repository has no such tag, it is the baseline BASELINE: v0.3.0 of
+// pklnx/design-system-legacy, whose files are committed in
+// scripts/release-baseline/ and checked against their pinned git blob SHAs on
+// every run. Without a tag and without a baseline the notes fail. Both tags
+// must be vX.Y.Z, and the new one must be newer than the previous one.
+// Every git call runs in the repository that holds this script, wherever it is
+// started from.
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { basename } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { basename, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const THEMES = ['light', 'dark'];
 const DEFAULT_REPO = 'pklnx/design-system';
+
+// The repository root: the parent of scripts/. Derived from this file's
+// location, not from the current directory and not through git.
+export const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+// The previous release while this repository has no v* tag: byte copies of the
+// files at v0.3.0 of the legacy repository, each pinned to its git blob SHA
+// there. `absent` lists the files the notes read that did not exist at v0.3.0.
+export const BASELINE = {
+  tag: 'v0.3.0',
+  repo: 'pklnx/design-system-legacy',
+  commit: 'be097d011366eeced49fcce6752af54bf5b508ea',
+  dir: fileURLToPath(new URL('./release-baseline/', import.meta.url)),
+  files: {
+    'theme/tokens.json': { file: 'tokens-v0.3.0.json', blob: 'cb6bf6604c0d847668fbe558ae62746d9f7dc8e4' },
+    'package.json': { file: 'package-v0.3.0.json', blob: 'ccc594b16c8892a379e372c10b7de2ae36a97cca' },
+  },
+  absent: ['theme/pklnx-tokens.json'],
+};
+
+// The files that may be missing at a previous release tag; any other file the
+// notes read must exist there.
+const MAY_BE_ABSENT = ['theme/pklnx-tokens.json'];
 
 export function integrityOf(bytes) {
   return 'sha512-' + createHash('sha512').update(bytes).digest('base64');
 }
 
-// Runs git without a shell and returns stdout.
-function git(args) {
-  return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+// The git blob SHA of the bytes, the value `git hash-object` prints.
+export function gitBlobSha(bytes) {
+  return createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 }
 
-// The newest v* tag reachable from `rev`, or null for the first release. git
+// Runs git without a shell in the repository root and returns stdout.
+export function git(args) {
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+// The newest v* tag reachable from `rev`, or null when there is none. git
 // describe fails with "No names found" when there is no such tag; any other
 // git error (a bad revision, no repository, a v* tag that is not reachable) is
-// rethrown, so it fails the release instead of producing first-release notes.
+// rethrown, so it fails the release instead of producing notes without one.
 export function findPreviousTag(rev = 'HEAD', run = git) {
   try {
     const tag = run(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', rev]).trim();
@@ -38,6 +74,84 @@ export function findPreviousTag(rev = 'HEAD', run = git) {
     if (/no names found/i.test(`${err?.stderr ?? ''}\n${err?.message ?? ''}`)) return null;
     throw err;
   }
+}
+
+// A reader of the files at the release tag `tag`. `--full-tree` resolves the
+// path from the repository root wherever git runs; without it ls-tree reads
+// the path relative to the current directory and prints nothing for a file
+// that exists. An empty listing means the file is missing at the tag: null for
+// the files in MAY_BE_ABSENT, an error for any other. A listing that is not one
+// blob (a tree, a git error) throws.
+export function tagReader(tag, run = git) {
+  return (path) => {
+    const out = run(['ls-tree', '--full-tree', tag, '--', path]);
+    if (out === '') {
+      if (MAY_BE_ABSENT.includes(path)) return null;
+      throw new Error(`${path} is missing at ${tag}`);
+    }
+    const m = /^\d{6} (\w+) [0-9a-f]+\t(.*)\n?$/.exec(out);
+    if (!m || m[1] !== 'blob' || m[2] !== path) {
+      throw new Error(`${path} at ${tag} is not a file: git ls-tree printed ${JSON.stringify(out)}`);
+    }
+    return run(['show', `${tag}:${path}`]);
+  };
+}
+
+// A reader of the files of `baseline`. A file in `files` is read as bytes and
+// must have its pinned blob SHA, or this throws; a file in `absent` is null;
+// any other file throws.
+export function baselineReader(baseline) {
+  return (path) => {
+    const entry = Object.hasOwn(baseline.files, path) ? baseline.files[path] : null;
+    if (entry) {
+      const bytes = readFileSync(join(baseline.dir, entry.file));
+      const sha = gitBlobSha(bytes);
+      if (sha !== entry.blob) {
+        throw new Error(
+          `${entry.file} does not match ${path} at ${baseline.tag} of ${baseline.repo}: blob ${sha}, pinned ${entry.blob}`,
+        );
+      }
+      return bytes.toString('utf8');
+    }
+    if (baseline.absent.includes(path)) return null;
+    throw new Error(`${path} is not in the baseline ${baseline.tag} of ${baseline.repo}`);
+  };
+}
+
+// The previous release: `{ tag, repo, read(path) }`. `repo` is null for a tag
+// of this repository and names the other repository for the baseline; `read`
+// returns the file's text at that release, or null if it did not exist then.
+export function previousRelease({ rev = 'HEAD', run = git, baseline = BASELINE } = {}) {
+  const tag = findPreviousTag(rev, run);
+  if (tag) return { tag, repo: null, read: tagReader(tag, run) };
+  if (!baseline) throw new Error(`no v* tag is reachable from ${rev} and there is no baseline: no previous release to compare against`);
+  return { tag: baseline.tag, repo: baseline.repo, read: baselineReader(baseline) };
+}
+
+const RELEASE_TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
+
+function versionOf(tag, what) {
+  const m = RELEASE_TAG.exec(tag ?? '');
+  if (!m) throw new Error(`the ${what} tag '${tag}' is not vX.Y.Z`);
+  return m.slice(1).map(Number);
+}
+
+// Throws unless both tags are vX.Y.Z and `tag` is newer than `previousTag`,
+// compared numerically per part.
+export function assertNewer(tag, previousTag) {
+  const next = versionOf(tag, 'release');
+  const prev = versionOf(previousTag, 'previous release');
+  for (let i = 0; i < 3; i++) {
+    if (next[i] > prev[i]) return;
+    if (next[i] < prev[i]) break;
+  }
+  throw new Error(`the release tag ${tag} is not newer than the previous release ${previousTag}`);
+}
+
+// How the notes name the previous release: the tag, and the repository if it
+// is not this one.
+export function sinceText({ tag, repo }) {
+  return repo ? `${tag} (${repo})` : tag;
 }
 
 // Added, removed and changed tokens per theme. Each list is sorted by name.
@@ -63,7 +177,8 @@ export function diffTokens(previous, current) {
 
 const THEME_TITLE = { light: 'White (light)', dark: 'G100 (dark)' };
 
-export function renderNotes({ tag, repo = DEFAULT_REPO, tarball, integrity, previousTag, diff, current }) {
+// `since` names the previous release (sinceText).
+export function renderNotes({ tag, repo = DEFAULT_REPO, tarball, integrity, since, diff }) {
   const url = `https://github.com/${repo}/releases/download/${tag}/${tarball}`;
   const lines = [
     '## Install',
@@ -90,12 +205,7 @@ export function renderNotes({ tag, repo = DEFAULT_REPO, tarball, integrity, prev
     '## Tokens',
     '',
   ];
-  if (!previousTag) {
-    const counts = THEMES.map((t) => `${Object.keys(current?.changed?.[t] ?? {}).length} ${THEME_TITLE[t]}`).join(' and ');
-    lines.push(`First release, so there is no token diff. The theme overrides ${counts} Carbon tokens (\`changed\` in \`theme/tokens.json\`).`);
-    return lines.join('\n') + '\n';
-  }
-  lines.push(`Changes to \`theme/tokens.json\` since ${previousTag}:`);
+  lines.push(`Changes to \`theme/tokens.json\` since ${since}:`);
   for (const theme of THEMES) {
     const { added, removed, changed } = diff[theme];
     lines.push('', `### ${THEME_TITLE[theme]}`, '');
@@ -110,7 +220,8 @@ export function renderNotes({ tag, repo = DEFAULT_REPO, tarball, integrity, prev
   return lines.join('\n') + '\n';
 }
 
-// Builds the notes. `run` runs git; the tests inject it and the tokens path.
+// Builds the notes. `run` runs git; the tests inject it, the tokens path and
+// the baseline.
 export function buildNotes({
   tag,
   tarballPath,
@@ -118,18 +229,19 @@ export function buildNotes({
   repo = DEFAULT_REPO,
   tokensPath = new URL('../theme/tokens.json', import.meta.url),
   run = git,
+  baseline = BASELINE,
 }) {
+  const previous = previousRelease({ rev, run, baseline });
+  assertNewer(tag, previous.tag);
   const current = JSON.parse(readFileSync(tokensPath, 'utf8'));
-  const previousTag = findPreviousTag(rev, run);
-  const previous = previousTag ? JSON.parse(run(['show', `${previousTag}:theme/tokens.json`])) : null;
+  const previousTokens = JSON.parse(previous.read('theme/tokens.json'));
   return renderNotes({
     tag,
     repo,
     tarball: basename(tarballPath),
     integrity: integrityOf(readFileSync(tarballPath)),
-    previousTag,
-    diff: previous ? diffTokens(previous, current) : null,
-    current,
+    since: sinceText(previous),
+    diff: diffTokens(previousTokens, current),
   });
 }
 
