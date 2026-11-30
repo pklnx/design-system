@@ -450,6 +450,24 @@ test('project/tokens.css carries the foundation as the page compiles it: colours
   ]);
 });
 
+test('project/tokens.css: no declaration has the value "undefined" (a property without a value is left out)', () => {
+  const t = parseCss(read('project/tokens.css'));
+  const all = [...t.rules.map((r) => [r.selector, r.decls]), ...t.atRules.map((a) => [`@${a.name}`, a.decls || []])];
+  assert.ok(all.reduce((n, [, decls]) => n + decls.length, 0) > 500, 'the declarations are parsed');
+  // Values only: a property name such as --support-caution-undefined (a Carbon token) stays allowed.
+  const bad = all.flatMap(([where, decls]) => decls.filter((d) => /\bundefined\b/.test(d.value)).map((d) => `${where} ${d.prop}: ${d.value}`));
+  assert.deepEqual(bad, [], 'a style or token without a value for a property gets no declaration for it');
+  const classes = t.rules.filter((r) => r.selector.startsWith('.'));
+  assert.deepEqual(classes.map((r) => r.selector), json('project/tokens.json').type.groups.flatMap((g) => g.styles.map((st) => `.${st.name}`)), 'one class per type style');
+  // The two styles that have no value for one property: the declaration is left out, the others stay.
+  const props = (sel) => t.rules.find((r) => r.selector === sel).decls.map((d) => d.prop);
+  assert.deepEqual(props(`.${P('wordmark')}`), ['font-family', 'font-size', 'font-weight', 'letter-spacing']);
+  assert.deepEqual(props('.helper-text-01'), ['font-family', 'font-size', 'line-height', 'letter-spacing']);
+  // The token without a dark value: declared in the light theme only.
+  assert.ok(!props(':root, [data-theme="dark"]').includes('--notification-action-hover'), 'no dark notification-action-hover');
+  assert.ok(props('[data-theme="light"]').includes('--notification-action-hover'), 'light notification-action-hover');
+});
+
 // ---------------------------------------------------------------- fonts and licence
 
 test('the Inter files equal the @fontsource-variable/inter files, and the licence ships with them', () => {

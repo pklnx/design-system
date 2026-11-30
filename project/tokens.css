@@ -142,7 +142,6 @@
   --button-tertiary: #ffffff;
   --button-tertiary-active: #c6c6c6;
   --button-tertiary-hover: #f4f4f4;
-  --notification-action-hover: undefined;
   --notification-action-tertiary-inverse: #484aaa;
   --notification-action-tertiary-inverse-active: #24265e;
   --notification-action-tertiary-inverse-hover: #3d3c9b;
@@ -406,7 +405,7 @@
 .pklnx-control { font-family: var(--font-pklnx-sans); font-size: 14px; line-height: 1.45; font-weight: 400; }
 .pklnx-footnote { font-family: var(--font-pklnx-sans); font-size: 13px; line-height: 1.45; font-weight: 400; }
 .pklnx-caption { font-family: var(--font-pklnx-sans); font-size: 12.5px; line-height: 1.4; font-weight: 400; }
-.pklnx-wordmark { font-family: var(--font-pklnx-mono); font-size: 17px; line-height: undefined; font-weight: 600; letter-spacing: -0.02em; }
+.pklnx-wordmark { font-family: var(--font-pklnx-mono); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
 .pklnx-code { font-family: var(--font-pklnx-mono); font-size: 13px; line-height: 1.5; font-weight: 400; }
 .heading-07 { font-family: var(--font-sans); font-size: 3.375rem; line-height: 1.199; font-weight: 300; }
 .heading-06 { font-family: var(--font-sans); font-size: 2.625rem; line-height: 1.199; font-weight: 300; }
@@ -420,7 +419,7 @@
 .body-compact-02 { font-family: var(--font-sans); font-size: 1rem; line-height: 1.375; font-weight: 400; }
 .body-compact-01 { font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.28572; font-weight: 400; letter-spacing: 0.16px; }
 .label-01 { font-family: var(--font-sans); font-size: 0.75rem; line-height: 1.33333; font-weight: 400; letter-spacing: 0.32px; }
-.helper-text-01 { font-family: var(--font-sans); font-size: 0.75rem; line-height: 1.33333; font-weight: undefined; letter-spacing: 0.32px; }
+.helper-text-01 { font-family: var(--font-sans); font-size: 0.75rem; line-height: 1.33333; letter-spacing: 0.32px; }
 .legal-01 { font-family: var(--font-sans); font-size: 0.75rem; line-height: 1.33333; font-weight: 400; letter-spacing: 0.32px; }
 .code-02 { font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.42857; font-weight: 400; letter-spacing: 0.32px; }
 .code-01 { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.33333; font-weight: 400; letter-spacing: 0.32px; }
