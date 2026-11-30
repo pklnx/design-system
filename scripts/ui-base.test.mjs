@@ -453,6 +453,8 @@ test('licences: THIRD_PARTY_NOTICES.md lists lucide-react with its ISC text and 
   const version = (name) => JSON.parse(read(`node_modules/${name}/package.json`)).version;
   assert.equal(row('lucide-react'), `| lucide-react | ${version('lucide-react')} | ISC | ui/icons.js (icon data), bundle.js |`);
   assert.equal(row('react-aria-components'), `| react-aria-components | ${version('react-aria-components')} | Apache-2.0 | bundle.js; ui/ (a dependency of the package, installed by the consumer) |`);
+  // ui/DatePicker.js imports @internationalized/date as a dependency of the package, as ui/ does React Aria (review A 2 of PR 42).
+  assert.equal(row('@internationalized/date'), `| @internationalized/date | ${version('@internationalized/date')} | Apache-2.0 | bundle.js; ui/ (a dependency of the package, installed by the consumer) |`);
   for (const n of ['react-aria', 'react-stately', '@internationalized/string']) assert.match(row(n) ?? '', /\| Apache-2\.0 \| bundle\.js \|$/, `${n}: from the bundle's metafile`);
   // pklnx/design-system-legacy#136: the Carbon icons reach bundle.js and assets/Icons only; theme/vitepress.css is gone.
   assert.equal(row('@carbon/icons-react'), `| @carbon/icons-react | ${version('@carbon/icons-react')} | Apache-2.0 | bundle.js, assets/Icons |`);

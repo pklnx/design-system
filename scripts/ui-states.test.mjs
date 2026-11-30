@@ -29,7 +29,9 @@
 //     tree and its rows draw the inset ring, the checkbox of a row the outside one on the row's grounds; a tree row is
 //     the List's (`selected`, `on-selected` ring); the focused date segment and the calendar button with the keyboard
 //     focus are filled with `accent` (3:1 on `field`, the one pair part 7 adds) with `on-accent` text; the calendar's
-//     days and header buttons lie in the popover card, the chosen day filled with `accent`, today `accent`.
+//     days and header buttons lie in the popover card, the chosen day filled with `accent`, today `accent`; an
+//     unavailable day is struck through, the days outside the month are hidden and an expanded tree row turns its
+//     chevron (STATE_CUES: cues without a colour).
 // Every state rule of the stylesheet is in the table, so a new state cannot go unchecked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -438,6 +440,15 @@ const NO_COLOUR = [
   // Part 5: the hairlines next to a selected message row are hidden (visibility only).
   '.pklnx-list--message .pklnx-list-item[data-selected]::before', '.pklnx-list--message .pklnx-list-item[data-selected] + .pklnx-list-item::before',
 ];
+// Part 7: state rules whose cue is not a colour, each with the declarations it must set (and, as NO_COLOUR, no
+// colour): an unavailable calendar day is struck through (the one cue: it is not dimmed, only days outside
+// minValue and maxValue are); the days of the neighbouring months are not drawn; an expanded tree row turns its
+// chevron. (Today and the sorted column are labels of LABELS above.)
+const STATE_CUES = [
+  { name: 'Calendar day unavailable', selector: '.pklnx-calendar__cell[data-unavailable]', cue: [['text-decoration', 'line-through']] },
+  { name: 'Calendar day outside the month', selector: '.pklnx-calendar__cell[data-outside-month]', cue: [['display', 'none']] },
+  { name: 'Tree row expanded', selector: '.pklnx-tree-item[data-expanded] .pklnx-tree-item__chevron > .pklnx-icon', cue: [['transform', 'rotate(90deg)']] },
+];
 
 const rules = stylesheet(read('ui/pklnx-ui.css'));
 
@@ -806,11 +817,13 @@ test('ui-states: disabled controls draw at pklnx-opacity-disabled (exempt from c
 });
 
 test('ui-states: every state rule of ui/pklnx-ui.css is in the table', () => {
-  const covered = new Set([...LABELS.flatMap((s) => s.chain), ...FOCUS.map((f) => f.selector), ...SELECTED.map((s) => s.selector), ...MARKS.map((m) => m.selector), ...DISABLED, ...[...BOUNDARIES, ...GRAPHICS].flatMap((b) => [...b.chain, ...(b.on ?? [])]), ...SELECTED_RINGS.flatMap((r) => r.chain), ...NO_COLOUR]);
-  const stateful = rules.flatMap((r) => r.selectors).filter((s) => /\[data-(hovered|pressed|selected|focused|focus-visible|focus-within|invalid|disabled|current|indeterminate|placeholder|empty)\]|\[aria-(current|checked|selected)/.test(s));
+  const covered = new Set([...LABELS.flatMap((s) => s.chain), ...FOCUS.map((f) => f.selector), ...SELECTED.map((s) => s.selector), ...MARKS.map((m) => m.selector), ...DISABLED, ...[...BOUNDARIES, ...GRAPHICS].flatMap((b) => [...b.chain, ...(b.on ?? [])]), ...SELECTED_RINGS.flatMap((r) => r.chain), ...NO_COLOUR, ...STATE_CUES.map((c) => c.selector)]);
+  const stateful = rules.flatMap((r) => r.selectors).filter((s) => /\[data-(hovered|pressed|selected|focused|focus-visible|focus-within|invalid|disabled|current|indeterminate|placeholder|empty|unavailable|outside-month|today|sort-direction|expanded)\]|\[aria-(current|checked|selected)/.test(s));
   assert.ok(stateful.length >= 10, 'the state rules are read');
+  // Part 7's state attributes are read too (review B of PR 42, B1).
+  for (const sel of ['.pklnx-table__column[data-sort-direction]', '.pklnx-calendar__cell[data-today]', ...STATE_CUES.map((c) => c.selector)]) assert.ok(stateful.includes(sel), `${sel}: read as a state rule`);
   assert.deepEqual(stateful.filter((s) => !covered.has(s)), []);
-  for (const sel of NO_COLOUR) {
+  for (const sel of [...NO_COLOUR, ...STATE_CUES.map((c) => c.selector)]) {
     assert.ok(rules.some((r) => r.selectors.includes(sel)), `${sel}: a rule`);
     for (const r of rules) if (r.selectors.includes(sel)) for (const d of r.decls) assert.ok(!/color|fill|stroke|background|border/.test(d.prop) && !/var\(--pklnx-|#|rgb/.test(d.value), `${sel}: ${d.prop}: ${d.value} (a state rule without a colour)`);
   }
@@ -818,6 +831,12 @@ test('ui-states: every state rule of ui/pklnx-ui.css is in the table', () => {
   for (const r of rules) for (const d of r.decls) {
     if (/^(color|background-color|border-color|outline-color|fill|stroke)$/.test(d.prop)) assert.ok(d.value === 'transparent' || d.value === 'currentColor' || tokenOf(d.value), `${r.selectors.join(', ')}: ${d.prop}: ${d.value}`);
   }
+});
+
+test('ui-states: a state told apart without colour sets its cue: an unavailable day struck through, the days outside the month hidden, an expanded row\'s chevron turned (part 7)', () => {
+  for (const c of STATE_CUES) for (const [prop, value] of c.cue) assert.equal(effective(rules, [c.selector], prop), value, `${c.name}: ${c.selector} needs ${prop}: ${value}`);
+  // An unavailable day is not dimmed: the strike-through is its only cue.
+  assert.equal(effective(rules, ['.pklnx-calendar__cell', '.pklnx-calendar__cell[data-unavailable]'], 'opacity'), undefined);
 });
 
 test('ui-states: icons, chevrons and indicators of the navigation hold 3:1 on every ground they lie on, in both themes (part 5)', () => {

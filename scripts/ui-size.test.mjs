@@ -56,7 +56,10 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // Skeleton 3 981, within their budgets. Measured on main after the part 6 fix round and the dependency updates,
 // each within its budget: Tag 85 809, Icon 14 379, MenuItem 60 911, SearchField 61 998, Select
 // 180 307, SelectItem 56 969, Checkbox 51 773, a named icon at most 5 055 (ReceiptIcon); every other export
-// unchanged.
+// unchanged. Part 7 fix round (the string „Auswahl“ / „Selection“ in strings.js, the hidden name in TableHeader):
+// TableHeader 113 256, TableBody 23 922, AppearanceSwitch 54 595, Dialog 101 382, NavigationSidebar 87 318,
+// AccountSwitcher 169 473, Notification 49 341, ToastRegion 71 786, Spinner 13 383, Skeleton 4 023, the whole
+// library 609 742, each within its budget; every other export unchanged.
 const BUDGETS = {
   Button: 46000,
   Card: 1000,
@@ -134,7 +137,9 @@ const NAMED_ICON_BUDGET = 6000;
 // Part 6 fix round (the toast region's focus ring) measured: 46 041 (as shipped 52 668, gzip of the minified
 // file 5 327); the budget stays 51 000 (46 041 + 10 % = 50 646, rounded up).
 // Part 7 measured: 57 727 (as shipped 65 964, gzip of the minified file 6 272); budget 51 000 -> 64 000
-// (57 727 + 10 % = 63 500, rounded up).
+// (57 727 + 10 % = 63 500, rounded up). Part 7 fix round (the visually hidden name of the selection column)
+// measured: 57 883 (as shipped 66 160, gzip of the minified file 6 280); the budget stays 64 000 (57 883 + 10 %
+// = 63 672, rounded up).
 export const CSS_BUDGET = 64000;
 export const CSS_CAP = 80000;
 export const cssSize = (css) => Buffer.byteLength(esbuild.transformSync(css, { loader: 'css', minify: true }).code);

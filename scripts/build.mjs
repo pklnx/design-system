@@ -401,7 +401,7 @@ let notices = `# Third-party notices\n\nThe pklnx design system ships code, styl
 notices += `| Package | Version | License | Used in |\n| --- | --- | --- | --- |\n`;
 const rows = [...shipped].sort().map((n) => { const j = require(P('node_modules', n, 'package.json')); return { n, v: j.version, l: j.license, dir: P('node_modules', n) }; });
 const usedIn = (n) => n === '@carbon/styles' ? 'bundle.css' : /^@carbon\/(themes|colors|type|layout)$/.test(n) ? 'tokens, theme' + (n === '@carbon/layout' ? ', bundle.js' : '') : n === '@carbon/icons-react' ? 'bundle.js, assets/Icons'
-  : n === 'lucide-react' ? 'ui/icons.js (icon data), bundle.js' : n === 'react-aria-components' ? 'bundle.js; ui/ (a dependency of the package, installed by the consumer)' : 'bundle.js';
+  : n === 'lucide-react' ? 'ui/icons.js (icon data), bundle.js' : n === 'react-aria-components' || n === '@internationalized/date' ? 'bundle.js; ui/ (a dependency of the package, installed by the consumer)' : 'bundle.js';
 for (const r of rows) notices += `| ${r.n} | ${r.v} | ${r.l} | ${usedIn(r.n)} |\n`;
 notices += `| IBM Plex Sans, IBM Plex Mono (@ibm/plex-sans, @ibm/plex-mono) | ${require(P('node_modules/@ibm/plex-sans/package.json')).version}, ${require(P('node_modules/@ibm/plex-mono/package.json')).version} | OFL-1.1 | project/fonts, logo outlines |\n`;
 const inter = JSON.parse(fs.readFileSync(path.join(INTER, 'package.json'), 'utf8'));

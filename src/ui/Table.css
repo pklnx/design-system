@@ -9,7 +9,8 @@
    row under the pointer lies on `highlight`; a selected row on `accent-subtle` (text holds 4.5:1 on it over
    surface), its text at weight 600, and its checkbox is checked (`accent` holds 3:1 on accent-subtle over
    surface): the fill is below 3:1 against the table, so the weight and the checked box tell it apart.
-   The selection column is as narrow as its checkbox.
+   The selection column is as narrow as its checkbox; with single selection its header holds only a visually
+   hidden name.
    Keyboard focus draws the inset ring of rows (offset minus its width) on a row, a cell, a column header or
    the empty table, on its own ground. A disabled row: pklnx-opacity-disabled. The empty state is
    `text-secondary`, centred, 24px above and below. */
@@ -93,6 +94,17 @@
 .pklnx-table__cell--selection {
   width: var(--pklnx-size-icon);
   padding-right: 0;
+}
+.pklnx-table__selection-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 .pklnx-table__row {
   cursor: default;

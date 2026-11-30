@@ -8,9 +8,9 @@
 // everything in it `on-selected` and the label at weight 600 (plan A5, "Selection": List, NavigationSidebar
 // and Tree); keyboard focus draws the inset ring of rows, `on-selected` on a selected row (plan A5).
 // Keyboard (React Aria): Tab enters the tree at a row and leaves it with the next Tab; ArrowDown and ArrowUp
-// move between the visible rows, ArrowRight expands a row (or moves to its first child), ArrowLeft collapses
-// it (or moves to its parent), Home and End jump, typing letters moves to the next row that starts with them;
-// Space selects, Enter selects or runs `onAction`. The tree needs `aria-label` or `aria-labelledby`.
+// move between the visible rows, ArrowRight expands a row, ArrowLeft collapses it (or moves to its parent),
+// Home and End jump, typing letters moves to the next row that starts with them; Space selects, Enter selects
+// or runs `onAction`. The tree needs `aria-label` or `aria-labelledby`.
 // A count joins the row's name („Posteingang 12“), as in a List; `textValue` names a row whose label is not
 // a string.
 // Refs: forwardRef on Tree (the tree element) and TreeItem (the row; React 18.3 and 19).

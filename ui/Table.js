@@ -16,8 +16,9 @@ const Table = /* @__PURE__ */ forwardRef(function Table2({ className, children, 
 const TableHeader = /* @__PURE__ */ forwardRef(function TableHeader2({ columns, className, children, ...rest }, ref) {
   const markerRef = useAriaStyleMarker(ref);
   const { selectionBehavior, selectionMode } = useTableOptions();
+  const strings = useStrings();
   return /* @__PURE__ */ jsxs(AriaTableHeader, { ...rest, ref: markerRef, className: cx("pklnx-table__header", className), children: [
-    selectionBehavior === "toggle" ? /* @__PURE__ */ jsx(AriaColumn, { className: "pklnx-table__column pklnx-table__column--selection", children: selectionMode === "multiple" ? /* @__PURE__ */ jsx(Checkbox, { slot: "selection" }) : null }) : null,
+    selectionBehavior === "toggle" ? /* @__PURE__ */ jsx(AriaColumn, { className: "pklnx-table__column pklnx-table__column--selection", children: selectionMode === "multiple" ? /* @__PURE__ */ jsx(Checkbox, { slot: "selection" }) : /* @__PURE__ */ jsx("span", { className: "pklnx-table__selection-label", children: strings.selection }) }) : null,
     /* @__PURE__ */ jsx(Collection, { items: columns, children })
   ] });
 });

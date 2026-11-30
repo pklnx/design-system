@@ -5,8 +5,8 @@
 // (`text-secondary`). Rows in `pklnx-row` type on `surface`, with a `separator` hairline between them;
 // `align="end"` on a column and its cells right-aligns them with `tabular-nums` (for numbers). Selection
 // (`selectionMode` on the Table): each row carries the library's Checkbox in a first column (the header one
-// selects all with `multiple`; React Aria labels them, „Auswählen“ / „Select“, „Alle auswählen“ / „Select
-// All“), and a selected row lies on `accent-subtle` with its text at weight 600 (plan A5, "Selection": a table
+// selects all with `multiple`; React Aria labels them, „Auswählen“ / „Select“, „Alles auswählen“ / „Select
+// All“; with `single` the header holds a visually hidden name instead, the built-in „Auswahl“ / „Selection“), and a selected row lies on `accent-subtle` with its text at weight 600 (plan A5, "Selection": a table
 // row carries a checkbox, which `selected` would not hold; the fill is below 3:1 against the table, the
 // checked box and the weight tell it apart). The row under the pointer lies on `highlight`. Keyboard focus
 // draws the inset ring of rows on a row, a cell or a column header (plan A5). TableBody shows its empty state
@@ -40,16 +40,18 @@ export const Table = /* @__PURE__ */ forwardRef(function Table({ className, chil
 });
 
 // The header row; with a selection (React Aria's `toggle` behaviour) a first column holds the checkbox that
-// selects all rows (`multiple`) or stays empty (`single`). `columns` and a function as children render the
+// selects all rows (`multiple`) or, with `single`, a visually hidden name (the header takes the focus and
+// would otherwise be an unnamed column header). `columns` and a function as children render the
 // columns from data, as React Aria's TableHeader does.
 export const TableHeader = /* @__PURE__ */ forwardRef(function TableHeader({ columns, className, children, ...rest }, ref) {
   const markerRef = useAriaStyleMarker(ref);
   const { selectionBehavior, selectionMode } = useTableOptions();
+  const strings = useStrings();
   return (
     <AriaTableHeader {...rest} ref={markerRef} className={cx('pklnx-table__header', className)}>
       {selectionBehavior === 'toggle' ? (
         <AriaColumn className="pklnx-table__column pklnx-table__column--selection">
-          {selectionMode === 'multiple' ? <Checkbox slot="selection" /> : null}
+          {selectionMode === 'multiple' ? <Checkbox slot="selection" /> : <span className="pklnx-table__selection-label">{strings.selection}</span>}
         </AriaColumn>
       ) : null}
       <Collection items={columns}>{children}</Collection>

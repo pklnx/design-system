@@ -159,7 +159,7 @@ test('Table: with selectionMode="multiple" each row has a checkbox "Auswählen" 
 test('Table: with selectionMode="single" the header has no select-all checkbox; Enter runs onRowAction; a disabled row is skipped', async () => {
   const actions = [];
   render(around(files({ selectionMode: 'single', disabledKeys: ['photo'], onRowAction: (k) => actions.push(k) })));
-  assert.equal(document.querySelector('.pklnx-table__column--selection .pklnx-checkbox'), null);
+  assert.ok(document.querySelector('.pklnx-table__column--selection .pklnx-checkbox') === null, 'no select-all checkbox');
   assert.equal(document.querySelectorAll('.pklnx-table__cell--selection .pklnx-checkbox').length, 3);
   const user = userEvent.setup();
   await user.tab();
@@ -168,6 +168,33 @@ test('Table: with selectionMode="single" the header has no select-all checkbox; 
   assert.equal(byIds(document.activeElement.getAttribute('aria-labelledby')), 'Vertrag.pdf', 'the disabled row is skipped');
   await user.keyboard('{Enter}');
   assert.deepEqual(actions, ['contract']);
+});
+
+test('Table: with selectionMode="single" the selection column header is named „Auswahl“ / „Selection“ by a visually hidden text (review A 1, B 3 of PR 42)', async () => {
+  const header = () => document.querySelector('.pklnx-table__column--selection');
+  const name = (el) => el.getAttribute('aria-label') || el.textContent.trim();
+  let r = render(de(files({ selectionMode: 'single' })));
+  assert.equal(header().getAttribute('role'), 'columnheader');
+  assert.equal(name(header()), 'Auswahl');
+  assert.ok(header().querySelector('.pklnx-table__selection-label') !== null, 'in the visually hidden span');
+  // The header the keyboard reaches (ArrowRight onto the selection cell, ArrowUp onto its header) has the name.
+  const user = userEvent.setup();
+  await user.tab();
+  await user.keyboard('{ArrowRight}{ArrowUp}');
+  assert.ok(document.activeElement === header(), `the selection column header has the focus (${focused()})`);
+  r.unmount();
+  r = render(en(files({ selectionMode: 'single' })));
+  assert.equal(name(header()), 'Selection');
+  r.unmount();
+  // With `multiple` the header holds the select-all checkbox and no hidden name.
+  render(de(files({ selectionMode: 'multiple' })));
+  assert.ok(header().querySelector('.pklnx-table__selection-label') === null, 'no hidden name next to the checkbox');
+});
+
+test('Table: the visually hidden name of the selection column is clipped to 1px and out of the flow', () => {
+  const css = parseCss(readFileSync(new URL('../ui/pklnx-ui.css', import.meta.url), 'utf8')).rules.filter((r) => !r.media && r.parents.length === 0);
+  const decls = Object.fromEntries(css.filter((r) => splitTopLevel(r.selector, ',').includes('.pklnx-table__selection-label')).flatMap((r) => r.decls.map((d) => [d.prop, d.value])));
+  assert.deepEqual([decls.position, decls.width, decls.height, decls.overflow, decls['clip-path'], decls['white-space']], ['absolute', '1px', '1px', 'hidden', 'inset(50%)', 'nowrap']);
 });
 
 test('TableBody: without rows the built-in empty state „Keine Einträge“ / „No entries“; emptyLabel and renderEmptyState override it; the empty table takes the focus itself', async () => {
@@ -294,7 +321,7 @@ test('DatePicker: the button opens the calendar (a dialog in the popover card): 
   await user.keyboard('{ArrowRight}{Enter}');
   await frame();
   assert.deepEqual(changes, ['2026-11-25']);
-  assert.equal(screen.queryByRole('dialog'), null, 'closed');
+  assert.ok(screen.queryByRole('dialog') === null, 'closed');
   same(document.activeElement, calendarButton(), 'the focus is back on the button');
   assert.deepEqual(segments(), ['Tag 25', 'Monat 11', 'Jahr 2026']);
 });
@@ -318,14 +345,15 @@ test('DatePicker: Alt+ArrowDown opens the calendar from a segment; PageDown move
   assert.deepEqual(inside, [true, true, true, true], 'the focus stays in the calendar');
   await user.keyboard('{Escape}');
   await frame();
-  assert.equal(screen.queryByRole('dialog'), null);
+  assert.ok(screen.queryByRole('dialog') === null, 'the calendar is closed');
   assert.deepEqual(changes, []);
   assert.ok(document.activeElement.closest('.pklnx-date-picker') !== null, `the focus is back in the field (${focused()})`);
 });
 
 test('DatePicker: minValue and maxValue limit the calendar; isDateUnavailable receives ISO strings and its days cannot be chosen', async () => {
   const asked = new Set();
-  render(de(h(ui.DatePicker, { label: 'Datum', defaultValue: '2026-11-24', minValue: '2026-11-10', maxValue: '2026-11-27', isDateUnavailable: (d) => { asked.add(d); return d === '2026-11-25'; }, defaultOpen: true })));
+  const changes = [];
+  render(de(h(ui.DatePicker, { label: 'Datum', defaultValue: '2026-11-24', minValue: '2026-11-10', maxValue: '2026-11-27', isDateUnavailable: (d) => { asked.add(d); return d === '2026-11-25'; }, onChange: (v) => changes.push(v), defaultOpen: true })));
   assert.ok(asked.has('2026-11-25') && [...asked].every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), 'ISO strings');
   const day = (n) => [...document.querySelectorAll('.pklnx-calendar__cell')].find((c) => c.textContent === String(n) && !c.hasAttribute('data-outside-month'));
   assert.equal(day(9).getAttribute('aria-disabled'), 'true', 'before minValue');
@@ -335,6 +363,18 @@ test('DatePicker: minValue and maxValue limit the calendar; isDateUnavailable re
   assert.equal(day(26).getAttribute('aria-disabled'), null);
   const [prev, next] = document.querySelectorAll('.pklnx-calendar__nav');
   assert.ok(prev.disabled && next.disabled, 'no other month to go to');
+  // Choosing the unavailable day, by Enter or by a press, is refused; the day next to it is chosen.
+  const user = userEvent.setup();
+  assert.ok(document.activeElement === day(24), `the chosen day has the focus (${focused()})`);
+  await user.keyboard('{ArrowRight}');
+  assert.ok(document.activeElement === day(25), `ArrowRight reaches the unavailable day (${focused()})`);
+  await user.keyboard('{Enter}');
+  assert.deepEqual(changes, [], 'Enter on the unavailable day changes nothing');
+  await user.click(day(25));
+  assert.deepEqual(changes, [], 'a press on the unavailable day changes nothing');
+  assert.ok(screen.queryByRole('dialog') !== null, 'the calendar stays open');
+  await user.click(day(26));
+  assert.deepEqual(changes, ['2026-11-26'], 'an available day is chosen');
 });
 
 test('DatePicker: with a name a hidden input carries the ISO date for a form', () => {
@@ -385,7 +425,7 @@ test('Tree: the chevron is React Aria\'s expand button („Reduzieren“ / „Er
   const chevrons = [...document.querySelectorAll('.pklnx-tree-item__chevron')];
   assert.deepEqual(chevrons.map((c) => [c.tagName, c.getAttribute('aria-label'), c.getAttribute('tabindex')]), [['BUTTON', 'Reduzieren', '-1'], ['BUTTON', 'Erweitern', '-1']]);
   assert.equal(chevrons[0].querySelector('svg').getAttribute('aria-hidden'), 'true');
-  assert.equal(screen.getByRole('row', { name: 'Gesendet' }).querySelector('.pklnx-tree-item__chevron'), null);
+  assert.ok(screen.getByRole('row', { name: 'Gesendet' }).querySelector('.pklnx-tree-item__chevron') === null, 'no chevron');
   assert.ok(screen.getByRole('row', { name: 'Gesendet' }).querySelector('.pklnx-tree-item__spacer') !== null, 'it keeps the place');
   await userEvent.setup().click(chevrons[1]);
   assert.deepEqual(visibleRows().slice(3), ['1 Archiv open', '2 2025', '1 Gesendet']);
@@ -394,7 +434,7 @@ test('Tree: the chevron is React Aria\'s expand button („Reduzieren“ / „Er
   assert.deepEqual([...document.querySelectorAll('.pklnx-tree-item__chevron')].map((c) => c.getAttribute('aria-label')), ['Expand', 'Expand']);
 });
 
-test('Tree: Tab enters at a row and leaves; ArrowRight expands, ArrowLeft collapses or moves to the parent, ArrowDown and ArrowUp, Home, End and typeahead move', async () => {
+test('Tree: Tab enters at a row and leaves; ArrowRight expands (and on an expanded row stays), ArrowLeft collapses or moves to the parent, ArrowDown and ArrowUp, Home, End and typeahead move', async () => {
   const expanded = [];
   render(around(folders({ onExpandedChange: (keys) => expanded.push([...keys].sort().join(',')) })));
   const user = userEvent.setup();
@@ -402,14 +442,23 @@ test('Tree: Tab enters at a row and leaves; ArrowRight expands, ArrowLeft collap
   await user.tab();
   assert.equal(focused(), 'div row "Posteingang 12"');
   const moves = [];
-  for (const key of ['{ArrowRight}', '{ArrowDown}', '{ArrowDown}', '{ArrowLeft}', '{ArrowLeft}', '{End}', '{Home}', 'a']) {
+  for (const key of ['{ArrowRight}', '{ArrowRight}', '{ArrowDown}', '{ArrowDown}', '{ArrowLeft}', '{ArrowLeft}', '{End}', '{Home}', 'a']) {
     await user.keyboard(key);
     moves.push(document.activeElement.getAttribute('aria-label'));
   }
-  assert.deepEqual(moves, ['Posteingang 12', 'Belege 38', 'Newsletter', 'Posteingang 12', 'Posteingang 12', 'Gesendet', 'Posteingang 12', 'Archiv']);
+  // The second ArrowRight, on the expanded row, keeps the focus there (it does not move to the first child).
+  assert.deepEqual(moves, ['Posteingang 12', 'Posteingang 12', 'Belege 38', 'Newsletter', 'Posteingang 12', 'Posteingang 12', 'Gesendet', 'Posteingang 12', 'Archiv']);
   assert.deepEqual(expanded, ['inbox', '']);
   await user.tab();
   assert.equal(focused(), 'button  "Danach"', 'one Tab stop for the whole tree');
+});
+
+test('Tree: the README and the component comment describe ArrowRight as React Aria implements it (review B 2 of PR 42)', () => {
+  for (const file of ['../project/components/Tree/README.md', '../src/ui/Tree.jsx']) {
+    const text = readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\n\/\/ ?/g, ' ');
+    assert.match(text, /ArrowRight expands a row,/, `${file}: ArrowRight expands a row`);
+    assert.doesNotMatch(text, /first child/, `${file}: ArrowRight does not move to the first child`);
+  }
 });
 
 test('Tree: Space selects the focused row (onSelectionChange), the selected row is aria-selected; a disabled row is skipped', async () => {
