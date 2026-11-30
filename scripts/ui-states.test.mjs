@@ -12,7 +12,12 @@
 //   - boundaries, checked fills and the switch thumb (part 4) hold 3:1 on what lies next to them: the field's
 //     own ground inside its boundary and the grounds around the control, a FOUNDATION_PAIRS pair (BOUNDARIES);
 //   - hover and pressed fills are pointer feedback and exempt themselves, their labels are not;
-//     disabled is exempt (WCAG) and draws at pklnx-opacity-disabled.
+//     disabled is exempt (WCAG) and draws at pklnx-opacity-disabled;
+//   - part 5: icons, chevrons and indicators (GRAPHICS) hold 3:1 on their grounds; on a `selected` row or
+//     link everything is `on-selected`, the keyboard ring too (SELECTED_RINGS: `focus` on `selected` is 2.95
+//     in dark); a selected row is told apart by weight 600 as well (its fill is below 3:1 against the
+//     list); the header's labels lie on `header@ground`, and its actions under the pointer on highlight over
+//     it (a translucent over a translucent, computed in its own test).
 // Every state rule of the stylesheet is in the table, so a new state cannot go unchecked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -82,6 +87,14 @@ const CARD = ['surface-raised'];
 const ITEM_FOCUSED = ['highlight@surface-raised'];
 // The search field's box (its fill; a test below pins it), on which its input, icon and clear button lie.
 const SEARCH = ['fill'];
+// Part 5. The list and the sidebar bring their own `surface`; a row under the pointer lies on highlight over
+// it; a selected row of the default list and the current link on `selected`, a selected message row on
+// accent-subtle over surface. The header is translucent over the page's ground.
+const LIST = ['surface'];
+const ROW_HOVER = ['highlight@surface'];
+const ROW_SELECTED = ['selected'];
+const MESSAGE_SELECTED = ['accent-subtle@surface'];
+const HEADER = ['header@ground'];
 const button = (v) => {
   const base = ['.pklnx-button', `.pklnx-button--${v}`];
   return [
@@ -138,6 +151,41 @@ const LABELS = [
   { name: 'Radio dot', state: 'checked', chain: ['.pklnx-radio__circle', '.pklnx-radio__button[data-selected] .pklnx-radio__circle'], containers: ON },
   { name: 'Radio dot', state: 'checked, invalid', chain: ['.pklnx-radio__circle', '.pklnx-radio__button[data-selected] .pklnx-radio__circle', '.pklnx-radio__button[data-invalid] .pklnx-radio__circle', '.pklnx-radio__button[data-invalid][data-selected] .pklnx-radio__circle'], containers: ON },
   { name: 'Switch label', state: 'default', chain: ['.pklnx-switch__button'], containers: ON },
+  // Part 5: navigation.
+  { name: 'List section header', state: 'default', chain: ['.pklnx-list', '.pklnx-list-section__header'], containers: ['ground'] },
+  { name: 'List row', state: 'default', chain: ['.pklnx-list', '.pklnx-list-item'], containers: ['ground'] },
+  { name: 'List row', state: 'hover', chain: ['.pklnx-list-item', '.pklnx-list-item[data-hovered]:not([data-selected])'], containers: LIST },
+  { name: 'List row', state: 'selected', chain: ['.pklnx-list-item', '.pklnx-list--default .pklnx-list-item[data-selected]'], containers: LIST },
+  { name: 'List row (message)', state: 'selected', chain: ['.pklnx-list-item', '.pklnx-list--message .pklnx-list-item[data-selected]'], containers: LIST },
+  { name: 'List row description', state: 'default', chain: ['.pklnx-list-item__description'], containers: LIST },
+  { name: 'List row description', state: 'hover', chain: ['.pklnx-list-item__description'], containers: ROW_HOVER },
+  { name: 'List row description', state: 'selected', chain: ['.pklnx-list-item__description', '.pklnx-list--default .pklnx-list-item[data-selected] .pklnx-list-item__description'], containers: ROW_SELECTED },
+  { name: 'List row description (message)', state: 'selected', chain: ['.pklnx-list-item__description'], containers: MESSAGE_SELECTED },
+  { name: 'List row count', state: 'default', chain: ['.pklnx-list-item__count'], containers: LIST },
+  { name: 'List row count', state: 'hover', chain: ['.pklnx-list-item__count'], containers: ROW_HOVER },
+  { name: 'List row count', state: 'selected', chain: ['.pklnx-list-item__count', '.pklnx-list--default .pklnx-list-item[data-selected] .pklnx-list-item__count'], containers: ROW_SELECTED },
+  { name: 'List row count (message)', state: 'selected', chain: ['.pklnx-list-item__count'], containers: MESSAGE_SELECTED },
+  { name: 'Tab', state: 'default', chain: ['.pklnx-tab'], containers: ON },
+  { name: 'Tab', state: 'hover', chain: ['.pklnx-tab', '.pklnx-tab[data-hovered]:not([data-selected])'], containers: ON },
+  { name: 'Tab', state: 'selected', chain: ['.pklnx-tab', '.pklnx-tab[data-selected]'], containers: ON },
+  { name: 'Sidebar section header', state: 'default', chain: ['.pklnx-sidebar', '.pklnx-sidebar-section__header'], containers: ['ground'] },
+  { name: 'Sidebar link', state: 'default', chain: ['.pklnx-sidebar', '.pklnx-sidebar-link'], containers: ['ground'] },
+  { name: 'Sidebar link', state: 'hover', chain: ['.pklnx-sidebar-link', '.pklnx-sidebar-link[data-hovered]:not([aria-current="page"])'], containers: LIST },
+  { name: 'Sidebar link', state: 'current', chain: ['.pklnx-sidebar-link', '.pklnx-sidebar-link[aria-current="page"]'], containers: LIST },
+  { name: 'Sidebar link count', state: 'default', chain: ['.pklnx-sidebar-link__count'], containers: LIST },
+  { name: 'Sidebar link count', state: 'hover', chain: ['.pklnx-sidebar-link__count'], containers: ROW_HOVER },
+  { name: 'Sidebar link count', state: 'current', chain: ['.pklnx-sidebar-link__count', '.pklnx-sidebar-link[aria-current="page"] .pklnx-sidebar-link__count'], containers: ROW_SELECTED },
+  { name: 'Drawer', state: 'default', chain: ['.pklnx-drawer'], containers: ['ground'] },
+  { name: 'AccountSwitcher name', state: 'default', chain: ['.pklnx-account-switcher'], containers: ON },
+  { name: 'AccountSwitcher name', state: 'hover', chain: ['.pklnx-account-switcher', '.pklnx-account-switcher[data-hovered]'], containers: ON },
+  { name: 'AccountSwitcher name', state: 'pressed', chain: ['.pklnx-account-switcher', '.pklnx-account-switcher[data-pressed]'], containers: ON },
+  { name: 'AccountSwitcher count', state: 'default', chain: ['.pklnx-account-switcher__count'], containers: LIST },
+  { name: 'AccountSwitcher count', state: 'hover', chain: ['.pklnx-account-switcher__count'], containers: ROW_HOVER },
+  { name: 'AccountSwitcher tile', state: 'default', chain: ['.pklnx-account-switcher__tile'], containers: LIST },
+  { name: 'Avatar', state: 'default', chain: ['.pklnx-avatar'], containers: ON },
+  { name: 'AppHeader', state: 'default', chain: ['.pklnx-app-header'], containers: ['ground'] },
+  // A plain Button in the header's actions (its default label; under the pointer: its own test below).
+  { name: 'Button plain in the AppHeader', state: 'default', chain: ['.pklnx-button', '.pklnx-button--plain'], containers: HEADER },
 ];
 // Focus rings: outside on controls, on the grounds around the control; inset on rows, on the row's own
 // ground (a menu item with keyboard focus is also data-focused, so it lies on its highlight).
@@ -170,6 +218,24 @@ const FOCUS = [
     { name: 'the gap between radios', selector: '.pklnx-radio-group__items', prop: 'gap', grounds: ['field', 'control-border', 'accent', 'danger'] },
   ] },
   { name: 'Switch', selector: '.pklnx-switch__button[data-focus-visible] .pklnx-switch__track', containers: ON },
+  // Part 5. Rows inset on their own ground (a selected row and the current link: SELECTED_RINGS); the tab, the
+  // tab panel and the account switcher card are controls. A Button and a SearchField in the AppHeader: there.
+  { name: 'List row', selector: '.pklnx-list-item[data-focus-visible]', containers: [...LIST, ...ROW_HOVER, ...MESSAGE_SELECTED], inset: true },
+  { name: 'Tab', selector: '.pklnx-tab[data-focus-visible]', containers: ON, beyond: [
+    // A neighbouring tab has no fill of its own: the grounds the tabs sit on.
+    { name: 'the gap between tabs', selector: '.pklnx-tab-list', prop: 'gap', grounds: ON },
+  ] },
+  { name: 'TabPanel', selector: '.pklnx-tab-panel[data-focus-visible]', containers: ON },
+  { name: 'Sidebar link', selector: '.pklnx-sidebar-link[data-focus-visible]', containers: [...LIST, ...ROW_HOVER], inset: true },
+  { name: 'AccountSwitcher', selector: '.pklnx-account-switcher[data-focus-visible]', containers: ON },
+  { name: 'Button in the AppHeader', selector: '.pklnx-button[data-focus-visible]', containers: HEADER },
+  { name: 'SearchField in the AppHeader', selector: '.pklnx-search-field__box[data-focus-within]', containers: HEADER },
+];
+// The keyboard ring of a `selected` row and of the current link (plan A5, "State rules"): inset, in
+// `on-selected`, never `focus` (dark `focus` on `selected` is 2.95). `chain` is the ring's rules in cascade order.
+const SELECTED_RINGS = [
+  { name: 'List row, selected', chain: ['.pklnx-list-item[data-focus-visible]', '.pklnx-list--default .pklnx-list-item[data-selected][data-focus-visible]'], ground: 'selected' },
+  { name: 'Sidebar link, current', chain: ['.pklnx-sidebar-link[data-focus-visible]', '.pklnx-sidebar-link[aria-current="page"][data-focus-visible]'], ground: 'selected' },
 ];
 const OUTSIDE = 'var(--pklnx-focus-offset)';
 const INSET = 'calc(-1 * var(--pklnx-focus-width))';
@@ -177,6 +243,10 @@ const INSET = 'calc(-1 * var(--pklnx-focus-width))';
 // listed non-colour cue must be in the selected rule.
 const SELECTED = [
   { name: 'SegmentedControl segment', selector: '.pklnx-segment[data-selected]', around: 'fill', cue: [['font-weight', '600'], ['box-shadow', 'var(--pklnx-shadow-control)']] },
+  // Part 5: the selected row of a list (both variants) and the current link: weight 600 (`pklnx-row`, selected).
+  { name: 'List row', selector: '.pklnx-list--default .pklnx-list-item[data-selected]', around: 'surface', cue: [['font-weight', 'var(--pklnx-row-font-weight-selected)']] },
+  { name: 'List row (message)', selector: '.pklnx-list--message .pklnx-list-item[data-selected]', around: 'surface', cue: [['font-weight', 'var(--pklnx-row-font-weight-selected)']] },
+  { name: 'Sidebar link', selector: '.pklnx-sidebar-link[aria-current="page"]', around: 'surface', cue: [['font-weight', 'var(--pklnx-row-font-weight-selected)']] },
 ];
 // Selected states told apart by a mark alone (no fill): the mark is hidden by default and shown when
 // selected; its colour is a label of LABELS above.
@@ -185,7 +255,8 @@ const MARKS = [
   { name: 'Radio', mark: '.pklnx-radio__circle::after', selector: '.pklnx-radio__button[data-selected] .pklnx-radio__circle::after' },
 ];
 // (The check mark of a chosen Select option and of a checkbox are drawn only in that state: ui-forms.)
-const DISABLED = ['.pklnx-button[data-disabled]', '.pklnx-segment[data-disabled]', '.pklnx-menu-item[data-disabled]', '.pklnx-field[data-disabled]', '.pklnx-select-item[data-disabled]', '.pklnx-checkbox[data-disabled]', '.pklnx-radio[data-disabled]', '.pklnx-switch[data-disabled]'];
+const DISABLED = ['.pklnx-button[data-disabled]', '.pklnx-segment[data-disabled]', '.pklnx-menu-item[data-disabled]', '.pklnx-field[data-disabled]', '.pklnx-select-item[data-disabled]', '.pklnx-checkbox[data-disabled]', '.pklnx-radio[data-disabled]', '.pklnx-switch[data-disabled]',
+  '.pklnx-list-item[data-disabled]', '.pklnx-tab[data-disabled]', '.pklnx-sidebar-link[data-disabled]', '.pklnx-account-switcher[data-disabled]'];
 // Boundaries and fills of part 4 (Q-P4: 3:1 for every field, the search field included; plan A5): the colour
 // `prop` of the chain holds 3:1 on every ground next to it, a FOUNDATION_PAIRS pair. A boundary
 // (border-color) lies between the control's own ground (its background-color, when it has one) and the
@@ -213,6 +284,23 @@ const BOUNDARIES = [
   { name: 'Switch track', state: 'on', chain: TRACK_ON, prop: 'background-color', containers: ON },
   { name: 'Switch thumb', state: 'off', chain: ['.pklnx-switch__thumb'], prop: 'background-color', on: TRACK_OFF },
   { name: 'Switch thumb', state: 'on', chain: ['.pklnx-switch__thumb', '.pklnx-switch__button[data-selected] .pklnx-switch__thumb'], prop: 'background-color', on: TRACK_ON },
+  // Part 5: a SearchField in the AppHeader keeps its 3:1 boundary on the translucent header.
+  { name: 'SearchField in the AppHeader', state: 'default', chain: ['.pklnx-search-field__box'], prop: 'border-color', containers: HEADER },
+];
+// Icons, chevrons and indicators of part 5: graphics, 3:1 on every ground they lie on (`prop` of the chain;
+// read by boundaryProblems: a colour on `containers`). An icon is `accent`, a chevron `text-secondary`; on a
+// `selected` row both are `on-selected`. The tab indicator and the account tile are fills.
+const GRAPHICS = [
+  { name: 'List row icon', state: 'default', chain: ['.pklnx-list-item__icon'], prop: 'color', containers: [...LIST, ...ROW_HOVER] },
+  { name: 'List row icon', state: 'selected', chain: ['.pklnx-list-item__icon', '.pklnx-list--default .pklnx-list-item[data-selected] .pklnx-list-item__icon'], prop: 'color', containers: ROW_SELECTED },
+  { name: 'List row icon (message)', state: 'selected', chain: ['.pklnx-list-item__icon'], prop: 'color', containers: MESSAGE_SELECTED },
+  { name: 'List row chevron', state: 'default', chain: ['.pklnx-list-item__chevron'], prop: 'color', containers: [...LIST, ...ROW_HOVER, ...MESSAGE_SELECTED] },
+  { name: 'List row chevron', state: 'selected', chain: ['.pklnx-list-item__chevron', '.pklnx-list--default .pklnx-list-item[data-selected] .pklnx-list-item__chevron'], prop: 'color', containers: ROW_SELECTED },
+  { name: 'Tab indicator', state: 'selected', chain: ['.pklnx-tab::after', '.pklnx-tab[data-selected]::after'], prop: 'background-color', containers: ON },
+  { name: 'Sidebar link icon', state: 'default', chain: ['.pklnx-sidebar-link__icon'], prop: 'color', containers: [...LIST, ...ROW_HOVER] },
+  { name: 'Sidebar link icon', state: 'current', chain: ['.pklnx-sidebar-link__icon', '.pklnx-sidebar-link[aria-current="page"] .pklnx-sidebar-link__icon'], prop: 'color', containers: ROW_SELECTED },
+  { name: 'AccountSwitcher chevron', state: 'default', chain: ['.pklnx-account-switcher__chevron'], prop: 'color', containers: [...LIST, ...ROW_HOVER] },
+  { name: 'AccountSwitcher tile', state: 'default', chain: ['.pklnx-account-switcher__tile'], prop: 'background-color', containers: LIST },
 ];
 // State rules that set no colour (what hides the clear button of an empty search field; a disabled radio in a
 // disabled group, which the group already draws at the disabled opacity; Carbon's invalid outline taken off the
@@ -220,6 +308,8 @@ const BOUNDARIES = [
 const NO_COLOUR = [
   '.pklnx-search-field[data-empty] .pklnx-search-field__clear', '.pklnx-radio-group[data-disabled] .pklnx-radio[data-disabled]',
   '.pklnx-text-field__input[data-invalid]:not([data-focused])', '.pklnx-search-field__input[data-invalid]:not([data-focused])',
+  // Part 5: the hairlines next to a selected message row are hidden (visibility only).
+  '.pklnx-list--message .pklnx-list-item[data-selected]::before', '.pklnx-list--message .pklnx-list-item[data-selected] + .pklnx-list-item::before',
 ];
 
 const rules = stylesheet(read('ui/pklnx-ui.css'));
@@ -244,7 +334,7 @@ function labelProblems(rulesIn, table = LABELS) {
 }
 
 test('ui-states: every label of every component state holds 4.5:1 in both themes and is a FOUNDATION_PAIRS pair', () => {
-  assert.equal(LABELS.length, 54);
+  assert.equal(LABELS.length, 87);
   assert.deepEqual(labelProblems(rules), []);
 });
 
@@ -305,6 +395,39 @@ test('ui-states: the label pairs are the ones the plan names (A5, "Button varian
     'Radio dot checked: on-accent on accent',
     'Radio dot checked, invalid: on-accent on danger',
     'Switch label default: text on ground, surface, surface-raised',
+    'List section header default: text-secondary on surface',
+    'List row default: text on surface',
+    'List row hover: text on highlight@surface',
+    'List row selected: on-selected on selected',
+    'List row (message) selected: text on accent-subtle@surface',
+    'List row description default: text-secondary on surface',
+    'List row description hover: text-secondary on highlight@surface',
+    'List row description selected: on-selected on selected',
+    'List row description (message) selected: text-secondary on accent-subtle@surface',
+    'List row count default: text-secondary on surface',
+    'List row count hover: text-secondary on highlight@surface',
+    'List row count selected: on-selected on selected',
+    'List row count (message) selected: text-secondary on accent-subtle@surface',
+    'Tab default: text-secondary on ground, surface, surface-raised',
+    'Tab hover: text on ground, surface, surface-raised',
+    'Tab selected: text on ground, surface, surface-raised',
+    'Sidebar section header default: text-secondary on surface',
+    'Sidebar link default: text on surface',
+    'Sidebar link hover: text on highlight@surface',
+    'Sidebar link current: on-selected on selected',
+    'Sidebar link count default: text-secondary on surface',
+    'Sidebar link count hover: text-secondary on highlight@surface',
+    'Sidebar link count current: on-selected on selected',
+    'Drawer default: text on surface',
+    'AccountSwitcher name default: text on surface',
+    'AccountSwitcher name hover: text on highlight@surface',
+    'AccountSwitcher name pressed: text on highlight@surface',
+    'AccountSwitcher count default: text-secondary on surface',
+    'AccountSwitcher count hover: text-secondary on highlight@surface',
+    'AccountSwitcher tile default: on-accent on accent',
+    'Avatar default: on-accent on accent',
+    'AppHeader default: text on header@ground',
+    'Button plain in the AppHeader default: accent on header@ground',
   ]);
 });
 
@@ -349,6 +472,13 @@ test('ui-states: controls draw the focus ring outside and rows inset, in `focus`
     'Checkbox: ground, surface, surface-raised',
     'Radio: ground, surface, surface-raised',
     'Switch: ground, surface, surface-raised',
+    'List row: surface, highlight@surface, accent-subtle@surface',
+    'Tab: ground, surface, surface-raised',
+    'TabPanel: ground, surface, surface-raised',
+    'Sidebar link: surface, highlight@surface',
+    'AccountSwitcher: ground, surface, surface-raised',
+    'Button in the AppHeader: header@ground',
+    'SearchField in the AppHeader: header@ground',
   ]);
   // The checker against the layout of issue 119: a 2px gap puts the ring on a selected neighbour.
   const css = read('ui/pklnx-ui.css');
@@ -425,6 +555,7 @@ test('ui-states: the boundaries, checked fills and the switch of the form contro
     'Switch track on: accent on ground, surface, surface-raised',
     'Switch thumb off: on-accent on control-border',
     'Switch thumb on: on-accent on accent',
+    'SearchField in the AppHeader default: control-border on fill, header@ground',
   ]);
   // The grounds the labels of SEARCH lie on: the search box is the fill (Q-P4: the fill with the boundary).
   assert.equal(effective(rules, ['.pklnx-search-field__box'], 'background-color'), 'var(--pklnx-fill)');
@@ -483,7 +614,7 @@ test('ui-states: disabled controls draw at pklnx-opacity-disabled (exempt from c
 });
 
 test('ui-states: every state rule of ui/pklnx-ui.css is in the table', () => {
-  const covered = new Set([...LABELS.flatMap((s) => s.chain), ...FOCUS.map((f) => f.selector), ...SELECTED.map((s) => s.selector), ...MARKS.map((m) => m.selector), ...DISABLED, ...BOUNDARIES.flatMap((b) => [...b.chain, ...(b.on ?? [])]), ...NO_COLOUR]);
+  const covered = new Set([...LABELS.flatMap((s) => s.chain), ...FOCUS.map((f) => f.selector), ...SELECTED.map((s) => s.selector), ...MARKS.map((m) => m.selector), ...DISABLED, ...[...BOUNDARIES, ...GRAPHICS].flatMap((b) => [...b.chain, ...(b.on ?? [])]), ...SELECTED_RINGS.flatMap((r) => r.chain), ...NO_COLOUR]);
   const stateful = rules.flatMap((r) => r.selectors).filter((s) => /\[data-(hovered|pressed|selected|focused|focus-visible|focus-within|invalid|disabled|current|indeterminate|placeholder|empty)\]|\[aria-(current|checked|selected)/.test(s));
   assert.ok(stateful.length >= 10, 'the state rules are read');
   assert.deepEqual(stateful.filter((s) => !covered.has(s)), []);
@@ -497,7 +628,72 @@ test('ui-states: every state rule of ui/pklnx-ui.css is in the table', () => {
   }
 });
 
-// The checker against known bad stylesheets, the plan's counter-proofs in miniature.
+test('ui-states: icons, chevrons and indicators of the navigation hold 3:1 on every ground they lie on, in both themes (part 5)', () => {
+  assert.deepEqual(boundaryProblems(rules, GRAPHICS), []);
+  assert.deepEqual(GRAPHICS.map((b) => `${b.name} ${b.state}: ${tokenOf(effective(rules, b.chain, b.prop))} on ${boundaryGrounds(rules, b).join(', ')}`), [
+    'List row icon default: accent on surface, highlight@surface',
+    'List row icon selected: on-selected on selected',
+    'List row icon (message) selected: accent on accent-subtle@surface',
+    'List row chevron default: text-secondary on surface, highlight@surface, accent-subtle@surface',
+    'List row chevron selected: on-selected on selected',
+    'Tab indicator selected: accent on ground, surface, surface-raised',
+    'Sidebar link icon default: accent on surface, highlight@surface',
+    'Sidebar link icon current: on-selected on selected',
+    'AccountSwitcher chevron default: text-secondary on surface, highlight@surface',
+    'AccountSwitcher tile default: accent on surface',
+  ]);
+  // The indicator shows only on the selected tab, and it is 2px high.
+  assert.equal(effective(rules, ['.pklnx-tab::after'], 'background-color'), 'transparent');
+  assert.equal(effective(rules, ['.pklnx-tab::after'], 'height'), '2px');
+  // The checker against a bad stylesheet: the accent icon kept on a selected row (accent on selected).
+  const css = `${read('ui/pklnx-ui.css')}\n.pklnx-list--default .pklnx-list-item[data-selected] .pklnx-list-item__icon { color: var(--pklnx-accent); }\n`;
+  const p = boundaryProblems(stylesheet(css), GRAPHICS);
+  assert.ok(p.includes('List row icon selected: accent on selected is not a 3:1 pair of FOUNDATION_PAIRS'), p.join('\n'));
+});
+
+// Every failing ring of SELECTED_RINGS, as text; [] when all hold.
+function selectedRingProblems(rulesIn) {
+  const problems = [];
+  for (const r of SELECTED_RINGS) {
+    const colour = tokenOf(effective(rulesIn, r.chain, 'outline-color')) ?? /var\(--pklnx-([\w-]+)\)$/.exec(effective(rulesIn, r.chain, 'outline') ?? '')?.[1];
+    if (colour !== 'on-selected') problems.push(`${r.name}: the ring is ${colour}, not on-selected`);
+    if (!inPairs(colour, r.ground, 3)) problems.push(`${r.name}: ${colour} on ${r.ground} is not a 3:1 pair of FOUNDATION_PAIRS`);
+    for (const theme of THEMES) if (ratio(theme, colour, r.ground) < 3) problems.push(`${r.name}: ${theme} ${colour} on ${r.ground} ${ratio(theme, colour, r.ground)} < 3`);
+  }
+  return problems;
+}
+
+test('ui-states: a selected row and the current link draw their keyboard ring inset in on-selected, 3:1 on selected (plan A5)', () => {
+  assert.deepEqual(selectedRingProblems(rules), []);
+  for (const r of SELECTED_RINGS) {
+    assert.equal(effective(rules, r.chain, 'outline'), 'var(--pklnx-focus-width) solid var(--pklnx-focus)', `${r.name}: the ring's width and style`);
+    assert.equal(effective(rules, r.chain, 'outline-offset'), INSET, `${r.name}: inset`);
+  }
+  // The plan's counter-proof: the selected row's ring in `focus` fails (dark 2.95).
+  assert.equal(ratio('dark', 'focus', 'selected'), 2.95);
+  const css = read('ui/pklnx-ui.css');
+  const from = '.pklnx-list--default .pklnx-list-item[data-selected][data-focus-visible] {\n  outline-color: var(--pklnx-on-selected);';
+  assert.ok(css.includes(from), from);
+  const p = selectedRingProblems(stylesheet(css.replace(from, from.replace('on-selected', 'focus'))));
+  assert.ok(p.includes('List row, selected: dark focus on selected 2.95 < 3'), p.join('\n'));
+});
+
+test('ui-states: the header\'s plain buttons under the pointer and pressed hold 4.5:1 on highlight over the header over the ground (part 5)', () => {
+  // highlight over header over ground: two translucent layers, which `a@b` grounds cannot name.
+  const labels = { hover: tokenOf(effective(rules, ['.pklnx-button', '.pklnx-button--plain', '.pklnx-button--plain[data-hovered]'], 'color')), pressed: tokenOf(effective(rules, ['.pklnx-button', '.pklnx-button--plain', '.pklnx-button--plain[data-hovered]', '.pklnx-button--plain[data-pressed]'], 'color')) };
+  assert.deepEqual(labels, { hover: 'accent', pressed: 'accent-pressed' });
+  assert.equal(effective(rules, ['.pklnx-button', '.pklnx-button--plain', '.pklnx-button--plain[data-hovered]'], 'background-color'), 'var(--pklnx-highlight)');
+  for (const theme of THEMES) {
+    const all = resolved.colors[theme];
+    const ground = over(all.highlight, over(all.header, all.ground));
+    for (const [state, fg] of Object.entries(labels)) {
+      const r = Math.round(contrast(all[fg], ground) * 100) / 100;
+      assert.ok(r >= 4.5, `${theme} ${state}: ${fg} on highlight@header@ground ${r} < 4.5`);
+    }
+  }
+});
+
+
 test('ui-states: the checks fail on the plan\'s counter-examples', () => {
   const css = read('ui/pklnx-ui.css');
   const bad = (from, to) => {

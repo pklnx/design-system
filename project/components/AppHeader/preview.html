@@ -1,0 +1,31 @@
+<!-- @dsCard group="Navigation" height=200 width=1200 subtitle="Translucent top bar with blur: brand, search and actions" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>AppHeader</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.page{height:200px;overflow:auto}.content{padding:24px 18px}.content p{margin:0 0 12px}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var icon = function (name) { return h(P.Icon, { name: name }); };
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'page' },
+  h(P.AppHeader, {
+    brand: h(P.Logo, { height: 22 }),
+    search: h(P.SearchField, { 'aria-label': 'Nachrichten durchsuchen', placeholder: 'Suchen' }),
+    actions: [
+      h(P.Button, { key: 'new', variant: 'plain', icon: icon('plus'), 'aria-label': 'Neue Nachricht' }),
+      h(P.Button, { key: 'settings', variant: 'plain', icon: icon('settings'), 'aria-label': 'Einstellungen' }),
+      h(P.Avatar, { key: 'me', name: 'Robert Pöhler', 'aria-label': 'Robert Pöhler' })
+    ]
+  }),
+  h('div', { className: 'content pklnx-body' },
+    h('p', null, 'Der Inhalt läuft unter der Kopfzeile durch; sie bleibt oben und lässt ihn verschwommen durchscheinen.'),
+    h('p', null, 'Posteingang · 12 ungelesen'),
+    h('p', null, 'Archiv · 1 240 Nachrichten'),
+    h('p', null, 'Belege · 38 Nachrichten')
+  )
+)));
+</script>
+</body>
+</html>

@@ -5,11 +5,11 @@
 // `node --test` runs it in its own process: React Aria caches the platform at its first look (outside
 // NODE_ENV=test), and its Sheet module reads it at import, so navigator.platform and the user agent are
 // set to an iPhone's before React Aria and the library are imported.
-//   (a) Opening each modal overlay of the library (Dialog, the sheet, Menu, Popover, Select) inserts exactly one
+//   (a) Opening each modal overlay of the library (Dialog, the sheet, Menu, Popover, Select; part 5: the
+//       sidebar's drawer and the AccountSwitcher's menu) inserts exactly one
 //       <style>, with exactly React Aria's `overscroll-behavior: contain` text, and nothing else; closing
 //       it removes the <style> again. This is what a browser with `style-src 'self'` refuses (one console
-//       violation per opening on iPhone and iPad). Later parts add their overlays (DatePicker, the drawer,
-//       AccountSwitcher).
+//       violation per opening on iPhone and iPad). Part 7 adds its overlay (DatePicker).
 //   (b) React Aria's source (react-aria/dist/private/overlays/usePreventScroll.mjs) still has that text and
 //       no id guard, so a bump that changes it fails here and reopens A8.
 //   (c) ui/pklnx-ui.css sets `overscroll-behavior: contain` on every scroll container the overlays draw
@@ -42,9 +42,10 @@ const frame = () => act(() => new Promise((resolve) => requestAnimationFrame(() 
 
 // React Aria's scroll-lock rule, as usePreventScroll.mjs writes it (whitespace aside).
 const IOS_STYLE = '@layer { * { overscroll-behavior: contain; } }';
-// The scroll containers of the overlays: the popover card (Popover, Menu and the list of a Select) and the
-// body of a dialog or sheet. Later parts add theirs (drawer, calendar).
-const OVERLAY_SCROLLERS = ['.pklnx-popover', '.pklnx-dialog__body'];
+// The scroll containers of the overlays: the popover card (Popover, Menu and the list of a Select, the
+// AccountSwitcher's menu), the body of a dialog or sheet, and the sidebar (in the drawer, part 5; the same
+// element scrolls in place above the breakpoint). Part 7 adds its own (calendar).
+const OVERLAY_SCROLLERS = ['.pklnx-popover', '.pklnx-dialog__body', '.pklnx-sidebar'];
 
 test('ui-csp-ios: NODE_ENV is not `test`, and React Aria sees an iPhone with WebKit', () => {
   assert.notEqual(process.env.NODE_ENV, 'test');
@@ -80,7 +81,11 @@ const OVERLAYS = [
   ['Popover', () => de(h(ui.DialogTrigger, null, h(ui.Button, null, 'Öffnen'), h(ui.Popover, { 'aria-label': 'Info' }, h('p', null, 'Text'))))],
   // The Select's trigger is named by its value and its label ("Element wählen Öffnen").
   ['Select', () => de(h(ui.Select, { label: 'Öffnen' }, h(ui.SelectItem, { id: 'a' }, 'Archiv'), h(ui.SelectItem, { id: 'b' }, 'Belege')))],
+  // Part 5. The drawer's button is named by `openLabel`; the AccountSwitcher's card by the chosen account.
+  ['NavigationSidebar drawer', () => de(h(ui.NavigationSidebar, { 'aria-label': 'Postfächer', presentation: 'drawer', openLabel: 'Öffnen' }, h(ui.NavigationSection, { title: 'Mail' }, h(ui.NavigationLink, { href: '#inbox', isCurrent: true }, 'Posteingang'))))],
+  ['AccountSwitcher', () => de(h(ui.AccountSwitcher, { accounts: [{ id: 'a', name: 'Öffnen' }, { id: 'b', name: 'Arbeit' }], defaultValue: 'a' }))],
 ];
+const OPEN_OVERLAY = '.pklnx-dialog, .pklnx-popover, .pklnx-drawer';
 const OPENER = /Öffnen$/;
 
 for (const [name, app] of OVERLAYS) {
@@ -97,14 +102,14 @@ for (const [name, app] of OVERLAYS) {
       await frame();
       await frame();
     });
-    assert.ok(document.querySelector('.pklnx-dialog, .pklnx-popover') !== null, `${name}: the overlay is open`);
+    assert.ok(document.querySelector(OPEN_OVERLAY) !== null, `${name}: the overlay is open`);
     assert.deepEqual(opened, [['STYLE', IOS_STYLE]], `${name}: exactly one <style>, React Aria's scroll lock`);
     assert.deepEqual(headStyles(), [['STYLE', IOS_STYLE]], 'it sits in the head');
     const closed = await added(async () => {
       await user.keyboard('{Escape}');
       await frame();
     });
-    assert.ok(document.querySelector('.pklnx-dialog, .pklnx-popover') === null, `${name}: closed`);
+    assert.ok(document.querySelector(OPEN_OVERLAY) === null, `${name}: closed`);
     assert.deepEqual(closed, [], 'nothing is added on close');
     assert.deepEqual(headStyles(), [], 'closing removes the <style>');
     unmount();
@@ -149,7 +154,7 @@ test('ui-csp-ios (c): ui/pklnx-ui.css sets overscroll-behavior: contain on every
 
 test('ui-csp-ios (c): each opened overlay draws its scroll container', async () => {
   const user = userEvent.setup();
-  for (const [name, app, selector] of [['Popover', OVERLAYS[4][1], '.pklnx-popover'], ['Menu', OVERLAYS[3][1], '.pklnx-popover'], ['Dialog', OVERLAYS[0][1], '.pklnx-dialog__body'], ['sheet', OVERLAYS[1][1], '.pklnx-dialog__body'], ['Select', OVERLAYS[5][1], '.pklnx-popover--select']]) {
+  for (const [name, app, selector] of [['Popover', OVERLAYS[4][1], '.pklnx-popover'], ['Menu', OVERLAYS[3][1], '.pklnx-popover'], ['Dialog', OVERLAYS[0][1], '.pklnx-dialog__body'], ['sheet', OVERLAYS[1][1], '.pklnx-dialog__body'], ['Select', OVERLAYS[5][1], '.pklnx-popover--select'], ['drawer', OVERLAYS[6][1], '.pklnx-drawer .pklnx-sidebar'], ['AccountSwitcher', OVERLAYS[7][1], '.pklnx-popover--menu']]) {
     const { unmount } = render(app());
     await user.click(screen.getByRole('button', { name: OPENER }));
     assert.ok(document.querySelector(selector) !== null, `${name}: ${selector}`);

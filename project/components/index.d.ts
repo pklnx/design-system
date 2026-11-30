@@ -263,6 +263,117 @@ export declare function Radio(props: RadioProps & React.RefAttributes<HTMLDivEle
 export type SwitchProps = { isSelected?: boolean; defaultSelected?: boolean; onChange?: (isSelected: boolean) => void; description?: React.ReactNode; isDisabled?: boolean; isReadOnly?: boolean; name?: string; value?: string; autoFocus?: boolean; id?: string; className?: string; 'aria-describedby'?: string } & ({ children: React.ReactNode; 'aria-label'?: string } | { children?: undefined; 'aria-label': string });
 export declare function Switch(props: SwitchProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
 
+/** List: rows on React Aria GridList, in ListSections with a header; the default list draws a selected row as the `selected` surface, `variant="message"` (the message list) on `accent-subtle`. Arrow keys, Home, End and typeahead move; Space selects, Enter selects or runs `onAction`. Needs `aria-label` or `aria-labelledby`. The ref reaches the grid element. */
+export type ListProps = {
+  children: React.ReactNode;
+  /** `default`: the `selected` surface for a selected row; `message`: `accent-subtle`, hairlines between rows. */
+  variant?: 'default' | 'message';
+  selectionMode?: 'none' | 'single' | 'multiple';
+  /** `toggle` (default): a press adds or removes a row; `replace`: a press or an arrow key replaces the selection. */
+  selectionBehavior?: 'toggle' | 'replace';
+  selectedKeys?: 'all' | Iterable<Key>;
+  defaultSelectedKeys?: 'all' | Iterable<Key>;
+  onSelectionChange?: (keys: Selection) => void;
+  disallowEmptySelection?: boolean;
+  disabledKeys?: Iterable<Key>;
+  /** Enter or a press on a row (when it does not select). */
+  onAction?: (key: Key) => void;
+  autoFocus?: boolean;
+  id?: string;
+  className?: string;
+} & ({ 'aria-label': string } | { 'aria-labelledby': string });
+export declare function List(props: ListProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** ListSection: a group of rows with a header (`title`), or with `aria-label` when it has none. */
+export type ListSectionProps = { children: React.ReactNode; id?: Key; className?: string } & ({ title: React.ReactNode; 'aria-label'?: string } | { title?: undefined; 'aria-label': string });
+export declare function ListSection(props: ListSectionProps & React.RefAttributes<HTMLElement>): React.ReactElement;
+
+/** ListItem: a row with an optional icon, its label, an optional second line (`description`), an optional count and an optional chevron. A label that is not a plain string needs `textValue` (typeahead and the row's name). A count joins the row's name ("Posteingang 12") unless `aria-label` is given. `href` makes the row a link. The ref reaches the row element. */
+export interface ListItemProps { children: React.ReactNode; id?: Key; icon?: React.ReactNode; description?: React.ReactNode; count?: React.ReactNode; chevron?: boolean; textValue?: string; isDisabled?: boolean; onAction?: () => void; href?: string; target?: string; className?: string; 'aria-label'?: string; }
+export declare function ListItem(props: ListItemProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** Tabs: a TabList and the TabPanels it switches between (React Aria Tabs). The ref reaches the root element. */
+export interface TabsProps { children: React.ReactNode; selectedKey?: Key | null; defaultSelectedKey?: Key; onSelectionChange?: (key: Key) => void; disabledKeys?: Iterable<Key>; isDisabled?: boolean; /** `automatic` (default): the arrow keys select; `manual`: they move the focus, Enter or Space selects. */ keyboardActivation?: 'automatic' | 'manual'; orientation?: 'horizontal' | 'vertical'; id?: string; className?: string; }
+export declare function Tabs(props: TabsProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** TabList: the row of Tabs. Needs `aria-label` or `aria-labelledby`. */
+export type TabListProps = { children: React.ReactNode; className?: string } & ({ 'aria-label': string } | { 'aria-labelledby': string });
+export declare function TabList(props: TabListProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** Tab: a label with an optional icon before it; `id` matches its TabPanel. */
+export interface TabProps { id: Key; children: React.ReactNode; icon?: React.ReactNode; isDisabled?: boolean; href?: string; className?: string; 'aria-label'?: string; }
+export declare function Tab(props: TabProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** TabPanel: the content of the Tab with the same `id`; it is drawn while its tab is selected. */
+export interface TabPanelProps { id: Key; children: React.ReactNode; shouldForceMount?: boolean; className?: string; }
+export declare function TabPanel(props: TabPanelProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+export type SidebarPresentation = 'auto' | 'sidebar' | 'drawer';
+/** NavigationSidebar: a `<nav>` landmark with NavigationSections of NavigationLinks; below 640px (`presentation="auto"`, the default) a drawer from the left, opened by its button. Needs `aria-label`. The ref reaches the `<nav>` in the sidebar layout and while the drawer is open; it is `null` while the drawer is closed (the `<nav>` is mounted only inside the open drawer). */
+export interface NavigationSidebarProps {
+  children: React.ReactNode;
+  'aria-label': string;
+  /** `auto` (default): the drawer below 640px, else the sidebar; `sidebar` and `drawer` force one. */
+  presentation?: SidebarPresentation;
+  isDrawerOpen?: boolean;
+  defaultDrawerOpen?: boolean;
+  onDrawerOpenChange?: (isOpen: boolean) => void;
+  /** Leaves out the button that opens the drawer (the app opens it with `isDrawerOpen` from a button of its own). */
+  hideDrawerButton?: boolean;
+  /** The label of the button that opens the drawer; default "Navigation öffnen" / "Open navigation". */
+  openLabel?: string;
+  /** The label of the drawer's close button; default "Schließen" / "Close". */
+  closeLabel?: string;
+  id?: string;
+  className?: string;
+}
+export declare function NavigationSidebar(props: NavigationSidebarProps & React.RefAttributes<HTMLElement>): React.ReactElement;
+
+/** NavigationSection: a list of links with a header (`title`), or with `aria-label` when it has none. */
+export type NavigationSectionProps = { children: React.ReactNode; id?: string; className?: string } & ({ title: React.ReactNode; 'aria-label'?: string } | { title?: undefined; 'aria-label': string });
+export declare function NavigationSection(props: NavigationSectionProps & React.RefAttributes<HTMLDivElement>): React.ReactElement;
+
+/** NavigationLink: a link of the sidebar with an optional icon and count; `isCurrent` marks the current page (`aria-current="page"`, the `selected` surface). In the drawer a press closes the drawer. The ref reaches the link element. */
+export interface NavigationLinkProps { href: string; children: React.ReactNode; icon?: React.ReactNode; count?: React.ReactNode; isCurrent?: boolean; onPress?: (e: PressEvent) => void; target?: string; rel?: string; isDisabled?: boolean; className?: string; 'aria-label'?: string; }
+export declare function NavigationLink(props: NavigationLinkProps & React.RefAttributes<HTMLAnchorElement>): React.ReactElement;
+
+/** An account of the AccountSwitcher: its id, name, optional count and initials (default: from the name). */
+export interface Account { id: string; name: string; count?: React.ReactNode; initials?: string; }
+/** AccountSwitcher: a card button with the chosen account's tile, name and count that opens a menu: "All accounts", the accounts, "Add account". `value` is the chosen account's id or null for all accounts; `onChange` reports a new choice (remembering it is the app's job). The ref reaches the card button. */
+export interface AccountSwitcherProps {
+  accounts: Account[];
+  value?: string | null;
+  defaultValue?: string | null;
+  onChange?: (value: string | null) => void;
+  /** Shows "Add account" after a separator; runs on its press. */
+  onAddAccount?: () => void;
+  /** Shows "All accounts" (default true). */
+  allAccounts?: boolean;
+  /** The count shown while all accounts are chosen. */
+  allCount?: React.ReactNode;
+  /** The name of the group of accounts in the menu; default "Konten" / "Accounts". */
+  accountsLabel?: string;
+  /** Default "Alle Konten" / "All accounts". */
+  allAccountsLabel?: string;
+  /** Default "Konto hinzufügen" / "Add account". */
+  addAccountLabel?: string;
+  isOpen?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+  isDisabled?: boolean;
+  id?: string;
+  className?: string;
+}
+export declare function AccountSwitcher(props: AccountSwitcherProps & React.RefAttributes<HTMLButtonElement>): React.ReactElement;
+
+/** Avatar: initials on the accent, round; `m` 32px (default), `l` 40px. With `aria-label` an image with that name, else hidden from assistive technology. The ref reaches the element. */
+export type AvatarProps = { size?: 'm' | 'l'; id?: string; className?: string; 'aria-label'?: string } & ({ name: string; initials?: string } | { name?: string; initials: string });
+export declare function Avatar(props: AvatarProps & React.RefAttributes<HTMLSpanElement>): React.ReactElement;
+
+/** AppHeader: the translucent top bar, a `<header>` landmark with the slots `brand`, `search` and `actions` (children go between search and actions). The ref reaches the `<header>`. */
+export interface AppHeaderProps { brand?: React.ReactNode; search?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode; id?: string; className?: string; 'aria-label'?: string; }
+export declare function AppHeader(props: AppHeaderProps & React.RefAttributes<HTMLElement>): React.ReactElement;
+
 /** React Aria's I18nProvider: sets the locale of the components below it (built-in strings and React Aria's own). Without it they follow navigator.language. */
 export interface I18nProviderProps { locale?: string; children: React.ReactNode; }
 export declare function I18nProvider(props: I18nProviderProps): React.ReactElement;

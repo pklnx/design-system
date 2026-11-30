@@ -403,13 +403,17 @@ const libraryNames = (/^import \{([^}]*)\} from '\.\.\/ui\/index\.js';/m.exec(re
 const groupOrder = JSON.parse((/^const groupOrder = (\[[^\]]*\]);/m.exec(read('scripts/build_site.mjs'))?.[1] ?? '[]').replace(/'/g, '"'));
 // The parts of a component (its trigger and its items) have no preview of their own: the preview of the
 // component they belong to draws them.
-const COMPONENT_PARTS = { DialogTrigger: 'Dialog', MenuTrigger: 'Menu', MenuItem: 'Menu', MenuSection: 'Menu', MenuSeparator: 'Menu', SelectItem: 'Select', Radio: 'RadioGroup' };
+const COMPONENT_PARTS = {
+  DialogTrigger: 'Dialog', MenuTrigger: 'Menu', MenuItem: 'Menu', MenuSection: 'Menu', MenuSeparator: 'Menu', SelectItem: 'Select', Radio: 'RadioGroup',
+  ListItem: 'List', ListSection: 'List', TabList: 'Tabs', Tab: 'Tabs', TabPanel: 'Tabs', NavigationSection: 'NavigationSidebar', NavigationLink: 'NavigationSidebar',
+};
 
 test('previews: every component of the library has a preview in a known group, on the foundation ground, wrapped in I18nProvider de-DE', () => {
   const library = libraryNames.filter((n) => n !== 'I18nProvider' && !Object.hasOwn(COMPONENT_PARTS, n));
-  assert.deepEqual(library.toSorted(), ['AppearanceSwitch', 'Button', 'Card', 'Checkbox', 'Dialog', 'Icon', 'Menu', 'Popover', 'RadioGroup', 'SearchField', 'SegmentedControl', 'Select', 'Switch', 'TextField']);
-  // The form controls of part 4 are in the group Forms.
+  assert.deepEqual(library.toSorted(), ['AccountSwitcher', 'AppHeader', 'AppearanceSwitch', 'Avatar', 'Button', 'Card', 'Checkbox', 'Dialog', 'Icon', 'List', 'Menu', 'NavigationSidebar', 'Popover', 'RadioGroup', 'SearchField', 'SegmentedControl', 'Select', 'Switch', 'Tabs', 'TextField']);
+  // The form controls of part 4 are in the group Forms, the navigation of part 5 in Navigation.
   for (const n of ['TextField', 'SearchField', 'Select', 'Checkbox', 'RadioGroup', 'Switch']) assert.equal(/group="([^"]*)"/.exec(dsCard(n))?.[1], 'Forms', `${n}: group Forms`);
+  for (const n of ['List', 'Tabs', 'NavigationSidebar', 'AccountSwitcher', 'Avatar', 'AppHeader']) assert.equal(/group="([^"]*)"/.exec(dsCard(n))?.[1], 'Navigation', `${n}: group Navigation`);
   for (const [part, owner] of Object.entries(COMPONENT_PARTS)) {
     assert.ok(libraryNames.includes(part), `${part} is on window.Pklnx`);
     assert.ok(!previewDirs.includes(part), `${part}: no preview of its own`);

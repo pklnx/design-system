@@ -1,0 +1,37 @@
+<!-- @dsCard group="Navigation" height=420 subtitle="Rows in sections with icon, count and chevron; selected surface; the message list on accent-subtle" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>List</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;padding:24px;align-items:start}.col{border-radius:16px;overflow:hidden;padding:6px 8px;background:var(--pklnx-surface)}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var icon = function (name) { return h(P.Icon, { name: name }); };
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'grid' },
+  h('div', { className: 'col' },
+    h(P.List, { 'aria-label': 'Ordner', selectionMode: 'single', selectionBehavior: 'replace', disallowEmptySelection: true, defaultSelectedKeys: ['inbox'] },
+      h(P.ListSection, { title: 'Postfächer' },
+        h(P.ListItem, { id: 'inbox', icon: icon('inbox'), count: 12, chevron: true }, 'Posteingang'),
+        h(P.ListItem, { id: 'sent', icon: icon('send'), chevron: true }, 'Gesendet'),
+        h(P.ListItem, { id: 'archive', icon: icon('archive'), count: '1 240', chevron: true }, 'Archiv')
+      ),
+      h(P.ListSection, { title: 'Ordner' },
+        h(P.ListItem, { id: 'receipts', icon: icon('receipt'), count: 38 }, 'Belege'),
+        h(P.ListItem, { id: 'news', icon: icon('newspaper'), isDisabled: true }, 'Newsletter')
+      )
+    )
+  ),
+  h('div', { className: 'col' },
+    h(P.List, { 'aria-label': 'Nachrichten', variant: 'message', selectionMode: 'single', selectionBehavior: 'replace', disallowEmptySelection: true, defaultSelectedKeys: ['m2'] },
+      h(P.ListItem, { id: 'm1', description: 'Ihre Rechnung für November liegt bei.', count: '09:41' }, 'Stadtwerke'),
+      h(P.ListItem, { id: 'm2', description: 'Wir sehen uns am Freitag um acht.', count: 'Gestern' }, 'Anna Schmidt'),
+      h(P.ListItem, { id: 'm3', description: 'Ihr Paket ist unterwegs.', count: 'Mo.' }, 'Paketdienst'),
+      h(P.ListItem, { id: 'm4', description: 'Neue Beiträge dieser Woche.', count: '24.11.' }, 'Newsletter')
+    )
+  )
+)));
+</script>
+</body>
+</html>

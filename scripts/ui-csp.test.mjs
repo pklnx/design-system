@@ -2,8 +2,9 @@
 // so `node --test` runs it in its own process with a fresh jsdom (scripts/ui-dom.mjs).
 //   (a) every fixture of ui-a11y (scripts/ui-fixtures.mjs), rendered and operated in a fresh document,
 //       adds no <style> and no <link> element and writes no `style` attribute (setAttribute), and the
-//       head holds the marker meta#react-aria-pressable-style; so does every overlay (part 3, and the
-//       Select of part 4) opened from its trigger, operated and closed; a component rendered into another
+//       head holds the marker meta#react-aria-pressable-style; so does every overlay (part 3, the
+//       Select of part 4, the drawer and the AccountSwitcher's menu of part 5) opened from its trigger,
+//       operated and closed; a component rendered into another
 //       document (an iframe's) puts the marker into that document. (React Aria's iOS scroll-lock <style>: ui-csp-ios.test.mjs.)
 //   (e) every exported component alone (issue 125; scripts/ui-fixtures.mjs, isolated): with only a bare React
 //       Aria pressable inside or next to it and no other library component (but the parts it always draws
@@ -351,7 +352,7 @@ test('ui-csp (a): every overlay, opened from its trigger, operated with the keyb
   const de = (el) => h(ui.I18nProvider, { locale: 'de-DE' }, el);
   const sheet = () => de(h(ui.DialogTrigger, null, h(ui.Button, null, 'Umbenennen'), h(ui.Dialog, { title: 'Ordner umbenennen', presentation: 'sheet', actions: h(ui.Button, null, 'Sichern') }, 'Text')));
   const frame = () => act(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
-  for (const [name, fixture, overlay] of [['Popover', fx.Popover[0], '.pklnx-popover'], ['Menu', fx.MenuTrigger[0], '.pklnx-menu'], ['Dialog', fx.DialogTrigger[0], '.pklnx-dialog--dialog'], ['sheet', sheet, '.pklnx-dialog--sheet'], ['Select', fx.Select[0], '.pklnx-popover--select']]) {
+  for (const [name, fixture, overlay] of [['Popover', fx.Popover[0], '.pklnx-popover'], ['Menu', fx.MenuTrigger[0], '.pklnx-menu'], ['Dialog', fx.DialogTrigger[0], '.pklnx-dialog--dialog'], ['sheet', sheet, '.pklnx-dialog--sheet'], ['Select', fx.Select[0], '.pklnx-popover--select'], ['drawer', fx.NavigationSidebar[1], '.pklnx-drawer'], ['AccountSwitcher', fx.AccountSwitcher[0], '.pklnx-account-switcher__menu']]) {
     freshHead();
     const rec = recorder(document);
     try {
