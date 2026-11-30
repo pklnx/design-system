@@ -672,9 +672,6 @@
   height: var(--pklnx-size-icon-s);
 }
 
-.pklnx-popover--select {
-  min-width: 180px;
-}
 .pklnx-listbox {
   display: flex;
   flex-direction: column;

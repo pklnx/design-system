@@ -107,7 +107,7 @@ export interface FieldBaseProps {
   isRequired?: boolean;
   name?: string;
   autoFocus?: boolean;
-  /** The id of the field's input element (for an outside `<label for>`). */
+  /** Where the id goes: on the input of TextField, SearchField and Checkbox, on the trigger button of Select, on the group element (`role="radiogroup"`) of RadioGroup. */
   id?: string;
   className?: string;
   'aria-describedby'?: string;

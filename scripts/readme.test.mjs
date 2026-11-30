@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -35,6 +35,22 @@ test('Layout names project/components/ and the files directly in it', () => {
   for (const e of readdirSync(path.join(ROOT, 'project/components'), { withFileTypes: true })) {
     if (e.isFile()) assert.ok(layout.includes(e.name), `Layout: ${e.name}`);
   }
+});
+
+// Issue 15: the project/components/ row names every preview of the library, and only those: the previews whose
+// body is the foundation ground (`<body class="pklnx">`).
+test('Layout: the project/components/ row lists exactly the previews of the library', () => {
+  const row = layout.split('\n').find((l) => l.startsWith('| `project/components/` |'));
+  const listed = /The previews of the library \(([^)]*)\)/.exec(row)?.[1];
+  assert.ok(listed, 'the row names the previews of the library in parentheses');
+  const named = [...listed.matchAll(/`([A-Za-z]+)`/g)].map((m) => m[1]).sort();
+  const dir = path.join(ROOT, 'project/components');
+  const library = readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .filter((e) => existsSync(path.join(dir, e.name, 'preview.html')) && /<body class="pklnx">/.test(readFileSync(path.join(dir, e.name, 'preview.html'), 'utf8')))
+    .map((e) => e.name).sort();
+  assert.ok(library.length >= 14, `the previews of the library are found (${library.length})`);
+  assert.deepEqual(named, library);
 });
 
 test('Requirements: Node from .node-version, Python 3.13 as in CI, Chromium through CHROME for the previews only', () => {
