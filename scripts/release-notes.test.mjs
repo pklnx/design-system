@@ -11,11 +11,14 @@ import {
   assertNewer,
   baselineReader,
   buildNotes,
+  diffFlat,
+  diffFoundation,
   diffTokens,
   findPreviousTag,
   git,
   gitBlobSha,
   integrityOf,
+  leaves,
   previousRelease,
   tagReader,
 } from './release-notes.mjs';
@@ -23,6 +26,9 @@ import {
 const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url));
 const fixture = (name) => join(FIXTURES, name);
 const previousTokensText = readFileSync(fixture('tokens-previous.json'), 'utf8');
+const FOUNDATION_PREVIOUS = fixture('pklnx-tokens-previous.json');
+const FOUNDATION_CURRENT = fixture('pklnx-tokens-current.json');
+const previousFoundationText = readFileSync(FOUNDATION_PREVIOUS, 'utf8');
 
 // sha512 of the three bytes "abc", base64 (openssl dgst -sha512 -binary | openssl base64 -A).
 const ABC_INTEGRITY = 'sha512-3a81oZNherrMQXNJriBBMRLm+k6JqX6iCp7u5ktV05ohkpkqJ0/BqDa6PCOj/uu9RU1EI2Q86A4qmslPpUyknw==';
@@ -109,7 +115,39 @@ const fixtureTokensSection = (since) =>
     '',
   ].join('\n');
 
-const tokensSection = (notes) => notes.slice(notes.indexOf('## Tokens'));
+// The section of the notes under `heading`, up to the next `## ` heading.
+function section(notes, heading) {
+  const start = notes.indexOf(`\n${heading}\n`);
+  assert.ok(start >= 0, `the notes have ${heading}`);
+  const end = notes.indexOf('\n## ', start + 1);
+  return notes.slice(start + 1, end < 0 ? undefined : end);
+}
+const tokensSection = (notes) => section(notes, '## Tokens');
+const foundationSection = (notes) => section(notes, '## Foundation tokens');
+
+// The Foundation tokens section for the pklnx-tokens fixtures, against `since`:
+// a changed colour, an added value, a removed nested value and a changed
+// number, each at its leaf path; the unchanged groups do not appear.
+const fixtureFoundationSection = (since) =>
+  [
+    '## Foundation tokens',
+    '',
+    `Changes to \`theme/pklnx-tokens.json\` since ${since}:`,
+    '',
+    '### `light`',
+    '',
+    '- changed `pklnx-accent`: `#4f46e5` → `#4338ca`',
+    '',
+    '### `shared`',
+    '',
+    '- added `pklnx-radius-m`: `10px`',
+    '',
+    '### `type`',
+    '',
+    '- removed `styles.pklnx-large-title.compact.fontSize` (was `36px`)',
+    '- changed `styles.pklnx-body.variants.reading.lineHeight`: `1.6` → `1.65`',
+    '',
+  ].join('\n');
 
 test('integrityOf is the sha512 of the bytes, base64', () => {
   assert.equal(integrityOf(Buffer.from('abc')), ABC_INTEGRITY);
@@ -232,7 +270,7 @@ test('at a tag, a missing theme/tokens.json or package.json throws; only theme/p
   assert.equal(read('theme/pklnx-tokens.json'), null);
   assert.throws(
     () =>
-      buildNotes({ tag: 'v0.5.0', tarballPath: '/nonexistent.tgz', tokensPath: fixture('tokens-current.json'), run, baseline: UNREADABLE_BASELINE }),
+      buildNotes({ tag: 'v0.5.0', tarballPath: '/nonexistent.tgz', tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run, baseline: UNREADABLE_BASELINE }),
     /theme\/tokens\.json is missing at v0\.4\.0/,
   );
 });
@@ -259,7 +297,7 @@ test('a baseline copy that differs from its pin fails the notes', () => {
     assert.throws(
       () =>
         withTarball((tarballPath) =>
-          buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), run: fakeGit(null).run, baseline: { ...FIXTURE_BASELINE, dir } }),
+          buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run: fakeGit(null).run, baseline: { ...FIXTURE_BASELINE, dir } }),
         ),
       /tokens-previous\.json does not match theme\/tokens\.json at v0\.3\.0 of pklnx\/design-system-legacy/,
     );
@@ -280,10 +318,112 @@ test('the baseline pin is checked on the bytes of the copy, before any decoding'
 test('without a v* tag the token diff runs against the baseline and names it', () => {
   const { run, calls } = fakeGit(null);
   const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.4.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), run, baseline: FIXTURE_BASELINE }),
+    buildNotes({ tag: 'v0.4.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run, baseline: FIXTURE_BASELINE }),
   );
   assert.deepEqual(calls, [['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'cafe1234']], 'no ls-tree or show without a tag');
   assert.equal(tokensSection(notes), fixtureTokensSection('v0.3.0 (pklnx/design-system-legacy)'));
+});
+
+test('theme/pklnx-tokens.json absent at the baseline: one summary line with the values per group, no lists', () => {
+  assert.ok(FIXTURE_BASELINE.absent.includes('theme/pklnx-tokens.json'));
+  const notes = withTarball((tarballPath) =>
+    buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
+  );
+  const foundation = foundationSection(notes);
+  assert.equal(
+    foundation,
+    [
+      '## Foundation tokens',
+      '',
+      '`theme/pklnx-tokens.json` is new since v0.3.0 (pklnx/design-system-legacy): 12 values in light (2), dark (2), shared (2), type (5), breakpoints (1).',
+      '',
+    ].join('\n'),
+  );
+  assert.ok(!foundation.includes('### '), 'no group headings');
+});
+
+test('theme/pklnx-tokens.json missing at a v* tag: the summary names the tag', () => {
+  const { run, calls } = fakeGit('v0.4.1');
+  const notes = withTarball((tarballPath) =>
+    buildNotes({ tag: 'v0.5.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run, baseline: UNREADABLE_BASELINE }),
+  );
+  assert.match(foundationSection(notes), /^`theme\/pklnx-tokens\.json` is new since v0\.4\.1: 12 values in light \(2\),/m);
+  assert.ok(!calls.some((args) => args[0] === 'show' && args[1].endsWith(':theme/pklnx-tokens.json')), 'no git show for the missing file');
+});
+
+test('Foundation tokens: added, removed and changed values at their leaf paths, unchanged groups left out', () => {
+  const { run } = fakeGit('v0.4.1', { 'theme/tokens.json': previousTokensText, 'theme/pklnx-tokens.json': previousFoundationText });
+  const notes = withTarball((tarballPath) =>
+    buildNotes({ tag: 'v0.5.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run, baseline: UNREADABLE_BASELINE }),
+  );
+  assert.equal(foundationSection(notes), fixtureFoundationSection('v0.4.1'));
+  // A shallow diff of the top-level values of `type` would report one change of `styles`.
+  assert.ok(!/`styles`/.test(notes));
+});
+
+test('Foundation tokens: identical files give "No changes."', () => {
+  const { run } = fakeGit('v0.4.1', { 'theme/tokens.json': previousTokensText, 'theme/pklnx-tokens.json': readFileSync(FOUNDATION_CURRENT, 'utf8') });
+  const notes = withTarball((tarballPath) =>
+    buildNotes({ tag: 'v0.5.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run, baseline: UNREADABLE_BASELINE }),
+  );
+  assert.equal(
+    foundationSection(notes),
+    ['## Foundation tokens', '', 'Changes to `theme/pklnx-tokens.json` since v0.4.1:', '', 'No changes.', ''].join('\n'),
+  );
+});
+
+test('a missing current theme/pklnx-tokens.json fails the notes', () => {
+  assert.throws(
+    () =>
+      withTarball((tarballPath) =>
+        buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: fixture('nosuch.json'), run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
+      ),
+    (err) => err.code === 'ENOENT',
+  );
+});
+
+test('leaves flattens objects to dotted paths; arrays and scalars are leaves', () => {
+  const value = JSON.parse('{"a":{"b":{"c":1.45},"d":[1,{"e":2}]},"f":"x","g":null,"h":{}}');
+  assert.deepEqual([...leaves(value)], [
+    ['a.b.c', 1.45],
+    ['a.d', [1, { e: 2 }]],
+    ['f', 'x'],
+    ['g', null],
+  ]);
+});
+
+test('diffFlat compares values, not identities, and sorts by path', () => {
+  const parse = (text) => leaves(JSON.parse(text));
+  const before = parse('{"z":[1,2],"n":1.45,"s":"8px","gone":true}');
+  const after = parse('{"z":[1,2],"n":1.5,"s":"8px","b":{"new":0},"a":"x"}');
+  assert.deepEqual(diffFlat(before, after), {
+    added: [{ name: 'a', value: 'x' }, { name: 'b.new', value: 0 }],
+    removed: [{ name: 'gone', value: true }],
+    changed: [{ name: 'n', from: 1.45, to: 1.5 }],
+  });
+  assert.deepEqual(diffFlat(parse('{"z":[1,2]}'), parse('{"z":[1,2]}')), { added: [], removed: [], changed: [] });
+});
+
+test('diffFoundation diffs an added or removed group against an empty one', () => {
+  const { groups } = diffFoundation({ old: { x: '1px' }, kept: { y: 1 } }, { kept: { y: 1 }, fresh: { z: [0] } });
+  assert.deepEqual(groups, [
+    { group: 'kept', added: [], removed: [], changed: [] },
+    { group: 'fresh', added: [{ name: 'z', value: [0] }], removed: [], changed: [] },
+    { group: 'old', added: [], removed: [{ name: 'x', value: '1px' }], changed: [] },
+  ]);
+});
+
+test('diffFoundation throws on a file or a group that is not an object', () => {
+  assert.throws(() => diffFoundation(null, []), /^Error: the current theme\/pklnx-tokens\.json is not an object$/);
+  assert.throws(() => diffFoundation(null, { light: '#ffffff' }), /^Error: the group light of the current theme\/pklnx-tokens\.json is not an object$/);
+  assert.throws(() => diffFoundation({ light: ['#ffffff'] }, { light: {} }), /^Error: the group light of the previous theme\/pklnx-tokens\.json is not an object$/);
+});
+
+test('the real theme/pklnx-tokens.json: the summary counts every value of every group', () => {
+  const tokens = JSON.parse(readFileSync(join(ROOT, 'theme/pklnx-tokens.json'), 'utf8'));
+  const { counts } = diffFoundation(null, tokens);
+  assert.deepEqual(counts.map((c) => c.group), ['light', 'dark', 'shared', 'compact', 'coarse', 'reducedMotion', 'type', 'breakpoints']);
+  assert.ok(counts.every((c) => c.count > 0));
 });
 
 test('without a v* tag the baseline reads its files and absent list, and throws for any other file', () => {
@@ -299,22 +439,25 @@ test('without a v* tag the baseline reads its files and absent list, and throws 
 test('without a v* tag and without a baseline the notes fail', () => {
   const { run } = fakeGit(null);
   assert.throws(
-    () => withTarball((tarballPath) => buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), run, baseline: null })),
+    () => withTarball((tarballPath) => buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run, baseline: null })),
     /no v\* tag is reachable from HEAD and there is no baseline: no previous release to compare against/,
   );
 });
 
 test('with a v* tag the baseline is never read', () => {
-  const { run, calls } = fakeGit('v0.4.1');
+  const { run, calls } = fakeGit('v0.4.1', { 'theme/tokens.json': previousTokensText, 'theme/pklnx-tokens.json': previousFoundationText });
   const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.5.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), run, baseline: UNREADABLE_BASELINE }),
+    buildNotes({ tag: 'v0.5.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run, baseline: UNREADABLE_BASELINE }),
   );
   assert.deepEqual(calls, [
     ['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'cafe1234'],
     ['ls-tree', '--full-tree', 'v0.4.1', '--', 'theme/tokens.json'],
     ['show', 'v0.4.1:theme/tokens.json'],
+    ['ls-tree', '--full-tree', 'v0.4.1', '--', 'theme/pklnx-tokens.json'],
+    ['show', 'v0.4.1:theme/pklnx-tokens.json'],
   ]);
   assert.equal(tokensSection(notes), fixtureTokensSection('v0.4.1'));
+  assert.equal(foundationSection(notes), fixtureFoundationSection('v0.4.1'));
 });
 
 test('the release tag must be vX.Y.Z and newer than the previous release, compared per number', () => {
@@ -345,7 +488,7 @@ test('the release tag must be vX.Y.Z and newer than the previous release, compar
 
 test('buildNotes applies the tag guard against the baseline and against a git tag', () => {
   const build = (tag, run) =>
-    withTarball((tarballPath) => buildNotes({ tag, tarballPath, tokensPath: fixture('tokens-current.json'), run, baseline: FIXTURE_BASELINE }));
+    withTarball((tarballPath) => buildNotes({ tag, tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run, baseline: FIXTURE_BASELINE }));
   assert.throws(() => build('v0.3.0', fakeGit(null).run), /release tag v0\.3\.0 is not newer than the previous release v0\.3\.0$/);
   assert.throws(() => build('v0.2.9', fakeGit(null).run), /release tag v0\.2\.9 is not newer than the previous release v0\.3\.0$/);
   assert.match(build('v0.4.0', fakeGit(null).run), /since v0\.3\.0 \(pklnx\/design-system-legacy\):/);
@@ -375,7 +518,7 @@ test('diffTokens lists added, removed and changed tokens per theme', () => {
 
 test('the header names the install URL, the integrity of the tarball bytes and the verify commands', () => {
   const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
+    buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
   );
   const lines = notes.split('\n');
   assert.ok(lines.includes('pnpm add https://github.com/pklnx/design-system/releases/download/v0.4.0/pklnx-design-system-0.4.0.tgz'));
@@ -383,5 +526,5 @@ test('the header names the install URL, the integrity of the tarball bytes and t
   assert.ok(lines.includes('gh release download v0.4.0 --repo pklnx/design-system'));
   assert.ok(lines.includes('gh attestation verify pklnx-design-system-0.4.0.tgz --repo pklnx/design-system \\'));
   assert.ok(lines.includes('  --signer-workflow pklnx/design-system/.github/workflows/release.yml --source-ref refs/heads/main'));
-  assert.deepEqual(lines.filter((l) => l.startsWith('## ')), ['## Install', '## Verify', '## Tokens']);
+  assert.deepEqual(lines.filter((l) => l.startsWith('## ')), ['## Install', '## Verify', '## Tokens', '## Foundation tokens']);
 });
