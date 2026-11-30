@@ -7,9 +7,11 @@
 //       document (an iframe's) puts the marker into that document. (React Aria's iOS scroll-lock <style>: ui-csp-ios.test.mjs.)
 //   (e) every exported component alone (issue 125; scripts/ui-fixtures.mjs, isolated): with only a bare React
 //       Aria pressable inside or next to it and no other library component (but the parts it always draws
-//       inside itself, its `inside` list), it adds no <style> and the head holds the marker, so each
-//       component's own marker call is checked; an export without such a check (or an exemption with its
-//       reason) fails.
+//       inside itself, its `inside` list), it adds no <style> and the head holds the marker; an export
+//       without such a check (or an exemption with its reason) fails. Every marker call but the
+//       component's own is neutralized meanwhile (onlyOwnMarker): the parts on its `inside` list (an icon)
+//       cannot set the marker in its place, so a component that does not call useAriaStyleMarker itself
+//       fails, whether or not it draws such a part.
 //   (b) canary: a bare React Aria Button, without any library component, inserts exactly one
 //       style#react-aria-pressable-style, so the observer works and the id is the one React Aria checks.
 //   (c) React Aria's source (react-aria/dist/private/interactions/usePress.mjs) has the marker's id and
@@ -78,6 +80,47 @@ function recorder(doc) {
   };
 }
 
+// Neutralizes every call of useAriaStyleMarker but the one of the component under test, without changing
+// ui/: the hook's layout effect passes the ownerDocument of the element its ref holds (the root element of
+// the component that called it) to ensureMarker, and with no document ensureMarker does nothing. While this
+// runs, a read of `ownerDocument` made by ui/internal/useAriaStyleMarker.js on an element without the class
+// `root` returns null; a call without an element (a trigger's: root null) uses `document` and stays.
+// `neutralized` lists the classes of the elements whose call was neutralized, `own` counts the calls kept.
+const MARKER_MODULE = new URL('../ui/internal/useAriaStyleMarker.js', import.meta.url).href;
+function onlyOwnMarker(root) {
+  const proto = Node.prototype;
+  const original = Object.getOwnPropertyDescriptor(proto, 'ownerDocument');
+  const calls = { own: 0, neutralized: [] };
+  // The file of the function that read the getter (the frame below it).
+  const reader = (getter) => {
+    const { prepareStackTrace, stackTraceLimit } = Error;
+    const at = {};
+    try {
+      Error.prepareStackTrace = (_, frames) => frames;
+      Error.stackTraceLimit = 1;
+      Error.captureStackTrace(at, getter);
+      return at.stack[0]?.getFileName();
+    } finally {
+      Error.prepareStackTrace = prepareStackTrace;
+      Error.stackTraceLimit = stackTraceLimit;
+    }
+  };
+  Object.defineProperty(proto, 'ownerDocument', {
+    ...original,
+    get: function ownerDocument() {
+      const doc = original.get.call(this);
+      if (this.nodeType !== 1 || reader(ownerDocument) !== MARKER_MODULE) return doc;
+      if (root && this.classList.contains(root)) {
+        calls.own += 1;
+        return doc;
+      }
+      calls.neutralized.push(this.getAttribute('class'));
+      return null;
+    },
+  });
+  return { calls, stop: () => Object.defineProperty(proto, 'ownerDocument', original) };
+}
+
 // A fresh document head: what earlier tests left there (the marker) is removed.
 function freshHead() {
   for (const el of [...document.head.childNodes]) el.remove();
@@ -132,23 +175,44 @@ test('ui-csp (e): every exported component alone, with only a bare React Aria pr
   for (const [name, root, fixture, inside] of cases) {
     freshHead();
     const rec = recorder(document);
+    const marker = onlyOwnMarker(root);
     try {
       const { container, unmount } = render(fixture());
       if (root) assert.ok(document.querySelector(`.${root}`) !== null, `${name}: draws .${root}`);
-      // The parts it always draws inside itself are there, inside its root (else the entry is out of date).
+      // The parts it always draws inside itself are there, inside its root (else the entry is out of date),
+      // and their marker calls were neutralized (else onlyOwnMarker no longer sees the hook's call).
       for (const r of inside) assert.ok(document.querySelector(`.${root} .${r}`) !== null, `${name}: draws .${r} inside .${root}`);
+      for (const r of inside) assert.ok(marker.calls.neutralized.some((c) => c.split(/\s+/).includes(r)), `${name}: the marker call of .${r} is neutralized`);
       const others = roots.filter((r) => r !== root && !inside.includes(r) && document.querySelector(`.${r}`) !== null);
       assert.deepEqual(others, [], `${name}: no other library component in the document`);
-      assert.deepEqual(rec.styles(), [], `${name}: added on render`);
+      assert.deepEqual(rec.styles(), [], `${name}: added on render (does it call useAriaStyleMarker itself, on its root element?)`);
       assert.ok(document.head.querySelector(`meta#${MARKER_ID}`) !== null, `${name}: meta#${MARKER_ID} in the head`);
       await operate(container);
       assert.deepEqual(rec.styles(), [], `${name}: added while operated`);
       unmount();
       assert.deepEqual(rec.styleWrites, [], `${name}: setAttribute('style', ...)`);
     } finally {
+      marker.stop();
       rec.stop();
     }
   }
+});
+
+test('ui-csp (e): canary: with its marker call neutralized, an icon inside a bare React Aria Button lets React Aria insert its <style>; its own call is kept', () => {
+  for (const [root, kept] of [['pklnx-other', false], ['pklnx-icon', true]]) {
+    freshHead();
+    const rec = recorder(document);
+    const marker = onlyOwnMarker(root);
+    try {
+      render(h(Aria.Button, { 'aria-label': 'Suchen' }, h(ui.SearchIcon)));
+      assert.deepEqual(rec.styles(), kept ? [] : [`STYLE#${MARKER_ID}`], `root ${root}`);
+      assert.deepEqual(marker.calls, kept ? { own: 1, neutralized: [] } : { own: 0, neutralized: ['pklnx-icon'] }, `root ${root}`);
+    } finally {
+      marker.stop();
+      rec.stop();
+    }
+  }
+  assert.equal(Object.getOwnPropertyDescriptor(Node.prototype, 'ownerDocument').get.name, 'get ownerDocument', 'restored');
 });
 
 test('ui-csp (a): every overlay, opened from its trigger, operated with the keyboard and closed, adds no <style> or <link> and writes no style attribute', async () => {
