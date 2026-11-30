@@ -59,7 +59,7 @@ test('List: a named grid with sections named by their headers; rows named by the
   assert.equal(rows[0].querySelector('.pklnx-list-item__icon').getAttribute('aria-hidden'), 'true');
   assert.equal(rows[0].querySelector('.pklnx-list-item__chevron').getAttribute('aria-hidden'), 'true');
   assert.equal(rows[0].querySelector('.pklnx-list-item__count').textContent, '12');
-  assert.equal(rows[1].querySelector('.pklnx-list-item__chevron'), null, 'no chevron unless asked');
+  assert.ok(rows[1].querySelector('.pklnx-list-item__chevron') === null, 'no chevron unless asked');
   assert.equal(rows[2].getAttribute('aria-disabled'), 'true');
 });
 
@@ -214,7 +214,7 @@ test('NavigationSidebar: a named navigation landmark with sections of links; the
   assert.deepEqual(links.map((l) => within(nav).getByRole('link', { name: l.textContent }) === l), [true, true, true], 'named with the count');
   assert.deepEqual(links.map((l) => l.getAttribute('aria-current')), ['page', null, null]);
   assert.deepEqual(links.map((l) => l.getAttribute('href')), ['#inbox', '#sent', '#archive']);
-  assert.equal(screen.queryByRole('button', { name: 'Navigation öffnen' }), null, 'no drawer button');
+  assert.ok(screen.queryByRole('button', { name: 'Navigation öffnen' }) === null, 'no drawer button');
 });
 
 test('NavigationSidebar: Tab and Shift+Tab move through the links in order; Enter follows a link (onPress)', async () => {
@@ -236,7 +236,7 @@ test('NavigationSidebar: below the compact breakpoint it is a drawer opened by i
   media.set(COMPACT_QUERY, true);
   const changes = [];
   render(sidebarApp({ onDrawerOpenChange: (open) => changes.push(open) }));
-  assert.equal(screen.queryByRole('navigation'), null, 'closed: no navigation in the page');
+  assert.ok(screen.queryByRole('navigation') === null, 'closed: no navigation in the page');
   const button = screen.getByRole('button', { name: 'Navigation öffnen' });
   assert.equal(button.getAttribute('aria-expanded'), 'false');
   const user = userEvent.setup();
@@ -258,7 +258,7 @@ test('NavigationSidebar: below the compact breakpoint it is a drawer opened by i
   assert.ok(visited.includes('a  "Posteingang 12"') && visited.includes('button  "Schließen"'), visited.join(', '));
   await user.keyboard('{Escape}');
   await frame();
-  assert.equal(screen.queryByRole('dialog'), null, 'Escape closes');
+  assert.ok(screen.queryByRole('dialog') === null, 'Escape closes');
   same(document.activeElement, button, `the focus returns to the button (${focused()})`);
   assert.deepEqual(changes, [true, false]);
 });
@@ -273,28 +273,28 @@ test('NavigationSidebar: in the drawer a press on a link or on the close button 
   };
   await user.click(within(await open()).getByRole('link', { name: /Gesendet/ }));
   await frame();
-  assert.equal(screen.queryByRole('dialog'), null, 'a link closes the drawer');
+  assert.ok(screen.queryByRole('dialog') === null, 'a link closes the drawer');
   assert.deepEqual(pressed, ['#sent'], 'and is followed');
   await user.click(within(await open()).getByRole('button', { name: 'Schließen' }));
   await frame();
-  assert.equal(screen.queryByRole('dialog'), null, 'the close button closes it');
+  assert.ok(screen.queryByRole('dialog') === null, 'the close button closes it');
   await open();
   await user.click(document.querySelector('.pklnx-drawer-overlay'));
   await frame();
-  assert.equal(screen.queryByRole('dialog'), null, 'a press on the scrim closes it');
+  assert.ok(screen.queryByRole('dialog') === null, 'a press on the scrim closes it');
 });
 
 test('NavigationSidebar: presentation="auto" follows the breakpoint; the drawer can be controlled and its button left out', async () => {
   const { unmount } = render(sidebarApp());
   assert.ok(screen.getByRole('navigation', { name: 'Postfächer' }), 'wide: the sidebar');
   await act(async () => media.set(COMPACT_QUERY, true));
-  assert.equal(screen.queryByRole('navigation'), null, 'compact: the drawer, closed');
+  assert.ok(screen.queryByRole('navigation') === null, 'compact: the drawer, closed');
   assert.ok(screen.getByRole('button', { name: 'Navigation öffnen' }));
   unmount();
   const changes = [];
   const app = (open) => sidebarApp({ isDrawerOpen: open, onDrawerOpenChange: (o) => changes.push(o), hideDrawerButton: true });
   const { rerender } = render(app(false));
-  assert.equal(screen.queryByRole('button', { name: 'Navigation öffnen' }), null, 'no button of its own');
+  assert.ok(screen.queryByRole('button', { name: 'Navigation öffnen' }) === null, 'no button of its own');
   rerender(app(true));
   assert.ok(screen.getByRole('dialog', { name: 'Postfächer' }), 'opened by the app');
   const user = userEvent.setup();
@@ -303,7 +303,7 @@ test('NavigationSidebar: presentation="auto" follows the breakpoint; the drawer 
   assert.ok(screen.getByRole('dialog'), 'controlled: stays open until the app closes it');
   rerender(app(false));
   await frame();
-  assert.equal(screen.queryByRole('dialog'), null);
+  assert.ok(screen.queryByRole('dialog') === null);
 });
 
 test('NavigationSidebar: the built-in labels are German under de-DE and English under en-US; props override them', async () => {
@@ -347,7 +347,7 @@ test('AccountSwitcher: the card names the chosen account and its count; Enter op
   await user.click(add);
   await frame();
   assert.deepEqual(added, [true]);
-  assert.equal(screen.queryByRole('menu'), null, 'Add account closes the menu');
+  assert.ok(screen.queryByRole('menu') === null, 'Add account closes the menu');
 });
 
 test('AccountSwitcher: the arrow keys and Enter choose an account; onChange reports it, the card shows it, the focus returns to the card; All accounts is null', async () => {
@@ -360,7 +360,7 @@ test('AccountSwitcher: the arrow keys and Enter choose an account; onChange repo
   assert.ok(screen.getByRole('menu'), 'ArrowDown opens');
   await user.keyboard('{End}{Enter}');
   await frame();
-  assert.equal(screen.queryByRole('menu'), null, 'a choice closes the menu');
+  assert.ok(screen.queryByRole('menu') === null, 'a choice closes the menu');
   same(document.activeElement, card, `the focus returns to the card (${focused()})`);
   assert.deepEqual(changes, ['work']);
   assert.equal(card.textContent, 'ARArbeit 3', 'tile (hidden), name, count');
@@ -371,7 +371,7 @@ test('AccountSwitcher: the arrow keys and Enter choose an account; onChange repo
   assert.deepEqual(changes, ['work', null]);
   assert.ok(screen.getByRole('button', { name: 'Alle Konten 15' }), 'all accounts with their count');
   assert.ok(card.querySelector('.pklnx-account-switcher__tile svg'), 'the users icon in the tile');
-  // Typeahead in the open menu; choosing the chosen one again reports nothing.
+  // Typeahead in the open menu; choosing the chosen one again reports nothing (React Aria reports no change).
   await user.keyboard('{Enter}');
   await user.keyboard('p{Enter}');
   await frame();
@@ -383,7 +383,7 @@ test('AccountSwitcher: the arrow keys and Enter choose an account; onChange repo
   await user.keyboard('{Enter}');
   await user.keyboard('{Escape}');
   await frame();
-  assert.equal(screen.queryByRole('menu'), null);
+  assert.ok(screen.queryByRole('menu') === null);
   same(document.activeElement, card);
   assert.deepEqual(changes, ['work', null, 'private']);
 });
@@ -397,8 +397,8 @@ test('AccountSwitcher: controlled by value; without onAddAccount there is no Add
   await user.click(screen.getByRole('button', { name: 'Arbeit 3' }));
   const menu = screen.getByRole('menu');
   assert.deepEqual(within(menu).getAllByRole('menuitemradio').map((r) => r.textContent), ['Privat', 'Arbeit']);
-  assert.equal(within(menu).queryByRole('separator'), null);
-  assert.equal(within(menu).queryByRole('menuitem'), null);
+  assert.ok(within(menu).queryByRole('separator') === null);
+  assert.ok(within(menu).queryByRole('menuitem') === null);
   await user.click(within(menu).getByRole('menuitemradio', { name: 'Privat' }));
   assert.deepEqual(changes, ['private']);
   assert.ok(screen.getByRole('button', { name: 'Arbeit 3' }), 'controlled: the card shows value until the app changes it');

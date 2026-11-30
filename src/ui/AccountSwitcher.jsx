@@ -45,7 +45,6 @@ export const AccountSwitcher = /* @__PURE__ */ forwardRef(function AccountSwitch
     const [key] = keys;
     if (key === undefined) return;
     const next = key === ALL ? null : key;
-    if (next === chosen) return;
     if (value === undefined) setOwn(next);
     if (onChange) onChange(next);
   };

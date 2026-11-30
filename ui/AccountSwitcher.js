@@ -42,7 +42,6 @@ const AccountSwitcher = /* @__PURE__ */ forwardRef(function AccountSwitcher2({
     const [key] = keys;
     if (key === void 0) return;
     const next = key === ALL ? null : key;
-    if (next === chosen) return;
     if (value === void 0) setOwn(next);
     if (onChange) onChange(next);
   };
