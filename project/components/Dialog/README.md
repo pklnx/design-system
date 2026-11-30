@@ -1,6 +1,6 @@
 # Dialog
 
-The library's modal dialog (`@pklnx/design-system/ui`, #92 part 3) on React Aria `ModalOverlay`, `Modal` and `Dialog`; as a bottom sheet on React Aria `SheetOverlay` (`position="bottom"`), `Sheet` and `SheetContent`. For a decision or a short form that blocks the view.
+The library's modal dialog (`@pklnx/design-system/ui`, #4 part 3) on React Aria `ModalOverlay`, `Modal` and `Dialog`; as a bottom sheet on React Aria `SheetOverlay` (`position="bottom"`), `Sheet` and `SheetContent`. For a decision or a short form that blocks the view.
 
 - `title` (required; the heading that names the dialog, `pklnx-headline`), the body as children, `actions` (buttons, right-aligned, 12px apart; the primary one last). Body and `actions` can be functions of `close`: `function (o) { return h(P.Button, { onPress: o.close }, 'Abbrechen'); }`.
 - The close button (×, plain) is built in: „Schließen“ under a German locale, „Close“ otherwise; `closeLabel` overrides it, `hideCloseButton` removes it (then an action must close).

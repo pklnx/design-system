@@ -1,5 +1,5 @@
-// Tests of the build scripts' robustness (design-system #27): a checkout path with a space,
-// render-previews.mjs exiting non-zero on a failed render and loading one React (#65), and the rules the Python logo
+// Tests of the build scripts' robustness (pklnx/design-system-legacy#27): a checkout path with a space,
+// render-previews.mjs exiting non-zero on a failed render and loading one React (pklnx/design-system-legacy#65), and the rules the Python logo
 // scripts follow (files opened by `with`, text files as UTF-8, no `assert`, checked with `ast`; JSON files end with a newline).
 
 import { test } from 'node:test';

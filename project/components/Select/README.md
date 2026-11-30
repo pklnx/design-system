@@ -1,6 +1,6 @@
 # Select
 
-The library's select (`@pklnx/design-system/ui`, #92 part 4) on React Aria `Select`: a field that opens a list of options in the popover card of part 3.
+The library's select (`@pklnx/design-system/ui`, #4 part 4) on React Aria `Select`: a field that opens a list of options in the popover card of part 3.
 
 - `SelectItem` per option, with an `id` and its label; a label that is not plain text needs `textValue` (the field shows it, typeahead reads it). `isDisabled` per option, or `disabledKeys` on the Select.
 - `value` and `onChange` (the option's `id`, or `null`) or `defaultValue`; `placeholder` while nothing is chosen (default React Aria's „Element wählen“). `label` above the field, else `aria-label`; `description` and `error` as in TextField.

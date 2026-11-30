@@ -1,6 +1,6 @@
 # Popover
 
-The library's popover (`@pklnx/design-system/ui`, #92 part 3) on React Aria `Popover` with a React Aria `Dialog` inside: a floating card next to its trigger for a short explanation, a detail or a few actions.
+The library's popover (`@pklnx/design-system/ui`, #4 part 3) on React Aria `Popover` with a React Aria `Dialog` inside: a floating card next to its trigger for a short explanation, a detail or a few actions.
 
 - Open it with `DialogTrigger`: its first child is the trigger (a `Button`), its second the `Popover`. `defaultOpen`, `isOpen` and `onOpenChange` on the trigger control it.
 - `aria-label` (or `aria-labelledby`) is required: the content is a dialog and needs a name.

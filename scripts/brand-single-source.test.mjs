@@ -1,7 +1,7 @@
 // The brand values live in one place each: the colours in theme/brand.json, the pklnx geometry in
 // theme/logo-geometry.json (written by scripts/build_logo.py). Every built asset and the component
 // bundle must carry exactly those values, and no build script or source file may carry a copy of
-// its own (design-system #23). Since #91 the logo colours are the palette of #90: a palette colour
+// its own (pklnx/design-system-legacy#23). Since pklnx/design-system-legacy#91 the logo colours are the palette of pklnx/design-system-legacy#90: a palette colour
 // is written in brand.json `logo` as its key, never as its hex, and the star is left only as the
 // wordmark's dot. The palette is checked the same way in the scripts, the sources and the
 // hand-written files of the claude.ai design system under project/.
@@ -152,7 +152,7 @@ test('social images: the pklnx images carry the lockup, the product images the w
 
 // ---------------------------------------------------------------- 13. pattern, 14. icons
 
-const OLD_GEOMETRY = [ // the paths of the space-bar logo before #91; none may survive anywhere
+const OLD_GEOMETRY = [ // the paths of the space-bar logo before pklnx/design-system-legacy#91; none may survive anywhere
   'M5.5 24.5 L5.5 51.5 L58.5 51.5 L58.5 24.5 L51.5 24.5 L51.5 44.5 L12.5 44.5 L12.5 24.5 Z', // mark.bracket
   'M30.2 13 L33.8 13 L37.1 22.9 L47 26.2 L47 29.8 L37.1 33.1 L33.8 43 L30.2 43 L26.9 33.1 L17 29.8 L17 26.2 L26.9 22.9 Z', // mark.star
   'M10.8 2 L13.2 2 L15.4 8.6 L22 10.8 L22 13.2 L15.4 15.4 L13.2 22 L10.8 22 L8.6 15.4 L2 13.2 L2 10.8 L8.6 8.6 Z', // icon.star
@@ -269,7 +269,7 @@ test('inline copies: the email signature mark, the BusinessCard and Pattern patt
   ], 'Cover: the plates at the places of the bracket cut-outs, the small mark at the star');
 });
 
-// The cover's blocks (coordinator decision on #91, comment 7124614776): the palette instead of
+// The cover's blocks (coordinator decision on pklnx/design-system-legacy#91, comment 7124614776): the palette instead of
 // Carbon Purple, as --pk-cover-<block> from brand.json `logo.cover`, never as hex in the preview.
 const COVER = {
   light: { brand: 'indigo', tint: 'lilac', highlight: 'lavender', accent: 'orchid' },
@@ -293,7 +293,7 @@ test('Cover: the blocks take the palette of the decision table through --pk-cove
   assert.match(cover, /<p class="tag">The pklnx\.space design system: calm surfaces, one accent\.<\/p>/);
 });
 
-// #137 removed a product's tile and mark from brand.json `logo`; the dark cover's accent was a
+// pklnx/design-system-legacy#137 removed a product's tile and mark from brand.json `logo`; the dark cover's accent was a
 // reference to that tile's top colour and is now written as its hex, so every rendered colour stays.
 test('brand.json `logo`: the tiles of dokumentum and pklnx, the mark of dokumentum, the dark cover accent written as #c88ae0', () => {
   assert.deepEqual(Object.keys(brandJson.logo.tiles), ['dokumentum', 'pklnx']);
@@ -312,7 +312,7 @@ test('no hand-written project file holds a path of the removed star and bracket 
   }
 });
 
-// ---------------------------------------------------------------- the palette (#90)
+// ---------------------------------------------------------------- the palette (pklnx/design-system-legacy#90)
 
 const walk = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (['fixtures', '__pycache__'].includes(e.name) ? [] : walk(`${dir}/${e.name}`)) : [`${dir}/${e.name}`]));
 // The hand-written text files of the claude.ai design system: READMEs, previews, the shared
@@ -337,9 +337,9 @@ test('the hand-written project files are scanned', () => {
 // The palette and every colour derived from it are spelled out only in theme/brand.json and in
 // the pinned tables of scripts/palette.test.mjs and scripts/foundation.test.mjs. The email signature
 // has to inline its colours (mail clients have no CSS variables); the test below checks them against
-// their sources. Since #92 the derived colours include the foundation's palette-derived values (the
+// their sources. Since #4 the derived colours include the foundation's palette-derived values (the
 // fitted accent, the subtle accent, the dark tag fill), and theme/foundation.json, which names the
-// palette by reference only, is scanned too, as are the hand-written .js sources (src/ui/ of #92).
+// palette by reference only, is scanned too, as are the hand-written .js sources (src/ui/ of #4).
 const foundation = resolveFoundation(JSON.parse(read('theme/foundation.json')), brandJson, scale, {
   unicode: JSON.parse(read('node_modules/@fontsource-variable/inter/unicode.json')),
 });
@@ -377,7 +377,7 @@ test('the email signature inlines link-primary (White) for the rule and the link
   assert.deepEqual(paths(svg).map((p) => p.fill), [brand.light.star, brand.light.star, brand.light.star], 'mark: the plates in the star colour');
 });
 
-// Carbon Purple was the brand hue up to 0.3. Since #91 every logo is drawn in the palette, so no
+// Carbon Purple was the brand hue up to 0.3. Since pklnx/design-system-legacy#91 every logo is drawn in the palette, so no
 // asset and no hand-written project file carries it, with no allowance.
 test('no SVG under project/assets and no hand-written project file carries a Carbon Purple value', () => {
   const purple = carbonPurple();

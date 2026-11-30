@@ -1,5 +1,5 @@
-// The product logos of design-system #91 (part 2, #103) against the reference values of the plan
-// on #91 (comment 7123997238): the files in project/assets/Logos/products and the product social
+// The product logos of pklnx/design-system-legacy#91 (part 2, pklnx/design-system-legacy#103) against the reference values of the plan
+// on pklnx/design-system-legacy#91 (comment 7123997238): the files in project/assets/Logos/products and the product social
 // images, their PNGs and manifest, the glyphs of the app icons, the flat marks and their small
 // variants, the lockups, the favicons, the touch and maskable icons and dokumentum's Icon
 // Composer layers. The expected shapes, boxes and colours are copied from the plan, never computed
@@ -28,7 +28,7 @@ const tokens = JSON.parse(readText('theme/tokens.json'));
 const PAL = (key) => brandJson.palette[key].hex.toLowerCase();
 const INK = { light: logoColour(brandJson, brandJson.logo.light.ink), dark: logoColour(brandJson, brandJson.logo.dark.ink) };
 
-// ---------------------------------------------------------------- reference values (plan of #91)
+// ---------------------------------------------------------------- reference values (plan of pklnx/design-system-legacy#91)
 
 // The naming rule of products/: SVG kinds per product, and PNG kind -> [size, source SVG kind].
 const THEMES = ['dark', 'light', 'black', 'white'];
@@ -573,7 +573,7 @@ function difference(a, b) {
   }
   return { n, mean: sum / 256 };
 }
-// The thresholds of #12. Measured when they were built (plan review 7124283208, item 5):
+// The thresholds of pklnx/design-system-legacy#12. Measured when they were built (plan review 7124283208, item 5):
 // dokumentum / pklnx 70 px, mean 55.9.
 test('16 px: the dokumentum and pklnx favicons differ (at least 48 pixels by more than 64 levels, mean at least 30)', () => {
   const files = [`${DIR}/dokumentum-favicon.svg`, 'project/assets/Logos/pklnx-favicon.svg'];

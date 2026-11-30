@@ -1,4 +1,4 @@
-// Usage notes for the design system page. The foundation of #92 first, then Carbon's exact names,
+// Usage notes for the design system page. The foundation of #4 first, then Carbon's exact names,
 // then prefixes.
 // Every note says where a token is used and, for text, on which grounds it reads.
 
@@ -101,7 +101,7 @@ export const prefix = [
   ['content-switcher-', 'Content switcher (segmented control).'],
 ];
 
-// The foundation of #92 (theme/foundation.json, scripts/foundation.mjs): one note per token, by its
+// The foundation of #4 (theme/foundation.json, scripts/foundation.mjs): one note per token, by its
 // full name. Values are not repeated here; the build writes them next to the note.
 export const foundation = {
   'pklnx-ground': 'Page background: lavender on light, near-black on dark.',

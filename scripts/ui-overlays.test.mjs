@@ -1,8 +1,8 @@
-// The overlays of part 3 of #92 (Popover, Menu with MenuTrigger, MenuItem, MenuSection and MenuSeparator,
+// The overlays of part 3 of #4 (Popover, Menu with MenuTrigger, MenuItem, MenuSection and MenuSeparator,
 // Dialog with DialogTrigger and its sheet presentation): keyboard use as React Aria implements it
 // (opening, arrow keys, Home and End, typeahead, Escape, focus returning to the trigger, focus staying
 // inside an open dialog or sheet), selection, dismissing, `presentation`, the built-in close label, and
-// refs under the repository's React 18.3 (#107, coordinator note: part 2's components read `ref` as a prop,
+// refs under the repository's React 18.3 (pklnx/design-system-legacy#107, coordinator note: part 2's components read `ref` as a prop,
 // which React 18 drops). Runs the built ui/index.js, what the package ships; user events through
 // @testing-library/user-event in jsdom (scripts/ui-dom.mjs), no browser, no network.
 // React Aria returns the focus to the trigger in an animation frame after an overlay closes; the tests
@@ -454,7 +454,7 @@ test('Dialog: the close button is "Schließen" under de-DE, "Close" under en-US 
   assert.equal(await label('de-DE', { closeLabel: 'Fertig' }), 'Fertig');
 });
 
-// ------------------------------------------------------------------ refs on React 18.3 (#107, coordinator note)
+// ------------------------------------------------------------------ refs on React 18.3 (pklnx/design-system-legacy#107, coordinator note)
 
 test('refs: on React 18.3 a ref on Popover, Menu, MenuItem, MenuSection, MenuSeparator and Dialog reaches its element, without a warning', async () => {
   assert.match(React.version, /^18\.3\./, 'the repository runs React 18.3');

@@ -1,7 +1,7 @@
-// The declarations project/components/index.d.ts must track src/components.jsx (design-system #28).
+// The declarations project/components/index.d.ts must track src/components.jsx (pklnx/design-system-legacy#28).
 // The public API of the bundle is the object assigned to `window.Pklnx` at the end of components.jsx;
 // the declarations are `export declare function <Name>`. The Carbon part is hand-written; the part of
-// the component library (#92) is the block that scripts/build.mjs generates from src/ui/index.d.ts
+// the component library (#4) is the block that scripts/build.mjs generates from src/ui/index.d.ts
 // between its markers. These tests compare the two lists and fail on a name that exists on one side
 // only, and on a type name declared twice (the Carbon types that collided with the library's, such as
 // ButtonProps, carry the Carbon prefix). The same is checked for the icon names and the status names,
@@ -104,7 +104,7 @@ test('the generated block of index.d.ts is the shared part of src/ui/index.d.ts 
   assert.deepEqual(unionMembers(dts, 'IconName'), icons);
 });
 
-// The star is no icon since #91 (only the wordmark's dot): CarbonIconName is exactly ICONS, and CarbonIcon
+// The star is no icon since pklnx/design-system-legacy#91 (only the wordmark's dot): CarbonIconName is exactly ICONS, and CarbonIcon
 // has no branch of its own for a name outside ICONS. The library's IconName has no star either.
 test('CarbonIconName in index.d.ts is the key set of ICONS in components.jsx, without star', () => {
   assert.deepEqual(sortedUnique(unionMembers(dts, 'CarbonIconName')), sortedUnique(objectKeys(jsx, 'ICONS')));

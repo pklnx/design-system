@@ -3,7 +3,7 @@
 # exempt). No `labels`: Dependabot's default labels apply.
 # npm: minor and patch updates arrive as grouped pull requests, a major update
 # as its own. The runtime dependencies (`dependencies`: react-aria-components,
-# which consumers install with the package, #92) come in their own group,
+# which consumers install with the package, #4) come in their own group,
 # npm-runtime, before the devDependencies' group npm-dependencies, so such a bump
 # is its own pull request and its own release note. react and react-dom stay on
 # 18.x, the React the claude.ai previews load (README, "Building"); moving to 19 is

@@ -1,4 +1,4 @@
-// The palette of theme/brand.json and what scripts/palette.mjs derives from it (design-system #90):
+// The palette of theme/brand.json and what scripts/palette.mjs derives from it (pklnx/design-system-legacy#90):
 // the scale that replaces Carbon's interactive Blue, its hovers, the visited colours, the role
 // overrides as they land in theme/tokens.json, and the contrast check of the build
 // (theme/contrast-report.json, the build's exit code).
@@ -28,7 +28,7 @@ const report = JSON.parse(read('theme/contrast-report.json'));
 const colors = require('@carbon/colors');
 const scale = deriveScale(brand);
 
-// The maintainer's palette (issue #90) and what the rules derive from it.
+// The maintainer's palette (issue pklnx/design-system-legacy#90) and what the rules derive from it.
 const PALETTE = { indigo: '#484aaa', periwinkle: '#9791f1', lavender: '#f7ebf9', lilac: '#ddc2f2', orchid: '#9847b4' };
 const PINNED = {
   step: { 10: '#f7ebf9', 20: '#ddc2f2', 30: '#bfa9f3', 40: '#9791f1', 50: '#6e6dce', 60: '#484aaa', 70: '#353681', 80: '#24265e', 90: '#161740', 100: '#0b0b27' },

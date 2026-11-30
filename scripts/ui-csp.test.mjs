@@ -1,4 +1,4 @@
-// The library under a CSP `style-src 'self'` (design-system #92, plan A8 and "Tests", CSP). Its own file,
+// The library under a CSP `style-src 'self'` (pklnx/design-system-legacy#92, plan A8 and "Tests", CSP). Its own file,
 // so `node --test` runs it in its own process with a fresh jsdom (scripts/ui-dom.mjs).
 //   (a) every fixture of ui-a11y (scripts/ui-fixtures.mjs), rendered and operated in a fresh document,
 //       adds no <style> and no <link> element and writes no `style` attribute (setAttribute), and the

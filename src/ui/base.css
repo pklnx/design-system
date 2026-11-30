@@ -1,4 +1,4 @@
-/* pklnx component library (design-system #92), `@pklnx/design-system/ui/pklnx-ui.css`. Load it after
+/* pklnx component library (design-system #4), `@pklnx/design-system/ui/pklnx-ui.css`. Load it after
    theme/pklnx-fonts.css and theme/pklnx.css. Colours only through var(--pklnx-*); states through
    React Aria's data attributes. No @layer of its own except the one below, so an app can import the
    file into a layer of its own.

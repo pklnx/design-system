@@ -1,4 +1,4 @@
-// The README against the repository (design-system #30): the Layout table names every file
+// The README against the repository (pklnx/design-system-legacy#30): the Layout table names every file
 // under scripts/ and project/components/, Requirements names the tools the build needs, and the
 // theme README's list of changed tokens matches `changed` in theme/tokens.json. Text-based; no
 // Markdown parser is a dependency.
@@ -55,16 +55,16 @@ test('README: the Sass export is reached through the sass condition, and the ver
   assert.match(section(readme, 'Package').replace(/^### /gm, '\n## '), /Removing an export condition counts as removing an export/);
 });
 
-// design-system #136 (#134, part 2): the VitePress theme is removed; the version policy names the
+// pklnx/design-system-legacy#136 (pklnx/design-system-legacy#134, part 2): the VitePress theme is removed; the version policy names the
 // removed export, and the README no longer documents it.
 test('README: the version policy names the removed export ./theme/vitepress.css', () => {
   const pkgSection = section(readme, 'Package').replace(/^### /gm, '\n## ');
-  assert.match(section(pkgSection, 'Version policy'), /In 0\.4\.0 the export `\.\/theme\/vitepress\.css` was removed \(#134\)/);
+  assert.match(section(pkgSection, 'Version policy'), /In 0\.4\.0 the export `\.\/theme\/vitepress\.css` was removed \(pklnx\/design-system-legacy#134\)/);
   assert.doesNotMatch(readme, /^#+ VitePress$/m, 'no VitePress section');
   assert.equal(readme.match(/vitepress/gi).length, 1, 'VitePress is named only in the version policy');
 });
 
-// design-system #135: the licence as in keepia/archive's README, and a Package section that no longer
+// pklnx/design-system-legacy#135: the licence as in keepia/archive's README, and a Package section that no longer
 // calls the repository private.
 test('README: License names the PolyForm Strict licence, NOTICE, the brand assets, the third parties and the MIT cut-off', () => {
   const license = section(readme, 'License');

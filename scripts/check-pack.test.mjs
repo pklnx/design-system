@@ -13,7 +13,7 @@ import {
 } from './check-pack.mjs';
 
 // Captured with npm: `npm pack --dry-run --json --ignore-scripts` of this package (npm 10.9.9, with
-// the foundation files and the component library ui/ of #92, parts 1 to 4, NOTICE of #135 and without theme/vitepress.css since #136), and of the package.json before it had a
+// the foundation files and the component library ui/ of #4, parts 1 to 4, NOTICE of pklnx/design-system-legacy#135 and without theme/vitepress.css since pklnx/design-system-legacy#136), and of the package.json before it had a
 // `files` list (brand assets, scripts, src; npm 10.9.4).
 const sample = readFileSync(new URL('./fixtures/pack-dry-run.json', import.meta.url), 'utf8');
 const sampleWithoutFiles = readFileSync(new URL('./fixtures/pack-dry-run-without-files.json', import.meta.url), 'utf8');
@@ -60,7 +60,7 @@ test('a file packed twice fails', () => {
   assert.deepEqual(problems, ['packed twice: LICENSE']);
 });
 
-// design-system #135: NOTICE ships next to LICENSE. npm packs LICENSE and README.md on its own, but not
+// pklnx/design-system-legacy#135: NOTICE ships next to LICENSE. npm packs LICENSE and README.md on its own, but not
 // NOTICE, so it must be in `files`; the package names its licence as `SEE LICENSE IN LICENSE`.
 test('NOTICE is expected in the tarball and listed in files; a pack without it fails', () => {
   const real = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -102,7 +102,7 @@ test('the repository package.json has no lifecycle script', () => {
   assert.deepEqual(checkLifecycleScripts({}), []);
 });
 
-// design-system #30: `exports["./theme"]` once had a `default` condition that pointed at the
+// pklnx/design-system-legacy#30: `exports["./theme"]` once had a `default` condition that pointed at the
 // Sass file, so a plain JS import of the package resolved to Sass instead of failing. Only
 // Sass tooling (the `sass` condition) resolves it now; dropping a condition is a minor release
 // while the version is 0.x (README, "Version policy").
@@ -112,7 +112,7 @@ test('exports["./theme"] has the sass condition and nothing else', () => {
   assert.deepEqual(repoPkg.exports['./theme'], { sass: './theme/_index.scss' });
 });
 
-// design-system #136 (#134, part 2): the VitePress theme is gone, with its export (a removed export,
+// pklnx/design-system-legacy#136 (pklnx/design-system-legacy#134, part 2): the VitePress theme is gone, with its export (a removed export,
 // README "Version policy"); a pack that still carries it fails.
 test('theme/vitepress.css is neither exported, listed in files nor expected; a pack with it fails', () => {
   assert.equal(Object.hasOwn(repoPkg.exports, './theme/vitepress.css'), false, 'no ./theme/vitepress.css export');
@@ -131,7 +131,7 @@ test('every export without a wildcard points at a file of the expected tarball',
   }
 });
 
-// design-system #92, part 1: the foundation's theme files and the Inter fonts are in the tarball and
+// design-system #4, part 1: the foundation's theme files and the Inter fonts are in the tarball and
 // exported; Inter's licence ships next to the fonts.
 test('the foundation files are expected in the tarball and exported', () => {
   for (const f of ['theme/pklnx.css', 'theme/pklnx-fonts.css', 'theme/pklnx-tokens.json']) {
@@ -148,7 +148,7 @@ test('the foundation files are expected in the tarball and exported', () => {
   assert.deepEqual(checkPack(packText(EXPECTED_FILES.filter((p) => p !== 'project/fonts/Inter-Latin.woff2')), pkg), ['missing from the tarball: project/fonts/Inter-Latin.woff2']);
 });
 
-// design-system #92, part 2: the component library ui/ is in the tarball and exported as `./ui` (types
+// design-system #4, part 2: the component library ui/ is in the tarball and exported as `./ui` (types
 // first, then default) and `./ui/pklnx-ui.css`; its sources stay out.
 test('the component library ui/ is expected in the tarball and exported', () => {
   assert.ok(repoPkg.files.includes('ui'), 'ui is in files');

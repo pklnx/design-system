@@ -1,6 +1,6 @@
-// The licence files (design-system #134, part 1 #135): LICENSE is the PolyForm Strict License 1.0.0
+// The licence files (pklnx/design-system-legacy#134, part 1 pklnx/design-system-legacy#135): LICENSE is the PolyForm Strict License 1.0.0
 // verbatim (byte-equal to keepia/archive's LICENSE), NOTICE names the holder, the licence, the two
-// exceptions and the MIT cut-off, and BRAND-ASSETS.md lists every brand asset file. Part 3 (#137):
+// exceptions and the MIT cut-off, and BRAND-ASSETS.md lists every brand asset file. Part 3 (pklnx/design-system-legacy#137):
 // no tracked file names the product that moved to another repository and design system.
 
 import { test } from 'node:test';

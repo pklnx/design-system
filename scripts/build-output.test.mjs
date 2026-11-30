@@ -1,5 +1,5 @@
-// Tests of what the build scripts write (design-system #28): the documentation site
-// (build_site.mjs) with the React it bundles (react-bundle.mjs, #65), the Carbon icon SVGs (build_icons.mjs),
+// Tests of what the build scripts write (pklnx/design-system-legacy#28): the documentation site
+// (build_site.mjs) with the React it bundles (react-bundle.mjs, pklnx/design-system-legacy#65), the Carbon icon SVGs (build_icons.mjs),
 // the usage notes (token-notes.mjs) and the committed pklnx wordmark and pattern SVGs (build_logo.py, build_assets.py).
 //
 // The scripts run into a temp directory (their optional output-dir argument), so the checkout
@@ -55,7 +55,7 @@ const dsCard = (name) => /@dsCard([^>]*)-->/.exec(readFileSync(path.join(ROOT, '
 const coverDirs = previewDirs.filter((n) => /(?:^|\s)cover(?=\s|$)/.test(dsCard(n)));
 const componentPages = previewDirs.filter((n) => !coverDirs.includes(n));
 
-// The files every preview links instead of repeating them (design-system #29).
+// The files every preview links instead of repeating them (pklnx/design-system-legacy#29).
 const sharedFiles = ['preview-shared.css', 'preview-shared.js', 'preview-din5008.css', 'preview-din5008.js'];
 
 test('build_site.mjs: the pages, the previews and the static files are written', (t) => {
@@ -115,7 +115,7 @@ test('build_site.mjs: the pages, the previews and the static files are written',
   assert.deepEqual(files(path.join(ROOT, 'project/components')).filter((n) => n.startsWith('preview-')), sharedFiles.toSorted(), 'every preview-* file of project/components is listed here');
   for (const f of sharedFiles) assert.deepEqual(readFileSync(path.join(out, f)), readFileSync(path.join(ROOT, 'project/components', f)), `${f}: copy`);
   assert.deepEqual(files(path.join(out, 'fonts')), files(path.join(ROOT, 'project/fonts')));
-  // design-system #135: the footer of every page names the PolyForm Strict licence, no longer MIT.
+  // pklnx/design-system-legacy#135: the footer of every page names the PolyForm Strict licence, no longer MIT.
   for (const file of [...fixed.map((p) => `${p}.html`), ...componentPages.map((n) => `components/${n}.html`)]) {
     const footer = /<footer>([\s\S]*?)<\/footer>/.exec(readFileSync(path.join(out, file), 'utf8'))?.[1];
     assert.ok(footer, `${file}: footer`);
@@ -124,7 +124,7 @@ test('build_site.mjs: the pages, the previews and the static files are written',
   }
 });
 
-// design-system #92: the foundation (tokens named pklnx-*) comes first on the Colors, Typography and
+// design-system #4: the foundation (tokens named pklnx-*) comes first on the Colors, Typography and
 // Spacing pages, the Carbon tokens follow under "Carbon (transitional)". The expected lists come from
 // project/tokens.json.
 test('build_site.mjs: the Colors, Typography and Spacing pages show the foundation first, then Carbon (transitional)', (t) => {
@@ -198,7 +198,7 @@ test('build_site.mjs: no page or preview links to a file that is not in the site
   }
 });
 
-// ------------------------------------------------------------------ the React of the site and the previews (#65)
+// ------------------------------------------------------------------ the React of the site and the previews (pklnx/design-system-legacy#65)
 
 const installed = (name) => JSON.parse(read(`node_modules/${name}/package.json`)).version;
 const inputsOf = (inputs, file) => inputs.filter((p) => new RegExp(`(^|/)node_modules/${file.replace(/[.]/g, '\\.')}$`).test(p));
@@ -289,7 +289,7 @@ const refused = (r, message, pattern = /refusing to (?:empty|replace)/) => {
   assert.match(r.stderr, pattern, message);
 };
 
-// ------------------------------------------------------------------ preview boilerplate and the cover marker (#29)
+// ------------------------------------------------------------------ preview boilerplate and the cover marker (pklnx/design-system-legacy#29)
 
 const previewSource = (name) => read(`project/components/${name}/preview.html`);
 
@@ -394,7 +394,7 @@ test('previews: every component but the cover has a README', () => {
   for (const name of componentPages) assert.ok(existsSync(path.join(ROOT, 'project/components', name, 'README.md')), `${name}: README.md`);
 });
 
-// design-system #92, part 2: the components of the library (the names src/components.jsx imports from
+// design-system #4, part 2: the components of the library (the names src/components.jsx imports from
 // ui/, without I18nProvider, which draws nothing) each have a folder with a preview and a README; the
 // preview's @dsCard group is one of build_site.mjs' groups; the preview draws on the foundation's ground
 // and wraps its root in I18nProvider de-DE (A7: React Aria follows navigator.language, never `lang`). The
@@ -648,7 +648,7 @@ const iconNames = [...(/^export type CarbonIconName = ([^;]*);/m.exec(read('proj
 test('build_icons.mjs: writes exactly one well-formed SVG per icon name', (t) => {
   const out = tempDir(t);
   const r = runScript('build_icons.mjs', [out]);
-  // The star is no icon since #91: 14 Carbon icons.
+  // The star is no icon since pklnx/design-system-legacy#91: 14 Carbon icons.
   assert.ok(!iconNames.includes('star'));
   assert.equal(iconNames.length, 14);
   assert.deepEqual(files(out), iconNames.map((n) => `${n}.svg`));
@@ -738,7 +738,7 @@ test('the committed pattern SVGs use the ground, line and star colors of theme/t
   }
 });
 
-// The dot grid of the social images (design-system #30) is one <pattern> fill, not one <rect> per dot.
+// The dot grid of the social images (pklnx/design-system-legacy#30) is one <pattern> fill, not one <rect> per dot.
 // The layer is rendered on its own: a dot (2 x 2 px) lies on every multiple of 40 inside the image,
 // none on the edge, and no other pixel changes.
 test('the social SVGs draw the dot grid as one pattern fill with a dot on every multiple of 40 inside the image', () => {
@@ -748,7 +748,7 @@ test('the social SVGs draw the dot grid as one pattern fill with a dot on every 
   for (const name of ['pklnx-og-image', 'pklnx-banner', 'dokumentum-social']) {
     const svg = readFileSync(assetFile('Social', `${name}.svg`), 'utf8');
     const [, w, h] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg);
-    // The product lockups' flat marks have masks (#91), whose white grounds are rects, not dots: count without them.
+    // The product lockups' flat marks have masks (pklnx/design-system-legacy#91), whose white grounds are rects, not dots: count without them.
     const rest = svg.replace(/<mask\b[\s\S]*?<\/mask>/g, '');
     assert.equal(rest.match(/<rect /g).length, 3, `${name}: ground, pattern dot and the fill rect, no rect per dot`);
     const layer = /<defs><pattern id="dots"[^>]*>.*?<\/pattern><\/defs><rect [^>]*fill="url\(#dots\)"\/>/.exec(svg)?.[0];

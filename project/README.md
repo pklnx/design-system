@@ -8,7 +8,7 @@ pklnx.space is Patrick Klein's one-person business for infrastructure and cloud 
 - **Type**: Inter for text and UI. IBM Plex Mono for the wordmark and for code.
 - **Icons**: Lucide.
 - **Light and dark** follow the system setting, with a switch.
-- **Components**: our own React components on React Aria Components (behaviour and accessibility), styled by our own tokens. These exist (#92, parts 2 to 4): `Button`, `Card`, `SegmentedControl`, `AppearanceSwitch`, `Icon`, the overlays `Popover`, `Menu` (with `MenuTrigger`, `MenuItem`, `MenuSection`, `MenuSeparator`) and `Dialog` (with `DialogTrigger`; a bottom sheet on narrow screens), and the form controls `TextField` (also multiline), `SearchField`, `Select` (with `SelectItem`), `Checkbox`, `RadioGroup` (with `Radio`) and `Switch`, each field with a label, a description and an error, and a 3:1 boundary on every field and control; every preview of them is German (`I18nProvider` with `de-DE`). Navigation, feedback and data follow in the later parts of #92 (planned).
+- **Components**: our own React components on React Aria Components (behaviour and accessibility), styled by our own tokens. These exist (#4, parts 2 to 4): `Button`, `Card`, `SegmentedControl`, `AppearanceSwitch`, `Icon`, the overlays `Popover`, `Menu` (with `MenuTrigger`, `MenuItem`, `MenuSection`, `MenuSeparator`) and `Dialog` (with `DialogTrigger`; a bottom sheet on narrow screens), and the form controls `TextField` (also multiline), `SearchField`, `Select` (with `SelectItem`), `Checkbox`, `RadioGroup` (with `Radio`) and `Switch`, each field with a label, a description and an error, and a 3:1 boundary on every field and control; every preview of them is German (`I18nProvider` with `de-DE`). Navigation, feedback and data follow in the later parts of #4 (planned).
 - **Logo**: the wordmark **pklnx✦space** in IBM Plex Mono, with the star only as its dot. The pklnx mark is three stacked plates, flat at 2:1. Details in "Brand".
 - Customer-facing copy is German, documentation and code are English (section "Voice and tone").
 
@@ -33,11 +33,11 @@ What is decided but not built yet says "planned" with its issue number. Until th
   - **lavender**: light background tint.
   - **lilac**: selection and highlight on light.
   - **orchid**: second accent: visited links, tags. Not for text on dark.
-- One accent color for everything that can be tapped, `pklnx-accent`: indigo on light. On dark the accent role is periwinkle lifted just enough that a label in it holds 4.5:1 on every fill (maintainer decision on #92); periwinkle itself stays the palette color. In the Carbon tokens below, links on dark use a lighter step so they hold their contrast on every layer.
+- One accent color for everything that can be tapped, `pklnx-accent`: indigo on light. On dark the accent role is periwinkle lifted just enough that a label in it holds 4.5:1 on every fill (maintainer decision on pklnx/design-system-legacy#92); periwinkle itself stays the palette color. In the Carbon tokens below, links on dark use a lighter step so they hold their contrast on every layer.
 - Indigo is the color for actions and links, not for decoration. One primary button per view; one large indigo area at most once per page.
 - Every text color holds 4.5:1 on its ground in both themes, focus, borders and icons 3:1. The build checks every token the palette sets and fails below these ratios.
 - Status colors keep their usual meaning (green, yellow, red, blue), always with icon and word.
-- The foundation (#92) names every color by its role, light and dark, with the prefix `pklnx-`:
+- The foundation (#4) names every color by its role, light and dark, with the prefix `pklnx-`:
   - Grounds: `pklnx-ground` (the page: lavender on light), `pklnx-surface` (cards, sidebar groups, the list column, dialogs, sheets), `pklnx-surface-raised` (menus, popovers, toasts, with `pklnx-shadow-popover`), `pklnx-fill` (search field, segmented track, secondary button), `pklnx-fill-hover`, `pklnx-fill-raised` (the selected segment), `pklnx-field` (text fields), `pklnx-header` (the translucent top bar, with `pklnx-blur-header`).
   - Text: `pklnx-text`, and `pklnx-text-secondary` for helper text, counts, dates, section headers and placeholders.
   - Accent: `pklnx-accent` for everything tappable, `pklnx-accent-hover` and `pklnx-accent-pressed`, `pklnx-on-accent` for labels on accent and danger fills, `pklnx-accent-subtle` for the selected message and table row, `pklnx-focus` for the focus ring.
@@ -46,7 +46,7 @@ What is decided but not built yet says "planned" with its issue number. Until th
   - Status: `pklnx-danger`, `pklnx-success`, `pklnx-warning`, always with icon and word; info uses the accent. Tags: `pklnx-tag` on `pklnx-tag-fill`.
   - `pklnx-star`: the wordmark's dot, as `star` below.
 - The build checks every pair the components draw, in both themes (`FOUNDATION_PAIRS`): text 4.5:1; focus, boundaries, checked fills and indicators 3:1. Hover fills are pointer feedback and need no 3:1 of their own; their labels do. Disabled controls use `pklnx-opacity-disabled` and are exempt.
-- New work uses the `pklnx-*` tokens. The Carbon tokens below stay for the Carbon components until #94.
+- New work uses the `pklnx-*` tokens. The Carbon tokens below stay for the Carbon components until #5.
 
 Token facts today (Carbon tokens, transitional, see "Carbon today"):
 
@@ -86,17 +86,17 @@ Token facts today (Carbon tokens, transitional, see "Carbon today"):
 
 ## Iconography
 
-- **Lucide** is the icon set of the direction. Color `currentColor`, 16px next to text, 20px on their own. It ships with the library of #92: `Icon` draws one of its names (the list is in the `Icon` preview), apps import the named components (`SearchIcon`).
-- The Carbon icons stay as `CarbonIcon` (see "Carbon today") until #94. Do not mix the two sets in one view.
+- **Lucide** is the icon set of the direction. Color `currentColor`, 16px next to text, 20px on their own. It ships with the library of #4: `Icon` draws one of its names (the list is in the `Icon` preview), apps import the named components (`SearchIcon`).
+- The Carbon icons stay as `CarbonIcon` (see "Carbon today") until #5. Do not mix the two sets in one view.
 - No emoji. No star as an icon.
 
 ## Carbon today (transitional)
 
-**This section describes what is still Carbon. It is being replaced: the component library and tokens of #92 become the foundation, and #94 removes the Carbon themes. New work follows the direction above, not Carbon.** Carbon stays until #94 removes it.
+**This section describes what is still Carbon. It is being replaced: the component library and tokens of #4 become the foundation, and #5 removes the Carbon themes. New work follows the direction above, not Carbon.** Carbon stays until #5 removes it.
 
 - Everything that ships today is IBM Carbon v11 with the palette above in place of Blue as the interactive color: the themes, the tokens, the components and their previews. `theme/pklnx-carbon.css` and `theme/_index.scss` are the Carbon themes.
 - Two Carbon themes: **G100 (dark)** is the default for web, social and screen. **White (paper)** is for print, invoices, letters and light pages. In code they are `cds--g100` and `cds--white`. The new direction follows the system setting instead.
-- Components are Carbon components with pklnx defaults: `SiteHeader` (UI Shell Header), `CarbonButton`, `CarbonTextField` (Text Input, Text Area), `CodeBlock` (Code Snippet), `ServiceCard` (Tile), `StatusBadge` (Icon Indicator), `CarbonIcon` (Carbon Icons), plus the brand parts `Logo` and `Prompt`. `CarbonButton`, `CarbonTextField` and `CarbonIcon` were `Button`, `TextField` and `Icon` until #92 part 2 gave those names to the library (`TextField` is the library's text field since part 4). React 18, global `window.Pklnx`, styles in `components/bundle.css`. Other Carbon components can be taken from `@carbon/react`; they pick up the theme. #92 replaces these components.
+- Components are Carbon components with pklnx defaults: `SiteHeader` (UI Shell Header), `CarbonButton`, `CarbonTextField` (Text Input, Text Area), `CodeBlock` (Code Snippet), `ServiceCard` (Tile), `StatusBadge` (Icon Indicator), `CarbonIcon` (Carbon Icons), plus the brand parts `Logo` and `Prompt`. `CarbonButton`, `CarbonTextField` and `CarbonIcon` were `Button`, `TextField` and `Icon` until #4 part 2 gave those names to the library (`TextField` is the library's text field since part 4). React 18, global `window.Pklnx`, styles in `components/bundle.css`. Other Carbon components can be taken from `@carbon/react`; they pick up the theme. #4 replaces these components.
 - Stationery in the White theme: `Letterhead`, `Invoice`, `BusinessCard`, `EmailSignature`. Social: `SocialKit` with Open Graph image, avatar and banner. Placeholders are in square brackets.
 - Type in the components is **IBM Plex Sans** (`font-sans`) with Carbon's productive type scale: `heading-05` page titles, `heading-04` sections, `heading-03` tiles, `body-02` body copy, `body-compact-01` UI text, `label-01`, `helper-text-01`, `legal-01`, `code-01`, `code-02`. The font files are in `fonts/`.
 - Shape in the components is Carbon's: `radius-none` (square), `radius-icon` only for the favicon and app icon tile, `radius-full` only for the avatar and status dot. **No shadows**, except Carbon's own `shadow` for floating menus; depth from `layer` steps and 1px lines in `border-subtle`. Focus is a 2px `focus` inside. These are rules of the old look, valid for the current components only.
@@ -109,6 +109,6 @@ Token facts today (Carbon tokens, transitional, see "Carbon today"):
 ## Licenses
 
 - Carbon code, styles and icons: Apache-2.0 (IBM), its dependencies MIT and Apache-2.0. IBM Plex: SIL Open Font License 1.1, license text in `fonts/OFL.txt`. Full texts in `THIRD_PARTY_NOTICES.txt`. These notes stay as long as Carbon and Plex ship.
-- The library of #92: React Aria Components (Adobe, Apache-2.0) and the Lucide icons (ISC; the icons derived from Feather MIT), both in `components/bundle.js`; Inter: SIL Open Font License 1.1, `fonts/Inter-OFL.txt`. Full texts in `THIRD_PARTY_NOTICES.txt`.
+- The library of #4: React Aria Components (Adobe, Apache-2.0) and the Lucide icons (ISC; the icons derived from Feather MIT), both in `components/bundle.js`; Inter: SIL Open Font License 1.1, `fonts/Inter-OFL.txt`. Full texts in `THIRD_PARTY_NOTICES.txt`.
 - Never use the IBM logo, never name a pklnx product "Carbon …", and never suggest that IBM endorses pklnx.space. "Based on Carbon" is fine.
 - The brand assets listed in `BRAND-ASSETS.md` in the repository are all rights reserved: the pklnx name, wordmark, mark, pattern and social images, and dokumentum's marks, lockups, app icons, app icon layers and social image. The rest of the repo is under the PolyForm Strict License 1.0.0 (`LICENSE`, `NOTICE`).

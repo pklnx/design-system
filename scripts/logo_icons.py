@@ -1,4 +1,4 @@
-"""Shapes, colours and the app-icon renderer of the logos (design-system #91).
+"""Shapes, colours and the app-icon renderer of the logos (pklnx/design-system-legacy#91).
 
 Standard library only: build_logo.py (pklnx) and build_product_logos.py (the products) import
 it, so the app icons, the flat marks and the Icon Composer layers have one source.
@@ -10,14 +10,14 @@ it, so the app icons, the flat marks and the Icon Composer layers have one sourc
 - env(): the rounded rectangle of the app glyphs (quadratic corners).
 - The plate shapes of the pklnx mark: offset outlines of convex polygons (straight lines and
   circular arcs), so every plate is one plain filled path that inlines anywhere.
-- The product glyph of dokumentum (100-unit grid, plan of #91, "App glyphs"):
+- The product glyph of dokumentum (100-unit grid, plan of pklnx/design-system-legacy#91, "App glyphs"):
   one list of parts per product (GLYPH_PARTS), drawn by the app icons and split into dokumentum's
   Icon Composer layers (icon_layers()).
 - The flat product marks (100-unit grid) and their small variants (32-unit grid): FLAT and SMALL,
   drawn by flat_mark(): a shape behind another is masked by the shapes above it (a black stroke of
   2 x gap with round joins), inner details are black knockouts in the same mask; the visible
   shapes are fills in one colour.
-- app_icon_svg(glyph, tile, mode, title, shape): the app icon after Apple's iOS icons (plan of #91,
+- app_icon_svg(glyph, tile, mode, title, shape): the app icon after Apple's iOS icons (plan of pklnx/design-system-legacy#91,
   "App-icon tile"): the tile's ground gradient, a highlight, the glyph with a soft shadow, a rim;
   as the full-bleed touch icon and the maskable icon without the rim.
 """
@@ -155,7 +155,7 @@ def cut_plate(lower, r, upper, g):
     return " ".join(d)
 
 
-# The flat pklnx mark on its 64-unit grid (approved 2:1, plan of #91): three plates 52 x 26,
+# The flat pklnx mark on its 64-unit grid (approved 2:1, plan of pklnx/design-system-legacy#91): three plates 52 x 26,
 # centres 11 apart and the stack centred on the grid; every plate rounded by 1.2 (the draft's
 # stroke 2.4 with round joins), each lower plate cut by the plate above grown by 3.2 (the draft's
 # mask stroke 6.4), which leaves a visible gap of 2.0.
@@ -177,7 +177,7 @@ def pklnx_plates_box():
     return (32 - PLATE_HW - PLATE_ROUND, top - PLATE_HH - PLATE_ROUND, 32 + PLATE_HW + PLATE_ROUND, bottom + PLATE_HH + PLATE_ROUND)
 
 
-# ---------------------------------------------------------------- product shapes (plan of #91)
+# ---------------------------------------------------------------- product shapes (plan of pklnx/design-system-legacy#91)
 
 def capsule(x, y, w, h):
     """The rect (x, y, w, h) with rx = h / 2 as a path: two half circles joined by straight lines."""
@@ -320,7 +320,7 @@ def mode_colours(tile, mode):
     return out
 
 
-# The maskable icon (plan of #91): a 512 canvas, the glyph centred on its painted box at one scale
+# The maskable icon (plan of pklnx/design-system-legacy#91): a 512 canvas, the glyph centred on its painted box at one scale
 # for all products, 3.9 px per unit, fixed by maintainer decision (#19). It is a constant, not
 # derived from the boxes, so a new product with a wider glyph does not shrink the existing icons:
 # a painted box whose half-diagonal leaves the safe circle (radius 0.4 x 512 = 204.8) fails the
@@ -393,7 +393,7 @@ def app_icon_svg(glyph, tile, mode, title, shape="tile"):
 
 
 def icon_layers(product):
-    """The Icon Composer layers of a product's app icon (plan of #91), bottom to top: per part of
+    """The Icon Composer layers of a product's app icon (plan of pklnx/design-system-legacy#91), bottom to top: per part of
     GLYPH_PARTS its name, its shapes as one path (a capsule rect as its exact outline), its flat
     fill (the default mode's paint: frost, glyph top or accent) and the opacity that the app's
     icon.json gives the layer (the frost opacity, 1 or the part's own)."""

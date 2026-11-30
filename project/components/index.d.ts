@@ -1,6 +1,6 @@
-/** pklnx components on window.Pklnx (React 18): the component library of #92 (the generated block below, from src/ui/index.d.ts),
+/** pklnx components on window.Pklnx (React 18): the component library of #4 (the generated block below, from src/ui/index.d.ts),
     the brand parts, and Carbon React with pklnx defaults. CarbonButton, CarbonTextField and CarbonIcon keep the Carbon components
-    whose names the library took (#92); they go with #94. The Carbon part is edited by hand. */
+    whose names the library took (#4); they go with #5. The Carbon part is edited by hand. */
 import type * as React from 'react';
 
 export type CarbonIconName = 'terminal' | 'server' | 'mail' | 'cloud' | 'shield' | 'key' | 'lock' | 'database' | 'globe' | 'arrow-right' | 'external' | 'check' | 'close' | 'copy';

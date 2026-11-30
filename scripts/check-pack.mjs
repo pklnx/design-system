@@ -59,7 +59,7 @@ export const EXPECTED_FILES = [
   'ui/strings.js',
 ];
 
-// What a consumer installs with the package (#92, plan A3): exactly these dependencies, each at an
+// What a consumer installs with the package (pklnx/design-system-legacy#92, plan A3): exactly these dependencies, each at an
 // exact version (no range, no tag, no URL), so the React Aria internals the library relies on (the
 // CSP marker, A8) cannot move under a consumer. The numbers are not pinned here: a Dependabot bump
 // passes check-pack, and the CSP tests (scripts/ui-csp.test.mjs) fail when a bump changes those

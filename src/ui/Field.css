@@ -78,7 +78,7 @@
   outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
   outline-offset: var(--pklnx-focus-offset);
 }
-/* Carbon's CSS, which claude.ai and apps in transition load next to the library until #94, outlines every
+/* Carbon's CSS, which claude.ai and apps in transition load next to the library until #5, outlines every
    `input[data-invalid]:not(:focus)` in its error red; the library draws the invalid state with its boundary
    (and the focus ring while focused), so it takes that outline away again (a more specific selector). */
 .pklnx-text-field__input[data-invalid]:not([data-focused]),

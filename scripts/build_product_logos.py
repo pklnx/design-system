@@ -1,4 +1,4 @@
-"""Builds the logos of the product dokumentum (design-system #91, part 2) and writes their SVGs.
+"""Builds the logos of the product dokumentum (pklnx/design-system-legacy#91, part 2) and writes their SVGs.
 
 The shapes and the renderers are in scripts/logo_icons.py, shared with the pklnx logos:
 

@@ -1,8 +1,8 @@
 # TextField
 
-The library's text field (`@pklnx/design-system/ui`, #92 part 4) on React Aria `TextField` with `Input`, or with `TextArea` for `multiline`: a label, the field, a description and an error.
+The library's text field (`@pklnx/design-system/ui`, #4 part 4) on React Aria `TextField` with `Input`, or with `TextArea` for `multiline`: a label, the field, a description and an error.
 
-> On claude.ai, `Pklnx.TextField` is this component since part 4. Designs made before part 2 that used the Carbon text field use `Pklnx.CarbonTextField` (other props: `id`, `label`, `hint`, `error`); it goes with #94.
+> On claude.ai, `Pklnx.TextField` is this component since part 4. Designs made before part 2 that used the Carbon text field use `Pklnx.CarbonTextField` (other props: `id`, `label`, `hint`, `error`); it goes with #5.
 
 - `label` above the field (Inter 14px, weight 600). Without a visible label: `aria-label` or `aria-labelledby`. The placeholder is an example, never the label.
 - `description`: help below the field in `text-secondary`; `error`: the error text in `danger`. Both are linked to the field (`aria-describedby`). A given `error` makes the field invalid: the boundary turns `danger`. `isInvalid` marks it invalid without a text, `isInvalid={false}` keeps it valid. With `isRequired` React Aria's form validation shows the browser's message in the same place after a submit.

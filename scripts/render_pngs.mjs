@@ -23,7 +23,7 @@ export const SOURCE_KEY = 'pklnx:source-sha256';
 export const PRODUCTS = ['dokumentum'];
 
 // [png, source svg, width in px]; the height follows from the SVG's aspect ratio. The favicon is
-// the flat tile with the small variant, the PWA icons the default app icon (#91); no dark or
+// the flat tile with the small variant, the PWA icons the default app icon (pklnx/design-system-legacy#91); no dark or
 // tinted PNGs, as a web manifest cannot switch them.
 export const JOBS = PRODUCTS.flatMap((p) => [
   [`${PRODUCTS_DIR}/${p}-favicon-32.png`, `${PRODUCTS_DIR}/${p}-favicon.svg`, 32],

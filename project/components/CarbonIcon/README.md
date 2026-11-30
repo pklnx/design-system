@@ -1,8 +1,8 @@
 # CarbonIcon
 
-Carbon Icons (`@carbon/icons-react`) under short pklnx names. The star is no icon: it is only the dot of the wordmark (#91).
+Carbon Icons (`@carbon/icons-react`) under short pklnx names. The star is no icon: it is only the dot of the wordmark (pklnx/design-system-legacy#91).
 
-> Transitional: renamed from `Icon` on window.Pklnx by #92 (part 2); the library's `Icon` draws Lucide icons (see `Icon`). It goes with #94.
+> Transitional: renamed from `Icon` on window.Pklnx by #4 (part 2); the library's `Icon` draws Lucide icons (see `Icon`). It goes with #5.
 
 - Sizes 16, 20, 24 or 32px. Next to text and in buttons 16px (`icon-size-01`), on their own and in the header 20px (`icon-size-02`).
 - Color through `currentColor`, default `icon-primary`. An icon without text needs a `label`.

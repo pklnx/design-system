@@ -1,4 +1,4 @@
-/** pklnx component library (design-system #92): `@pklnx/design-system/ui`. React 18.3 or 19, on React Aria Components. */
+/** pklnx component library (design-system #4): `@pklnx/design-system/ui`. React 18.3 or 19, on React Aria Components. */
 import type * as React from 'react';
 
 /** A press of a Button, from React Aria (mouse, pen, touch, keyboard or a screen reader's virtual click). */

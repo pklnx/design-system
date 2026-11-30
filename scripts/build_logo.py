@@ -1,4 +1,4 @@
-"""Builds the pklnx wordmark from IBM Plex Mono and writes the pklnx logo SVGs (design-system #91).
+"""Builds the pklnx wordmark from IBM Plex Mono and writes the pklnx logo SVGs (pklnx/design-system-legacy#91).
 
 The wordmark "pklnx✦space": all ten letters in Plex Mono SemiBold at a pitch of 0.59 em (the
 advance of 0.6 em with a letter-spacing of -0.01 em), the star as the dot between "pklnx" and

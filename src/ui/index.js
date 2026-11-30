@@ -1,4 +1,4 @@
-// The component library of design-system #92 (`@pklnx/design-system/ui`). Every export is free of
+// The component library of design-system #4 (`@pklnx/design-system/ui`). Every export is free of
 // side effects at import (package.json `sideEffects` promises it; scripts/ui-size.test.mjs checks it).
 // Styles: `@pklnx/design-system/ui/pklnx-ui.css`, after `theme/pklnx-fonts.css` and `theme/pklnx.css`.
 export { Button } from './Button.js';

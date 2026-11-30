@@ -1,4 +1,4 @@
-// React Aria's iOS scroll lock under a CSP `style-src 'self'` (design-system #92, plan A8 and "Tests",
+// React Aria's iOS scroll lock under a CSP `style-src 'self'` (pklnx/design-system-legacy#92, plan A8 and "Tests",
 // CSP; decision Q-P7: no hash in a consumer's CSP, a strict `style-src 'self'` stays, so the <style>
 // below stays blocked there and the library's static `overscroll-behavior: contain` rules are the
 // mitigation). Its own file, so

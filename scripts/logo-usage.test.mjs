@@ -1,4 +1,4 @@
-// The logo usage rules of design-system #91 (part 3, #104) against the geometry: the clear-space
+// The logo usage rules of pklnx/design-system-legacy#91 (part 3, pklnx/design-system-legacy#104) against the geometry: the clear-space
 // zones of project/components/LogoUsage/preview.html are drawn to the stated rule (the dot's height
 // around wordmark and lockup, a quarter of the painted width around the mark), the minimum sizes
 // are the same in the preview and in the READMEs. Expected values come from theme/logo-geometry.json

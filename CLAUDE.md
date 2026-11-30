@@ -26,4 +26,4 @@ Commands per operation: `.claude/github-operations.md`, read before the first Gi
 - The package contents are fixed by `scripts/check-pack.mjs`; a change to `package.json` `files` or `exports` follows the version policy (`README.md`, "Version policy").
 
 ## Session handover
-Start: read `.claude/HANDOVER.md` (lasting facts) and the latest comment on #99 (state); follow-ups are open `followup` issues, queried when needed. End: post a new comment on #99 with the full current state (`process.md` section 8).
+Start: read `.claude/HANDOVER.md` (lasting facts) and the latest comment on #17 (state); follow-ups are open `followup` issues, queried when needed. End: post a new comment on #17 with the full current state (`process.md` section 8).
