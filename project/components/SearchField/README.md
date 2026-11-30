@@ -1,6 +1,6 @@
 # SearchField
 
-The library's search field (`@pklnx/design-system/ui`, #92 part 4) on React Aria `SearchField`: the search icon, the input and a clear button in one box.
+The library's search field (`@pklnx/design-system/ui`, #4 part 4) on React Aria `SearchField`: the search icon, the input and a clear button in one box.
 
 - Name it with `aria-label` („Nachrichten durchsuchen“) or a visible `label`. `placeholder` „Suchen“.
 - `value` and `onChange` or `defaultValue`; `onSubmit` on Enter, `onClear` when Escape or the clear button empties it.

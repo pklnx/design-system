@@ -1,6 +1,6 @@
 """Pattern tiles and social images, built from the logo geometry and IBM Plex Mono.
 
-The pattern and the pklnx images carry the stacked plates (#91): the pattern its marks, the
+The pattern and the pklnx images carry the stacked plates (pklnx/design-system-legacy#91): the pattern its marks, the
 Open Graph image and the banner the lockup. The product images show the product's dark lockup
 and keep the pklnx wordmark at the bottom left.
 
@@ -71,7 +71,7 @@ def lockup_group(x, y, height, ink, star):
     return logo_group(x, y, height, lk["viewBox"], f'<g transform="{lk["transform"]}">{plates(star)}</g>{word_paths(ink, star)}')
 
 
-# The pattern tile (plan of #91): two plate marks at half size in the line colour, one small
+# The pattern tile (plan of pklnx/design-system-legacy#91): two plate marks at half size in the line colour, one small
 # plate mark in the star colour in the free corner; no star.
 PATTERN_MARKS = (("translate(8 8) scale(0.5)", "line"), ("translate(56 56) scale(0.5)", "line"), ("translate(64 12) scale(0.25)", "star"))
 
@@ -96,7 +96,7 @@ def dots(w, h, pitch, color, r=1):
 
 
 def social(w, h, mark_h, x, y, tag_size, gap):
-    # The lockup where the wordmark stood (#91), mark_h px high; the tagline starts below the
+    # The lockup where the wordmark stood (pklnx/design-system-legacy#91), mark_h px high; the tagline starts below the
     # wordmark's pen.
     tag, _ = text_paths("infrastructure & cloud engineering", tag_size)
     g, ww, inset = lockup_group(x, y, mark_h, D["text-primary"], D["star"])
@@ -112,7 +112,7 @@ PRODUCT_SOCIAL = {
 }
 SOCIAL_W, SOCIAL_H = 1280, 640
 SOCIAL_X = 96  # left edge of the lockup, the description and the wordmark
-# Height in px of the lockup's 100-unit mark box, the same scale for every product (#91).
+# Height in px of the lockup's 100-unit mark box, the same scale for every product (pklnx/design-system-legacy#91).
 LOCKUP_BOX = 96
 LOCKUP_TOP = 184  # top of the mark box
 DESC_SIZE = 28  # description: Plex Mono Regular

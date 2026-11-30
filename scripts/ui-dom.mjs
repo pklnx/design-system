@@ -1,5 +1,5 @@
 // A jsdom window as the globals of a `node --test` process, for the tests of the component library
-// (design-system #92, part 2: scripts/ui-*.test.mjs). No browser and no network: jsdom only parses
+// (design-system #4, part 2: scripts/ui-*.test.mjs). No browser and no network: jsdom only parses
 // and runs what the tests render. Import it first, before react-dom, @testing-library/* or ui/, so
 // those modules see the DOM when they load:
 //

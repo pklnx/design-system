@@ -1,4 +1,4 @@
-// The foundation tokens of design-system #92 (theme/foundation.json, scripts/foundation.mjs) and the
+// The foundation tokens of design-system #4 (theme/foundation.json, scripts/foundation.mjs) and the
 // files the build writes from them: theme/pklnx.css, theme/pklnx-fonts.css, theme/pklnx-tokens.json,
 // the pklnx-* entries of project/tokens.json and tokens.css, the bundle.css bridge, the Inter files.
 //

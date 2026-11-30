@@ -1,7 +1,7 @@
-// The pklnx components on claude.ai and the site (window.Pklnx): the component library of #92 (ui/, the
+// The pklnx components on claude.ai and the site (window.Pklnx): the component library of #4 (ui/, the
 // files the package ships, built from src/ui/ by scripts/build.mjs), the brand parts (Logo, Prompt), and
 // the Carbon React components with pklnx defaults. Three Carbon components gave their names to the library
-// and are CarbonButton, CarbonTextField and CarbonIcon until #94 removes them (#92, A4). Built into one
+// and are CarbonButton, CarbonTextField and CarbonIcon until #5 removes them (pklnx/design-system-legacy#92, A4). Built into one
 // classic script by scripts/build.mjs. src/ui/ itself never touches window.
 import React from 'react';
 import {
@@ -49,7 +49,7 @@ const ICONS = {
   database: DataBase, lock: Locked,
 };
 
-/** Carbon icon by pklnx name. 16, 20, 24 or 32px. The star is no icon (#91). */
+/** Carbon icon by pklnx name. 16, 20, 24 or 32px. The star is no icon (pklnx/design-system-legacy#91). */
 export function CarbonIcon({ name, size = 20, label, className }) {
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
   const C = ICONS[name];

@@ -1,4 +1,4 @@
-// The components of part 2 of #92 (Button, Card, SegmentedControl, AppearanceSwitch, Icon and the
+// The components of part 2 of #4 (Button, Card, SegmentedControl, AppearanceSwitch, Icon and the
 // named icons, setColorScheme, useColorScheme, I18nProvider) and the build of ui/ (plan A2, A6, A7):
 // keyboard use, the theme switch, the locale of the built-in strings, the icons against lucide-react,
 // and what scripts/build.mjs writes to ui/. Runs the built ui/index.js, what the package ships; user
@@ -386,7 +386,7 @@ test('licences: THIRD_PARTY_NOTICES.md lists lucide-react with its ISC text and 
   assert.equal(row('lucide-react'), `| lucide-react | ${version('lucide-react')} | ISC | ui/icons.js (icon data), bundle.js |`);
   assert.equal(row('react-aria-components'), `| react-aria-components | ${version('react-aria-components')} | Apache-2.0 | bundle.js; ui/ (a dependency of the package, installed by the consumer) |`);
   for (const n of ['react-aria', 'react-stately', '@internationalized/string']) assert.match(row(n) ?? '', /\| Apache-2\.0 \| bundle\.js \|$/, `${n}: from the bundle's metafile`);
-  // design-system #136: the Carbon icons reach bundle.js and assets/Icons only; theme/vitepress.css is gone.
+  // pklnx/design-system-legacy#136: the Carbon icons reach bundle.js and assets/Icons only; theme/vitepress.css is gone.
   assert.equal(row('@carbon/icons-react'), `| @carbon/icons-react | ${version('@carbon/icons-react')} | Apache-2.0 | bundle.js, assets/Icons |`);
   // The licence texts: Lucide's whole LICENSE (ISC and the Feather MIT text) under its heading, and the
   // Apache License 2.0 under the heading that names React Aria Components.

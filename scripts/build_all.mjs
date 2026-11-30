@@ -1,5 +1,5 @@
 // The one entry point that generates every committed generated file, in the one order that
-// matches their data dependencies (design-system #25). README "Building" and the CI step
+// matches their data dependencies (pklnx/design-system-legacy#25). README "Building" and the CI step
 // "Generated files are committed" both call it; neither lists the steps itself.
 //
 //   npm run build:all

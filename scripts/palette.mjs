@@ -1,11 +1,11 @@
-// The brand palette of theme/brand.json turned into the colours the build uses (design-system #90):
+// The brand palette of theme/brand.json turned into the colours the build uses (pklnx/design-system-legacy#90):
 //   - deriveScale(brand): the ten steps 10-100 and their hover values that replace Carbon's
 //     interactive Blue, step for step
 //   - visited(brand, scale): the visited-link colours, from the second accent
-//   - fitLightness(hex, grounds, min, theme): the fit rule that visited and the foundation of #92
+//   - fitLightness(hex, grounds, min, theme): the fit rule that visited and the foundation of #4
 //     (scripts/foundation.mjs) use
 //   - the contrast check of the build: the pairs, rgba compositing and the report
-//   - logoColour(brand, value, scope): a colour of brand.json `logo` resolved to its hex (#91)
+//   - logoColour(brand, value, scope): a colour of brand.json `logo` resolved to its hex (pklnx/design-system-legacy#91)
 // Colour maths in OKLCH (Björn Ottosson's OKLab, https://bottosson.github.io/posts/oklab/).
 // Pure functions; the only inputs besides the brand are Carbon's Blue (@carbon/colors), whose
 // lightness profile the scale follows, and the White theme grounds the visited colour is checked on.
@@ -153,7 +153,7 @@ export function over(colour, ground) {
   return rgbToHex([1, 2, 3].map((i, j) => (Number(m[i]) * alpha + g[j] * (1 - alpha)) / 255));
 }
 
-// The fit rule (design-system #90, generalized for the foundation of #92): the colour's OKLCH
+// The fit rule (pklnx/design-system-legacy#90, generalized for the foundation of #4): the colour's OKLCH
 // lightness moves away from the grounds in steps of 0.001, hue and chroma kept (darker in the light
 // theme, lighter in the dark theme), until it reaches `min` on every ground. The colour itself is
 // returned when it already holds (step 0). `grounds` are opaque hex colours.
@@ -266,7 +266,7 @@ export function contrastReport(all, changed, pairs = CONTRAST_PAIRS) {
   return report;
 }
 
-// ---------------------------------------------------------------- logo colours (#91)
+// ---------------------------------------------------------------- logo colours (pklnx/design-system-legacy#91)
 // A colour of brand.json `logo` is a hex, a palette key ("indigo"), the name of another colour
 // in `scope` (an app-icon mode's own keys and its tile's top, bottom and deep), or a path into
 // `logo` ("tiles.dokumentum.deep"). The same rules as colour() in scripts/logo_icons.py.

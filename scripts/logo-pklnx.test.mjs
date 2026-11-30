@@ -1,5 +1,5 @@
-// The pklnx logos of design-system #91 (part 1, #102) against the reference values of the plan
-// on #91 (comment 7123997238): the geometry in theme/logo-geometry.json (the wordmark with the
+// The pklnx logos of pklnx/design-system-legacy#91 (part 1, pklnx/design-system-legacy#102) against the reference values of the plan
+// on pklnx/design-system-legacy#91 (comment 7123997238): the geometry in theme/logo-geometry.json (the wordmark with the
 // star as its dot, the three plates of the mark, the lockup), the plates against the approved
 // mask construction, the app icons of scripts/logo_icons.py, the flat-file rules and the
 // contrast of the tile. The expected values are copied from the plan, never computed by the
@@ -18,7 +18,7 @@ const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
 const geo = JSON.parse(read('theme/logo-geometry.json'));
 const LOGOS = 'project/assets/Logos';
 
-// ---------------------------------------------------------------- reference values (plan of #91)
+// ---------------------------------------------------------------- reference values (plan of pklnx/design-system-legacy#91)
 
 const PLATES = [ // mark.plates: top, middle, bottom
   'M32.54 6.93 L58.54 19.93 A1.2 1.2 0 0 1 58.54 22.07 L32.54 35.07 A1.2 1.2 0 0 1 31.46 35.07 L5.46 22.07 A1.2 1.2 0 0 1 5.46 19.93 L31.46 6.93 A1.2 1.2 0 0 1 32.54 6.93 Z',

@@ -1,4 +1,4 @@
-// A consumer of @pklnx/design-system/ui (design-system #92), type-checked by scripts/ui-types.test.mjs
+// A consumer of @pklnx/design-system/ui (design-system #4), type-checked by scripts/ui-types.test.mjs
 // with `tsc --noEmit --strict`: every export with typical props, and one @ts-expect-error per required
 // prop and per wrong value, so a declaration that loses a requirement fails the check.
 import { useRef, useState } from 'react';

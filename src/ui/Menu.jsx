@@ -2,7 +2,7 @@
 // optional icon and shortcut; sections carry a header; separators; single and multiple selection with a
 // check mark (the non-colour cue of the selected state, plan A5); a `danger` item. The item under the
 // keyboard or the pointer (`data-focused`) is the `highlight` row; keyboard focus (`data-focus-visible`)
-// adds the inset ring of rows (plan A5, "State rules"), so it never reaches a neighbouring item (#119).
+// adds the inset ring of rows (plan A5, "State rules"), so it never reaches a neighbouring item (pklnx/design-system-legacy#119).
 // Keyboard (React Aria): Enter, Space, ArrowDown or ArrowUp on the trigger opens the menu (ArrowUp on the
 // last item); arrow keys move, Home and End jump, typing a letter moves to the next item that starts with
 // it, Enter or Space activates, Escape closes; focus returns to the trigger.

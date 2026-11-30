@@ -1,6 +1,6 @@
 # Product logos
 
-The marks, lockups and app icons of the pklnx product **dokumentum** ([#91](https://github.com/pklnx/design-system/issues/91)): two sheets, the back one turned, text lines and a bookmark on the front one; indigo.
+The marks, lockups and app icons of the pklnx product **dokumentum** ([pklnx/design-system-legacy#91](https://github.com/pklnx/design-system-legacy/issues/91)): two sheets, the back one turned, text lines and a bookmark on the front one; indigo.
 
 Each symbol exists twice: **flat** (one colour, no gradient or shadow) for marks, lockups, favicons and print, and as an **app icon** after Apple's iOS icons (one hue per tile, a frosted back layer, a lit front layer, a soft shadow, a thin rim) for the app icons, touch and PWA icons only. Below 48 px the page uses the **small variant**, a simplified symbol on a 32-unit grid.
 

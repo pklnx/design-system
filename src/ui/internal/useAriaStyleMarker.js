@@ -1,4 +1,4 @@
-// The CSP marker of plan A8 (design-system #92). React Aria 1.22.1 (react-aria 3.53.1,
+// The CSP marker of plan A8 (pklnx/design-system-legacy#92). React Aria 1.22.1 (react-aria 3.53.1,
 // interactions/usePress.mjs) prepends <style id="react-aria-pressable-style"> with a touch-action
 // rule to the head of a pressable's owner document, in a passive effect, unless that document
 // already holds an element with this id. Under `style-src 'self'` the browser refuses that <style>.

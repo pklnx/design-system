@@ -1,6 +1,6 @@
 # Switch
 
-The library's switch (`@pklnx/design-system/ui`, #92 part 4) on React Aria `SwitchField` and `SwitchButton`: an on/off setting that takes effect at once.
+The library's switch (`@pklnx/design-system/ui`, #4 part 4) on React Aria `SwitchField` and `SwitchButton`: an on/off setting that takes effect at once.
 
 - The label is the children; without one, `aria-label`. `isSelected` and `onChange` or `defaultSelected`; `description` below the label, linked to the switch.
 - Keyboard: Space toggles it; a press on the track or the label too.

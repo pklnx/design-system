@@ -1,6 +1,6 @@
 # RadioGroup
 
-The library's radio group (`@pklnx/design-system/ui`, #92 part 4) on React Aria `RadioGroup`, with `Radio` (React Aria `RadioField` and `RadioButton`) per option: one choice out of a few, all visible.
+The library's radio group (`@pklnx/design-system/ui`, #4 part 4) on React Aria `RadioGroup`, with `Radio` (React Aria `RadioField` and `RadioButton`) per option: one choice out of a few, all visible.
 
 - `label` names the group (else `aria-label`); `description` and `error` as in TextField, linked to the group. `value` and `onChange` (the radio's `value`) or `defaultValue`; `orientation` `vertical` (default) or `horizontal`; `isDisabled` on the group or on one `Radio`.
 - `Radio`: a `value`, its label as children, an optional `description` under it.

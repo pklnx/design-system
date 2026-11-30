@@ -2,7 +2,7 @@
 
 Commands, configuration and DNS records to copy, as a Carbon Code Snippet with a label above.
 
-> Transitional: Carbon component; #92 replaces it with our own library on React Aria.
+> Transitional: Carbon component; #4 replaces it with our own library on React Aria.
 
 - One line becomes `single`, several become `multi`. `type` forces it (`inline` for code in running text).
 - `label` names the language or context: „Shell“, „DNS“, „YAML“.

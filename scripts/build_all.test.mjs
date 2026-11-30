@@ -1,4 +1,4 @@
-// Tests of the generation entry point scripts/build_all.mjs (design-system #25): the order
+// Tests of the generation entry point scripts/build_all.mjs (pklnx/design-system-legacy#25): the order
 // follows the data dependencies between the scripts, no generator is missing from it, and a
 // failing step stops the run with a non-zero exit code. README and CI are checked against
 // STEPS in workflows.test.mjs.

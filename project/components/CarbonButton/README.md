@@ -2,7 +2,7 @@
 
 Carbon Button with pklnx defaults: size `lg` (48px), icon to the right of the label.
 
-> Transitional: renamed from `Button` on window.Pklnx by #92 (part 2), whose library took the name (see `Button`). It goes with #94.
+> Transitional: renamed from `Button` on window.Pklnx by #4 (part 2), whose library took the name (see `Button`). It goes with #5.
 
 - `kind="primary"` (area `button-primary`, indigo): at most once per view, for the action the view is about.
 - `kind="secondary"`: the default for every other action.

@@ -1,4 +1,4 @@
-// Tests of the asset index project/design-system.json (design-system #24, #64).
+// Tests of the asset index project/design-system.json (pklnx/design-system-legacy#24, pklnx/design-system-legacy#64).
 //
 // The index is maintained by hand (no script writes it). Its `assetGroups` list every asset
 // of the claude.ai design system and feed the Pages "Assets" page (scripts/build_site.mjs).

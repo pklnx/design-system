@@ -1,4 +1,4 @@
-// The type declarations of the component library (design-system #92, plan "Tests", types): TypeScript
+// The type declarations of the component library (pklnx/design-system-legacy#92, plan "Tests", types): TypeScript
 // (the exact devDependency) checks scripts/fixtures/ui-types/consumer.tsx with `--noEmit --strict`. The
 // fixture imports `@pklnx/design-system/ui` by the package's own name, so `exports` and its `types`
 // condition resolve ui/index.d.ts as a consumer's TypeScript does; it uses every export with typical

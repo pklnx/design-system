@@ -1,7 +1,7 @@
 // Checks the generated theme (theme/pklnx-carbon.css and the Sass mixins of
 // theme/_index.scss) against theme/tokens.json. Both theme blocks must set the same
 // tokens: the light selector includes :root, which also matches <html class="cds--g100">,
-// so a token set only in the light block would leak into dark mode (issue #8).
+// so a token set only in the light block would leak into dark mode (issue pklnx/design-system-legacy#8).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

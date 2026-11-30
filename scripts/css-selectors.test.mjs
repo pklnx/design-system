@@ -1,6 +1,6 @@
 // The CSS helpers that the CSS tests rely on.
 // The expected specificities are worked out by hand from the selectors spec and match
-// the numbers in the plan reviews of issue #10.
+// the numbers in the plan reviews of issue pklnx/design-system-legacy#10.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compoundsOf, parseCss, selectorMatches, selectorMatchesPath, specificity, splitTopLevel, subjectCompound, unwrapDeep } from './css-selectors.mjs';

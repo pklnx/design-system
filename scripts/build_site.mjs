@@ -96,7 +96,7 @@ copy(P('project/assets/Logos/pklnx-favicon.svg'), path.join(OUT, 'favicon.svg'))
 
 // ---------------------------------------------------------------- components and previews
 // comps and cover were read above.
-// The groups of the component library of #92 (A4): Actions, Forms, Overlays, Navigation, Feedback, Data.
+// The groups of the component library of pklnx/design-system-legacy#92 (A4): Actions, Forms, Overlays, Navigation, Feedback, Data.
 const groupOrder = ['Brand', 'Foundations', 'Actions', 'Content', 'Forms', 'Overlays', 'Navigation', 'Feedback', 'Data', 'Stationery', 'Social'];
 comps.sort((a, b) => (groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group)) || a.name.localeCompare(b.name));
 
@@ -237,7 +237,7 @@ write(path.join(OUT, 'index.html'), page({
 <div class="prose">${md(readme)}</div>`,
 }));
 
-// The foundation of #92 (tokens named pklnx-*) comes first on the Colors, Typography and Spacing
+// The foundation of #4 (tokens named pklnx-*) comes first on the Colors, Typography and Spacing
 // pages; the Carbon tokens follow under "Carbon (transitional)".
 const FOUNDATION = /^pklnx-/;
 const isFoundation = (t) => FOUNDATION.test(t.name);

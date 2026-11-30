@@ -1,4 +1,4 @@
-// Contrast of the component states (design-system #92, plan A5 "State rules" and "Tests"). For every
+// Contrast of the component states (pklnx/design-system-legacy#92, plan A5 "State rules" and "Tests"). For every
 // component and state the table below names the selectors that apply, in cascade order (base, then
 // the state); the test reads ui/pklnx-ui.css with parseCss, takes the label colour and the ground the
 // rules set (a background-image gradient of a token laid over the background colour; a translucent

@@ -1,6 +1,6 @@
 # LogoUsage
 
-The usage rules of the pklnx logos and the product logo (dokumentum): variants on both grounds, clear space, minimum sizes, flat versus app icon, single-color use and the don'ts ([#91](https://github.com/pklnx/design-system/issues/91)). The preview draws every rule; the clear-space zones are computed from the logo's rendered height.
+The usage rules of the pklnx logos and the product logo (dokumentum): variants on both grounds, clear space, minimum sizes, flat versus app icon, single-color use and the don'ts ([pklnx/design-system-legacy#91](https://github.com/pklnx/design-system-legacy/issues/91)). The preview draws every rule; the clear-space zones are computed from the logo's rendered height.
 
 ## Variants and grounds
 

@@ -1,4 +1,4 @@
-// Fixture props for every component the library exports (design-system #92), shared by
+// Fixture props for every component the library exports (design-system #4), shared by
 // scripts/ui-a11y.test.mjs (accessible names) and scripts/ui-csp.test.mjs (no <style>, no style
 // attribute). A new component without a fixture fails ui-a11y. The named icons (<Name>Icon) are not
 // listed: the tests render each of them from src/ui/icons.list.json.

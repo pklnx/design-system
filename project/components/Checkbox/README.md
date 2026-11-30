@@ -1,6 +1,6 @@
 # Checkbox
 
-The library's checkbox (`@pklnx/design-system/ui`, #92 part 4) on React Aria `CheckboxField` and `CheckboxButton`: a box and its label.
+The library's checkbox (`@pklnx/design-system/ui`, #4 part 4) on React Aria `CheckboxField` and `CheckboxButton`: a box and its label.
 
 - The label is the children; without one, `aria-label`. `isSelected` and `onChange` or `defaultSelected`; `isIndeterminate` for „some of them“ (a select-all box over a list): a dash instead of the check mark, read as „mixed“.
 - `description` below the label; `error` (in `danger`) marks it invalid; both are linked to the checkbox. `name` and `value` for forms.

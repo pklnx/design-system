@@ -1,4 +1,4 @@
-// What the component library costs a consumer (design-system #92, plan "Consumer cost" and "Tests",
+// What the component library costs a consumer (pklnx/design-system-legacy#92, plan "Consumer cost" and "Tests",
 // bundle size): each export bundled alone, `import { X } from './ui/index.js'`, with esbuild as a
 // consumer's production build does (minified, React external, NODE_ENV=production, all of React Aria's
 // locales, as an app without React Aria's locale plugin gets them), against a budget; the whole library
@@ -17,7 +17,7 @@ import * as esbuild from 'esbuild';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 // Budgets in bytes, minified: the size measured when the export was added plus 10 %, rounded up to 1 kB
-// (1000 B). Part 2 of #92 measured: Button 41 376, Card 782, SegmentedControl 47 716, AppearanceSwitch
+// (1000 B). Part 2 of #4 measured: Button 41 376, Card 782, SegmentedControl 47 716, AppearanceSwitch
 // 54 076 (54 111 in part 3, which added the close string to strings.js), Icon 14 380, setColorScheme 347,
 // useColorScheme 792, I18nProvider 2 537; a named icon at most 5 056 (ReceiptIcon; SearchIcon 4 589).
 // Part 3 measured: Popover 70 605, DialogTrigger 107 028, Dialog 100 680 (dialog and sheet, with its

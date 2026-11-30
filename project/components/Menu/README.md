@@ -1,6 +1,6 @@
 # Menu
 
-The library's menu (`@pklnx/design-system/ui`, #92 part 3) on React Aria `MenuTrigger` and `Menu`, in the popover card: a short list of actions or choices behind a button.
+The library's menu (`@pklnx/design-system/ui`, #4 part 3) on React Aria `MenuTrigger` and `Menu`, in the popover card: a short list of actions or choices behind a button.
 
 - `MenuTrigger` holds the trigger (a `Button`, usually icon-only with `aria-label`, such as „Aktionen“ or „Mehr“) and the `Menu`. React Aria names the menu after its trigger.
 - `MenuItem`: the label, an optional `icon` before it and an optional `shortcut` after it (in `text-secondary`, as a `<kbd>` that describes the item). `variant="danger"` for destructive actions, last, after a separator. A label that is not plain text needs `textValue` for typeahead. `onAction` on the `Menu` (with the item's `id`) or on the item; `href` makes an item a link; `isDisabled` greys it out (40 %).

@@ -1,4 +1,4 @@
-// Accessible names of the component library (design-system #92, plan "Tests", Parts 2 to 7): every
+// Accessible names of the component library (pklnx/design-system-legacy#92, plan "Tests", Parts 2 to 7): every
 // exported component renders with its fixtures (scripts/ui-fixtures.mjs; overlays closed and open); every
 // element with an interactive role in the document has a non-empty accessible name; React Aria and React log no warning; and the
 // fixture list is the list of exported components, so a new component without a fixture fails.

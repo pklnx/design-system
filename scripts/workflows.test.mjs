@@ -1,8 +1,8 @@
-// Rules every workflow in .github/workflows follows (design-system #6): actions pinned by
+// Rules every workflow in .github/workflows follows (pklnx/design-system-legacy#6): actions pinned by
 // commit SHA (the same SHA wherever an action is used), npm without install scripts, IBM's telemetry off where npm runs, one Node
 // version (`.node-version`), checkouts without persisted credentials. The composite action
 // in .github/actions/setup holds the Node and npm prelude and its pins; the Pages site
-// deploys only after the check job of ci.yml passed (design-system #21).
+// deploys only after the check job of ci.yml passed (pklnx/design-system-legacy#21).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -67,7 +67,7 @@ test('every action is pinned by commit SHA with its version in a comment', () =>
   }
 });
 
-// ---- one pin per action, everywhere (design-system #21)
+// ---- one pin per action, everywhere (pklnx/design-system-legacy#21)
 // Every occurrence of an action carries the same SHA and the same version comment, so a bump
 // cannot be done halfway. actions/checkout has to be repeated in every job (a local action is a
 // file of the repository), and actions/download-artifact in the release jobs that run no
@@ -117,7 +117,7 @@ test('npm installs without install scripts, with IBM telemetry off, once, in the
   assert.match(setup, /package-manager-cache: false/, 'setup: no dependency cache');
 });
 
-// ---- one place for the Node version (design-system #26)
+// ---- one place for the Node version (pklnx/design-system-legacy#26)
 test('.node-version holds one Node major', () => {
   assert.match(NODE_VERSION, /^\d+$/);
 });
@@ -139,7 +139,7 @@ test('package.json devEngines and the README name the Node major of .node-versio
   assert.match(building[1], new RegExp(`^Node ${NODE_VERSION}, as declared in \`\\.node-version\``, 'm'), 'README "Building" names Node and .node-version');
 });
 
-// The site and render-previews.mjs bundle the React of node_modules (scripts/react-bundle.mjs, #65), claude.ai loads
+// The site and render-previews.mjs bundle the React of node_modules (scripts/react-bundle.mjs, pklnx/design-system-legacy#65), claude.ai loads
 // the React of `libraries`: both stay on one major until the move to 19 is decided. That the scripts no longer read
 // React's umd/ builds is checked in build-output.test.mjs, with the site's React.
 test('react and react-dom stay on 18.x, the major the claude.ai previews load (README says why)', () => {
@@ -156,7 +156,7 @@ test('react and react-dom stay on 18.x, the major the claude.ai previews load (R
   assert.match(building[1], /Moving to 19 is a separate decision that changes `package\.json` and `libraries` together/);
 });
 
-// .github/dependabot.yml (design-system #30). Text-based like the rest of this file: no YAML parser.
+// .github/dependabot.yml (pklnx/design-system-legacy#30). Text-based like the rest of this file: no YAML parser.
 test('dependabot.yml: npm, github-actions and pip, weekly, with a 14-day cooldown, covering the composite actions', () => {
   const text = readFileSync(path.join(ROOT, '.github/dependabot.yml'), 'utf8');
   assert.match(text, /^version: 2$/m);
@@ -176,7 +176,7 @@ test('dependabot.yml: npm, github-actions and pip, weekly, with a 14-day cooldow
   assert.ok(actions.length > 0, 'github-actions: the glob matches at least one composite action');
   assert.match(pip.text, /^ {4}directory: \/scripts$/m);
   assert.ok(existsSync(path.join(ROOT, 'scripts/requirements-logo.txt')), 'pip: /scripts holds requirements-logo.txt');
-  // #92, part 2: the runtime dependencies (what consumers install) in their own group before the
+  // #4, part 2: the runtime dependencies (what consumers install) in their own group before the
   // devDependencies, so a React Aria bump is its own pull request.
   assert.match(npm.text, /^ {4}groups:\n {6}npm-runtime:\n {8}dependency-type: production\n {8}update-types: \[minor, patch\]\n {6}npm-dependencies:\n {8}dependency-type: development\n {8}update-types: \[minor, patch\]$/m, 'npm: the groups npm-runtime (production) and npm-dependencies (development)');
   // npm must not propose React 19 (README, "Building").
@@ -199,7 +199,7 @@ test('release and publish-package grant no permissions at the top level, ci only
   assert.match(workflows.find((x) => x.name === 'ci.yml').text, /^permissions:\n {2}contents: read\n(?! {2}\S)/m, 'ci.yml: only contents: read at the top level');
 });
 
-// ---- Pages deploys only after CI is green on main (design-system #21)
+// ---- Pages deploys only after CI is green on main (pklnx/design-system-legacy#21)
 const DEPLOY_IF = /^ {4}if: \$\{\{ github\.ref == 'refs\/heads\/main' && \(github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'\) \}\}$/m;
 
 test('ci.yml: the Pages build and deploy jobs wait for the check job and run on main only', () => {
@@ -235,10 +235,10 @@ test('ci.yml: only the deploy job can write Pages, and it runs no repository cod
   assert.doesNotMatch(deploy.text, /checkout/, 'no checkout');
 });
 
-// ---- the release jobs that hold write tokens run no repository code (design-system #40)
+// ---- the release jobs that hold write tokens run no repository code (pklnx/design-system-legacy#40)
 // `attest` and `release` of release.yml hold id-token, attestations and contents write. They only
 // download the built artifact, check its checksum, attest it and call gh. Repository or dependency code
-// there would run with those tokens, and the pin rule (#21) relies on it (download-artifact is used
+// there would run with those tokens, and the pin rule (pklnx/design-system-legacy#21) relies on it (download-artifact is used
 // directly, not through the setup action).
 const RELEASE_JOBS = {
   attest: { 'attestations': 'write', 'id-token': 'write' },
@@ -427,7 +427,7 @@ test('the Pages build uploads the site artifact and the deploy needs nothing els
   assert.match(build.text, /uses: actions\/upload-pages-artifact@\S+.*\n\s+with:\n\s+path: site\n/);
 });
 
-// ---- one entry point for the generation order (design-system #25)
+// ---- one entry point for the generation order (pklnx/design-system-legacy#25)
 const ci = () => workflows.find((w) => w.name === 'ci.yml').text;
 const ciStep = (name) => {
   const text = ci();

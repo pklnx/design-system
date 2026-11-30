@@ -2,7 +2,7 @@
 
 Status of a service as a Carbon Icon Indicator: its own shape per status, color from `support-*`, always a word.
 
-> Transitional: Carbon component; #92 replaces it with our own library on React Aria.
+> Transitional: Carbon component; #4 replaces it with our own library on React Aria.
 
 - `ok` „läuft“ (green circle with check), `warn` „Wartung“ (yellow triangle), `err` „gestört“ (red octagon), `info` „Hinweis“ (blue), `off` „aus“ (dashed circle).
 - Distinguishable without color: shape and word carry the meaning.

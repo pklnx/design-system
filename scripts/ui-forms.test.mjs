@@ -1,8 +1,8 @@
-// The form controls of part 4 of #92 (TextField, SearchField, Select with SelectItem, Checkbox, RadioGroup with
+// The form controls of part 4 of #4 (TextField, SearchField, Select with SelectItem, Checkbox, RadioGroup with
 // Radio, Switch): keyboard use as React Aria implements it (typing, Escape clearing the search field, the
 // select's typeahead and list, Space toggling, the arrow keys of a radio group), names and labels, the
 // description and the error linked to the field (aria-describedby), the invalid state, the marks drawn only
-// in their state, and refs under the repository's React 18.3 (#107, coordinator note). Runs the built
+// in their state, and refs under the repository's React 18.3 (pklnx/design-system-legacy#107, coordinator note). Runs the built
 // ui/index.js, what the package ships; user events through @testing-library/user-event in jsdom
 // (scripts/ui-dom.mjs), no browser, no network. React Aria returns the focus to the trigger in an animation
 // frame after an overlay closes; the tests wait for that frame (a signal), never for a time. DOM nodes are
@@ -413,7 +413,7 @@ test('disabled: a disabled field, checkbox, radio group and switch take no focus
   }
 });
 
-// ------------------------------------------------------------------ refs on React 18.3 (#107, coordinator note)
+// ------------------------------------------------------------------ refs on React 18.3 (pklnx/design-system-legacy#107, coordinator note)
 
 test('refs: on React 18.3 a ref on every form control reaches its root element, inputRef the input, without a warning', async () => {
   assert.match(React.version, /^18\.3\./, 'the repository runs React 18.3');
