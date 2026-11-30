@@ -107,13 +107,14 @@ const SMALL = {
 const LOCKUP = { scale: 1.6, centre: -37.5, gap: 57.5, pitch: 59 };
 const BEARING = { dokumentum: 4.5 };
 const SAME_LETTERS = { dokumentum: [[3, 8], [4, 9]] }; // u, m
-// The maskable icon: one scale for all products, 3.7 as #91 derived it (the largest in tenths that
-// kept the largest painted box's half-diagonal inside r 204.8), fixed since #137 removed the product
-// with that box, so dokumentum's icon keeps its size; the farthest pixel the glyph changes (shadow
-// included), measured when it was built (plan review 7124283208 item 4 measured 189.3).
-const MASKABLE_SCALE = 3.7;
+// The maskable icon: one scale for all products, 3.9, fixed by maintainer decision (#19). A constant,
+// not derived from the boxes, so a new product with a wider glyph fails the build instead of shrinking
+// the existing icons. The binding limit is the rendered glyph with its shadow (test 8), not the box:
+// dokumentum's box fits up to 4.116 (204.8 / 49.76), but at 4.0 its shadow reaches r 205.2. The
+// farthest pixel the glyph changes (shadow included), measured when the icon was built at 3.9 (#19).
+const MASKABLE_SCALE = 3.9;
 const SAFE_RADIUS = 204.8;
-const MASKABLE_REACH = { dokumentum: 189.3 };
+const MASKABLE_REACH = { dokumentum: 199.3 };
 
 // ---------------------------------------------------------------- helpers
 
