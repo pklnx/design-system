@@ -105,6 +105,61 @@ export function fixtures(ui, h) {
       () => de(h(ui.Switch, { defaultSelected: true, 'aria-label': 'Benachrichtigungen' })),
       () => de(h(ui.Switch, { isDisabled: true }, 'Synchronisieren')),
     ],
+    // Navigation (part 5): the list with sections (default and message list), tabs, the sidebar (also as the
+    // drawer, closed and open), the account switcher (closed and open), the avatar and the app header.
+    List: [
+      () => list({ selectionMode: 'single', defaultSelectedKeys: ['inbox'] }),
+      () => de(h(ui.List, { 'aria-label': 'Nachrichten', variant: 'message', selectionMode: 'single', defaultSelectedKeys: ['m2'] },
+        h(ui.ListItem, { id: 'm1', description: 'Die Rechnung für November liegt bei.', count: '09:41' }, 'Stadtwerke'),
+        h(ui.ListItem, { id: 'm2', description: 'Wir sehen uns am Freitag.', count: 'Gestern' }, 'Anna'),
+        h(ui.ListItem, { id: 'm3', textValue: 'Newsletter', isDisabled: true }, h('span', null, 'Newsletter')))),
+    ],
+    ListItem: [
+      () => de(h(ui.List, { 'aria-label': 'Links', onAction: () => {} }, h(ui.ListItem, { id: 'a', href: 'https://pklnx.space/', icon: h(ui.ExternalLinkIcon), chevron: true }, 'Startseite'), h(ui.ListItem, { id: 'b', count: 3, 'aria-label': 'Entwürfe, 3 Nachrichten' }, 'Entwürfe'))),
+    ],
+    ListSection: [
+      () => list({ selectionMode: 'multiple' }),
+      () => de(h(ui.List, { 'aria-label': 'Ordner' }, h(ui.ListSection, { 'aria-label': 'Ohne Titel' }, h(ui.ListItem, { id: 'x' }, 'Belege')))),
+    ],
+    Tabs: [
+      () => tabs({}),
+      () => tabs({ defaultSelectedKey: 'source', orientation: 'horizontal' }),
+    ],
+    TabList: [
+      () => tabs({ keyboardActivation: 'manual' }),
+    ],
+    Tab: [
+      () => tabs({ disabledKeys: ['html'] }),
+    ],
+    TabPanel: [
+      () => tabs({}),
+    ],
+    NavigationSidebar: [
+      () => sidebar({ presentation: 'sidebar' }),
+      () => sidebar({ presentation: 'drawer' }),
+      () => sidebar({ presentation: 'drawer', defaultDrawerOpen: true }),
+      () => h(ui.I18nProvider, { locale: 'en-US' }, h(ui.NavigationSidebar, { 'aria-label': 'Mailboxes', presentation: 'drawer', defaultDrawerOpen: true }, h(ui.NavigationSection, { title: 'Mail' }, h(ui.NavigationLink, { href: '#inbox', isCurrent: true }, 'Inbox')))),
+    ],
+    NavigationSection: [
+      () => sidebar({ presentation: 'sidebar' }),
+      () => de(h(ui.NavigationSidebar, { 'aria-label': 'Postfächer', presentation: 'sidebar' }, h(ui.NavigationSection, { 'aria-label': 'Ohne Titel' }, h(ui.NavigationLink, { href: '#a' }, 'Alle')))),
+    ],
+    NavigationLink: [
+      () => sidebar({ presentation: 'sidebar' }),
+    ],
+    AccountSwitcher: [
+      () => accounts({}),
+      () => accounts({ defaultOpen: true }),
+      () => accounts({ value: null, allCount: 20, onAddAccount: undefined }),
+    ],
+    Avatar: [
+      () => h(ui.Avatar, { name: 'Robert Pöhler', 'aria-label': 'Robert Pöhler' }),
+      () => h('span', null, h(ui.Avatar, { name: 'Anna Schmidt', size: 'l' }), ' Anna Schmidt'),
+    ],
+    AppHeader: [
+      () => de(h(ui.AppHeader, { brand: 'pklnx', search: h(ui.SearchField, { 'aria-label': 'Suchen', placeholder: 'Suchen' }), actions: [h(ui.Button, { key: 'n', variant: 'plain', icon: h(ui.PlusIcon), 'aria-label': 'Neue Nachricht' }), h(ui.Avatar, { key: 'a', name: 'Robert Pöhler', 'aria-label': 'Robert Pöhler' })] })),
+      () => de(h(ui.AppHeader, { 'aria-label': 'Kopfzeile' }, h('span', null, 'Speicher'))),
+    ],
   };
 
   function de(el) {
@@ -123,6 +178,31 @@ export function fixtures(ui, h) {
   function radios(props) {
     return de(h(ui.RadioGroup, { label: 'Ansicht', description: 'Gilt für alle Ordner', defaultValue: 'list', ...props },
       h(ui.Radio, { value: 'list' }, 'Liste'), h(ui.Radio, { value: 'grid', description: 'Kacheln mit Vorschau' }, 'Raster'), h(ui.Radio, { value: 'columns', isDisabled: true }, 'Spalten')));
+  }
+  function list(props) {
+    return de(h(ui.List, { 'aria-label': 'Ordner', ...props },
+      h(ui.ListSection, { title: 'Postfächer' },
+        h(ui.ListItem, { id: 'inbox', icon: h(ui.InboxIcon), count: 12, chevron: true }, 'Posteingang'),
+        h(ui.ListItem, { id: 'sent', icon: h(ui.SendIcon) }, 'Gesendet')),
+      h(ui.ListSection, { title: 'Ordner' },
+        h(ui.ListItem, { id: 'archive', icon: h(ui.ArchiveIcon), description: '1 240 Nachrichten' }, 'Archiv'),
+        h(ui.ListItem, { id: 'receipts', icon: h(ui.ReceiptIcon), isDisabled: true }, 'Belege'))));
+  }
+  function tabs(props) {
+    return de(h(ui.Tabs, props,
+      h(ui.TabList, { 'aria-label': 'Ansicht' }, h(ui.Tab, { id: 'text', icon: h(ui.TextAlignStartIcon) }, 'Text'), h(ui.Tab, { id: 'html' }, 'HTML'), h(ui.Tab, { id: 'source', icon: h(ui.CodeIcon) }, 'Quelle')),
+      h(ui.TabPanel, { id: 'text' }, h('p', null, 'Hallo Robert')), h(ui.TabPanel, { id: 'html' }, h(ui.Button, null, 'Bilder laden')), h(ui.TabPanel, { id: 'source' }, h('pre', null, 'From: anna@example.org'))));
+  }
+  function sidebar(props) {
+    return de(h(ui.NavigationSidebar, { 'aria-label': 'Postfächer', ...props },
+      h(ui.NavigationSection, { title: 'Mail' },
+        h(ui.NavigationLink, { href: '#inbox', icon: h(ui.InboxIcon), count: 12, isCurrent: true }, 'Posteingang'),
+        h(ui.NavigationLink, { href: '#sent', icon: h(ui.SendIcon) }, 'Gesendet')),
+      h(ui.NavigationSection, { title: 'Ablage' },
+        h(ui.NavigationLink, { href: '#archive', icon: h(ui.ArchiveIcon), count: '1 240' }, 'Archiv'))));
+  }
+  function accounts(props) {
+    return de(h(ui.AccountSwitcher, { accounts: [{ id: 'private', name: 'Privat', count: 12 }, { id: 'work', name: 'Arbeit', count: 3, initials: 'AR' }], defaultValue: 'private', onAddAccount: () => {}, ...props }));
   }
   function menu(open) {
     return de(h(ui.MenuTrigger, { defaultOpen: open }, h(ui.Button, { icon: h(ui.EllipsisIcon), 'aria-label': 'Mehr' }), h(ui.Menu, null,
@@ -188,5 +268,21 @@ export function isolated(h, aria) {
     RadioGroup: { root: 'pklnx-radio-group', fixtures: [(C) => next(h(C, { label: 'Ansicht' }, h(aria.Radio, { value: 'a' }, 'A'), h(aria.Radio, { value: 'b' }, 'B')))] },
     Radio: { root: 'pklnx-radio', fixtures: [(C) => next(h(aria.RadioGroup, { 'aria-label': 'Ansicht' }, h(C, { value: 'a' }, 'A'), h(C, { value: 'b', description: 'Hilfe' }, 'B')))] },
     Switch: { root: 'pklnx-switch', fixtures: [(C) => next(h(C, { description: 'Hilfe' }, 'Vorschau'))] },
+    // Part 5. The rows of a bare React Aria GridList and the tabs of bare React Aria Tabs are its pressables.
+    List: { root: 'pklnx-list', fixtures: [(C) => next(h(C, { 'aria-label': 'Ordner', selectionMode: 'single' }, h(aria.GridListItem, { id: 'a', textValue: 'Archiv' }, 'Archiv'), h(aria.GridListItem, { id: 'b', textValue: 'Belege' }, 'Belege')))] },
+    ListItem: { root: 'pklnx-list-item', elementless: 'a collection item: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(h(aria.GridList, { 'aria-label': 'Ordner' }, h(C, { id: 'a', count: 3 }, 'Archiv'), h(C, { id: 'b', description: 'Hilfe' }, 'Belege')))] },
+    ListSection: { root: 'pklnx-list-section', elementless: 'a collection section: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(h(aria.GridList, { 'aria-label': 'Ordner' }, h(C, { title: 'Ablage' }, h(aria.GridListItem, { id: 'a', textValue: 'Archiv' }, 'Archiv'))))] },
+    Tabs: { root: 'pklnx-tabs', fixtures: [(C) => next(h(C, null, h(aria.TabList, { 'aria-label': 'Ansicht' }, h(aria.Tab, { id: 'a' }, 'Text'), h(aria.Tab, { id: 'b' }, 'HTML')), h(aria.TabPanel, { id: 'a' }, 'T'), h(aria.TabPanel, { id: 'b' }, 'H')))] },
+    TabList: { root: 'pklnx-tab-list', fixtures: [(C) => next(h(aria.Tabs, null, h(C, { 'aria-label': 'Ansicht' }, h(aria.Tab, { id: 'a' }, 'Text'), h(aria.Tab, { id: 'b' }, 'HTML')), h(aria.TabPanel, { id: 'a' }, 'T'), h(aria.TabPanel, { id: 'b' }, 'H')))] },
+    Tab: { root: 'pklnx-tab', elementless: 'a collection item: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(h(aria.Tabs, null, h(aria.TabList, { 'aria-label': 'Ansicht' }, h(C, { id: 'a' }, 'Text'), h(C, { id: 'b' }, 'HTML')), h(aria.TabPanel, { id: 'a' }, 'T'), h(aria.TabPanel, { id: 'b' }, 'H')))] },
+    TabPanel: { root: 'pklnx-tab-panel', elementless: 'React Aria draws a tab panel only once the tab list\'s state exists, after its first render: its ref holds no element yet when its layout effect runs', fixtures: [(C) => next(h(aria.Tabs, null, h(aria.TabList, { 'aria-label': 'Ansicht' }, h(aria.Tab, { id: 'a' }, 'Text'), h(aria.Tab, { id: 'b' }, 'HTML')), h(C, { id: 'a' }, own()), h(C, { id: 'b' }, 'H')))] },
+    // The sidebar presentation: the drawer draws a library Button (its opener) outside the <nav>.
+    NavigationSidebar: { root: 'pklnx-sidebar', fixtures: [(C) => next(h(C, { 'aria-label': 'Postfächer', presentation: 'sidebar' }, h('ul', null, h('li', null, h(aria.Link, { href: '#a' }, 'Posteingang')))))] },
+    NavigationSection: { root: 'pklnx-sidebar-section', fixtures: [(C) => next(h(C, { title: 'Mail' }, h('li', null, h(aria.Link, { href: '#a' }, 'Posteingang'))))] },
+    NavigationLink: { root: 'pklnx-sidebar-link', fixtures: [(C) => next(h('ul', null, h(C, { href: '#a', count: 12, isCurrent: true }, 'Posteingang'), h(C, { href: '#b' }, 'Gesendet')))] },
+    // Closed: the card with the tile, the name, the count and the chevron (an icon); the menu opens when operated.
+    AccountSwitcher: { root: 'pklnx-account-switcher', inside: ['pklnx-icon'], fixtures: [(C) => next(h(C, { accounts: [{ id: 'p', name: 'Privat', count: 12 }, { id: 'w', name: 'Arbeit' }], defaultValue: 'p' }))] },
+    Avatar: { root: 'pklnx-avatar', fixtures: [(C) => next(h(C, { name: 'Robert Pöhler', 'aria-label': 'Robert Pöhler' }))] },
+    AppHeader: { root: 'pklnx-app-header', fixtures: [(C) => h(C, { brand: 'pklnx', actions: own() })] },
   };
 }

@@ -1,0 +1,35 @@
+<!-- @dsCard group="Navigation" height=460 subtitle="Navigation landmark with sections of links, counts and the current page; below 640px a drawer from the left" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>NavigationSidebar</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.row{display:flex;gap:32px;align-items:flex-start;padding:24px}.side{height:400px;border-radius:16px;overflow:hidden;display:flex}.note{display:flex;flex-direction:column;gap:8px;align-items:flex-start}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var icon = function (name) { return h(P.Icon, { name: name }); };
+var links = function () {
+  return [
+    h(P.NavigationSection, { key: 'mail', title: 'Mail' },
+      h(P.NavigationLink, { href: '#inbox', icon: icon('inbox'), count: 12, isCurrent: true }, 'Posteingang'),
+      h(P.NavigationLink, { href: '#sent', icon: icon('send') }, 'Gesendet'),
+      h(P.NavigationLink, { href: '#archive', icon: icon('archive'), count: '1 240' }, 'Archiv')
+    ),
+    h(P.NavigationSection, { key: 'more', title: 'Ablage' },
+      h(P.NavigationLink, { href: '#receipts', icon: icon('receipt'), count: 38 }, 'Belege'),
+      h(P.NavigationLink, { href: '#storage', icon: icon('hard-drive') }, 'Speicher'),
+      h(P.NavigationLink, { href: '#settings', icon: icon('settings') }, 'Einstellungen')
+    )
+  ];
+};
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'row' },
+  h('div', { className: 'side' }, h(P.NavigationSidebar, { 'aria-label': 'Postfächer', presentation: 'sidebar' }, links())),
+  h('div', { className: 'note pklnx-footnote' },
+    h('span', null, 'Unter 640px: der Knopf öffnet die Leiste als Schublade.'),
+    h(P.NavigationSidebar, { 'aria-label': 'Postfächer (Schublade)', presentation: 'drawer' }, links())
+  )
+)));
+</script>
+</body>
+</html>

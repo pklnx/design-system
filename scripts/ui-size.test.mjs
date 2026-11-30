@@ -36,6 +36,12 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // Part 4 measured: TextField 35 448, SearchField 61 999, Select 180 308 (React Aria's select, list box and
 // popover), SelectItem 56 970, Checkbox 51 774, RadioGroup 32 403, Radio 41 227, Switch 45 202, the whole
 // library 275 823 (budget 233 000 -> 304 000); every other export unchanged.
+// Part 5 measured: List 124 292, ListSection 19 026, ListItem 95 462 (React Aria's grid list), Tabs 46 528,
+// TabList 48 365, Tab 49 007, TabPanel 30 640, NavigationSidebar 86 962 (with its drawer on React Aria's Modal,
+// a Button and two icons), NavigationSection 1 156, NavigationLink 35 087, AccountSwitcher 169 217 (with the
+// Menu of part 3), Avatar 1 039, AppHeader 1 081, the whole library 328 558 (budget 304 000 -> 362 000). The
+// strings of part 5 in strings.js: AppearanceSwitch 54 330, Dialog 101 117, within their budgets; every
+// other export unchanged.
 const BUDGETS = {
   Button: 46000,
   Card: 1000,
@@ -61,7 +67,20 @@ const BUDGETS = {
   RadioGroup: 36000,
   Radio: 46000,
   Switch: 50000,
-  '*': 304000,
+  List: 137000,
+  ListSection: 21000,
+  ListItem: 106000,
+  Tabs: 52000,
+  TabList: 54000,
+  Tab: 54000,
+  TabPanel: 34000,
+  NavigationSidebar: 96000,
+  NavigationSection: 2000,
+  NavigationLink: 39000,
+  AccountSwitcher: 187000,
+  Avatar: 2000,
+  AppHeader: 2000,
+  '*': 362000,
 };
 // Each <Name>Icon alone.
 const NAMED_ICON_BUDGET = 6000;
@@ -77,7 +96,8 @@ const NAMED_ICON_BUDGET = 6000;
 // PR. When the measured size + 10 % would pass CSS_CAP but the measured size is still under it, the part
 // sets CSS_BUDGET = CSS_CAP and says so in its PR body; when the measured size passes CSS_CAP, the part
 // stops and asks for a plan revision.
-export const CSS_BUDGET = 26000;
+// Part 5 measured: 37 261 (as shipped 42 519, gzip of the minified file 4 273); budget 26 000 -> 41 000.
+export const CSS_BUDGET = 41000;
 export const CSS_CAP = 80000;
 export const cssSize = (css) => Buffer.byteLength(esbuild.transformSync(css, { loader: 'css', minify: true }).code);
 export const cssOverBudget = (css, budget = CSS_BUDGET) => cssSize(css) > budget;
@@ -120,6 +140,9 @@ const USES = {
   Select: ['ChevronDownIcon'],
   SelectItem: ['CheckIcon'],
   Checkbox: ['CheckIcon', 'MinusIcon'],
+  ListItem: ['ChevronRightIcon'],
+  NavigationSidebar: ['Button', 'PanelLeftIcon', 'XIcon'],
+  AccountSwitcher: ['MenuTrigger', 'Menu', 'MenuItem', 'MenuSection', 'MenuSeparator', 'CheckIcon', 'ChevronDownIcon', 'PlusIcon', 'UsersIcon'],
 };
 const declared = (code, name) => new RegExp(`^(?:var|let|const|function|class)\\s+${name}\\d*\\b`, 'm').test(code);
 
@@ -161,7 +184,7 @@ export async function keptUnused(name, module, all, root = ROOT) {
 
 test('ui-size: each export bundled alone keeps no other export of the library it does not draw (forwardRef and memo are /* @__PURE__ */; issue 124)', async () => {
   const byModule = await exportsByModule();
-  assert.deepEqual(Object.keys(byModule).sort(), ['./AppearanceSwitch.js', './Button.js', './Card.js', './Checkbox.js', './Dialog.js', './Menu.js', './Popover.js', './RadioGroup.js', './SearchField.js', './SegmentedControl.js', './Select.js', './Switch.js', './TextField.js', './colorScheme.js', './icons.js']);
+  assert.deepEqual(Object.keys(byModule).sort(), ['./AccountSwitcher.js', './AppHeader.js', './AppearanceSwitch.js', './Avatar.js', './Button.js', './Card.js', './Checkbox.js', './Dialog.js', './List.js', './Menu.js', './NavigationSidebar.js', './Popover.js', './RadioGroup.js', './SearchField.js', './SegmentedControl.js', './Select.js', './Switch.js', './Tabs.js', './TextField.js', './colorScheme.js', './icons.js']);
   assert.equal(byModule['./icons.js'].length, 62, 'the named icons and Icon');
   const all = Object.values(byModule).flat();
   for (const [name, uses] of Object.entries(USES)) assert.deepEqual(uses.filter((u) => !all.includes(u)), [], `USES.${name}: exports of the library`);

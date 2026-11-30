@@ -37,8 +37,8 @@ export const FOUNDATION_PAIRS = [
   // tags
   ['tag', ['tag-fill'], 4.5],
   // fields, search field, checkbox and radio also in a hovered table row, switch off track; form controls in a
-  // popover card too (surface-raised)
-  ['control-border', ['ground', 'surface', 'surface-raised', 'field', 'fill', 'highlight@surface'], 3],
+  // popover card too (surface-raised); the search field in the AppHeader (header@ground)
+  ['control-border', ['ground', 'surface', 'surface-raised', 'field', 'fill', 'highlight@surface', 'header@ground'], 3],
   // checked checkbox in a selected table row, unread dot (its other 3:1 uses are covered by its 4.5:1 row)
   ['accent', ['accent-subtle@surface'], 3],
   // switch thumb on the off track (on the on track through its 4.5:1 row)

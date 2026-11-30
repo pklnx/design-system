@@ -1,0 +1,56 @@
+/* AppHeader (plan, part 5; A5): translucent `header` with the header blur, `surface` where the browser
+   cannot blur (the fallback of A5); 56px high (54px compact through `pklnx-size-header`), padding 0 18px
+   (0 16px compact), a `separator` hairline at its lower edge, gap 12px between the slots. Text on it is
+   `text` (on `header@ground`). The search slot takes the room in the middle, at most 380px
+   (`pklnx-size-list`). */
+.pklnx-app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-12);
+  height: var(--pklnx-size-header);
+  padding: 0 18px;
+  border-bottom: 1px solid var(--pklnx-separator);
+  background-color: var(--pklnx-header);
+  color: var(--pklnx-text);
+  -webkit-backdrop-filter: blur(var(--pklnx-blur-header));
+  backdrop-filter: blur(var(--pklnx-blur-header));
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pklnx-app-header {
+    background-color: var(--pklnx-surface);
+  }
+}
+.pklnx-app-header__brand,
+.pklnx-app-header__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--pklnx-space-8);
+}
+.pklnx-app-header__brand {
+  font-family: var(--pklnx-wordmark-font-family);
+  font-size: var(--pklnx-wordmark-font-size);
+  font-weight: var(--pklnx-wordmark-font-weight);
+  letter-spacing: var(--pklnx-wordmark-letter-spacing);
+}
+.pklnx-app-header__search {
+  flex: 0 1 var(--pklnx-size-list);
+  min-width: 0;
+  margin: 0 auto;
+}
+.pklnx-app-header__actions {
+  margin-left: auto;
+}
+.pklnx-app-header__search + .pklnx-app-header__actions {
+  margin-left: 0;
+}
+
+@media (--pklnx-compact) {
+  .pklnx-app-header {
+    padding: 0 var(--pklnx-space-16);
+  }
+}

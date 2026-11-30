@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.3.0",
     "name": "@pklnx/design-system",
     "version": "0.3.0",
-    "size": 570514,
-    "unpackedSize": 801818,
-    "shasum": "212b0bdb1d8eebe8fed512c9af3869e35e23b3e0",
-    "integrity": "sha512-eNfVaV5jazMTj8QLZr1O0sbntfUf52Xe6dLg6bVEQpyogauR7RUDq/9/FGkFiAwPZTscS7StGuiIVFUG/mvI9g==",
+    "size": 574668,
+    "unpackedSize": 838500,
+    "shasum": "d58198d4ff3553ee9c7775e72e38ec3169a70fc9",
+    "integrity": "sha512-WiaZYLzxQYNU8rZaZut6+VCOp8BX03l3205XbV4cvTPauTJp5M3dyuFBvsVKbKF9UbnDHEMF2O4AaQYswJkTjQ==",
     "filename": "pklnx-design-system-0.3.0.tgz",
     "files": [
       {
@@ -21,7 +21,7 @@
       },
       {
         "path": "README.md",
-        "size": 66491,
+        "size": 71439,
         "mode": 420
       },
       {
@@ -96,7 +96,7 @@
       },
       {
         "path": "theme/pklnx-fonts.css",
-        "size": 1386,
+        "size": 1385,
         "mode": 420
       },
       {
@@ -106,7 +106,7 @@
       },
       {
         "path": "theme/pklnx.css",
-        "size": 11966,
+        "size": 11965,
         "mode": 420
       },
       {
@@ -115,8 +115,23 @@
         "mode": 420
       },
       {
+        "path": "ui/AccountSwitcher.js",
+        "size": 3725,
+        "mode": 420
+      },
+      {
         "path": "ui/AppearanceSwitch.js",
         "size": 1233,
+        "mode": 420
+      },
+      {
+        "path": "ui/AppHeader.js",
+        "size": 1029,
+        "mode": 420
+      },
+      {
+        "path": "ui/Avatar.js",
+        "size": 1099,
         "mode": 420
       },
       {
@@ -146,17 +161,17 @@
       },
       {
         "path": "ui/icons.js",
-        "size": 23314,
+        "size": 23313,
         "mode": 420
       },
       {
         "path": "ui/index.d.ts",
-        "size": 24694,
+        "size": 33623,
         "mode": 420
       },
       {
         "path": "ui/index.js",
-        "size": 1182,
+        "size": 1705,
         "mode": 420
       },
       {
@@ -185,13 +200,23 @@
         "mode": 420
       },
       {
+        "path": "ui/List.js",
+        "size": 2959,
+        "mode": 420
+      },
+      {
         "path": "ui/Menu.js",
         "size": 3136,
         "mode": 420
       },
       {
+        "path": "ui/NavigationSidebar.js",
+        "size": 4801,
+        "mode": 420
+      },
+      {
         "path": "ui/pklnx-ui.css",
-        "size": 35811,
+        "size": 42519,
         "mode": 420
       },
       {
@@ -221,7 +246,7 @@
       },
       {
         "path": "ui/strings.js",
-        "size": 576,
+        "size": 812,
         "mode": 420
       },
       {
@@ -230,12 +255,17 @@
         "mode": 420
       },
       {
+        "path": "ui/Tabs.js",
+        "size": 1728,
+        "mode": 420
+      },
+      {
         "path": "ui/TextField.js",
         "size": 1395,
         "mode": 420
       }
     ],
-    "entryCount": 45,
+    "entryCount": 51,
     "bundled": []
   }
 ]

@@ -1,0 +1,19 @@
+<!-- @dsCard group="Navigation" height=160 subtitle="Initials on the accent, 32px and 40px; named or hidden next to the name" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Avatar</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.row{display:flex;gap:24px;align-items:center;padding:24px}.who{display:flex;gap:10px;align-items:center}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'row' },
+  h(P.Avatar, { name: 'Robert Pöhler', 'aria-label': 'Robert Pöhler' }),
+  h(P.Avatar, { name: 'Anna Schmidt', size: 'l', 'aria-label': 'Anna Schmidt' }),
+  h('span', { className: 'who pklnx-row' }, h(P.Avatar, { name: 'Sportverein Nord' }), 'Sportverein Nord'),
+  h(P.Avatar, { initials: 'PK', 'aria-label': 'pklnx' })
+)));
+</script>
+</body>
+</html>

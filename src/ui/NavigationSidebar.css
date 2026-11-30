@@ -1,0 +1,179 @@
+/* NavigationSidebar (plan, part 5; A5 "Selection", "State rules", geometry): the sidebar is `surface`,
+   260px wide (`pklnx-size-sidebar`), padding 8px 10px; it scrolls inside itself with
+   `overscroll-behavior: contain` (also in the drawer: plan A8). Section headers: footnote weight 700,
+   `text-secondary`, padding 16px 10px 6px. A link is a row: 36px high at least, padding 8px 10px (11px 10px
+   compact), gap 12px, radius-m, `pklnx-row` type in `text`, its icon `accent`, its count `text-secondary`
+   (caption, tabular figures). Under the pointer it lies on `highlight`. The current page
+   (`aria-current="page"`) is the `selected` surface with everything in it `on-selected`, weight 600; its
+   keyboard ring is `on-selected` (`focus` on `selected` is 2.95 in dark), every other link's ring the inset
+   `focus` ring of rows.
+   The drawer (below `compact`): the scrim over the page, the panel from the left (`surface`, the sidebar's
+   width, at most the viewport less 40px, shadow-dialog), a close button at its top. */
+.pklnx-sidebar {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: var(--pklnx-size-sidebar);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--pklnx-space-8) var(--pklnx-space-10);
+  background-color: var(--pklnx-surface);
+  color: var(--pklnx-text);
+}
+.pklnx-sidebar-section {
+  display: flex;
+  flex-direction: column;
+}
+.pklnx-sidebar-section__header {
+  padding: var(--pklnx-space-16) var(--pklnx-space-10) var(--pklnx-space-6);
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-footnote-font-family);
+  font-size: var(--pklnx-footnote-font-size);
+  line-height: var(--pklnx-footnote-line-height);
+  font-weight: var(--pklnx-footnote-font-weight-section);
+  letter-spacing: var(--pklnx-footnote-letter-spacing);
+}
+.pklnx-sidebar-section__links {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pklnx-sidebar-section__item {
+  display: block;
+}
+.pklnx-sidebar-link {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--pklnx-space-12);
+  min-height: var(--pklnx-size-control);
+  padding: var(--pklnx-space-8) var(--pklnx-space-10);
+  border-radius: var(--pklnx-radius-m);
+  color: var(--pklnx-text);
+  font-family: var(--pklnx-row-font-family);
+  font-size: var(--pklnx-row-font-size);
+  line-height: var(--pklnx-row-line-height);
+  font-weight: var(--pklnx-row-font-weight);
+  letter-spacing: var(--pklnx-row-letter-spacing);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pklnx-sidebar-link__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--pklnx-accent);
+}
+.pklnx-sidebar-link__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pklnx-sidebar-link__count {
+  flex: none;
+  color: var(--pklnx-text-secondary);
+  font-family: var(--pklnx-caption-font-family);
+  font-size: var(--pklnx-caption-font-size);
+  line-height: var(--pklnx-caption-line-height);
+  font-weight: var(--pklnx-caption-font-weight);
+  letter-spacing: var(--pklnx-caption-letter-spacing);
+  font-variant-numeric: var(--pklnx-caption-font-variant-numeric);
+}
+.pklnx-sidebar-link[data-hovered]:not([aria-current="page"]) {
+  background-color: var(--pklnx-highlight);
+}
+.pklnx-sidebar-link[data-focus-visible] {
+  outline: var(--pklnx-focus-width) solid var(--pklnx-focus);
+  outline-offset: calc(-1 * var(--pklnx-focus-width));
+}
+.pklnx-sidebar-link[aria-current="page"] {
+  background-color: var(--pklnx-selected);
+  color: var(--pklnx-on-selected);
+  font-weight: var(--pklnx-row-font-weight-selected);
+}
+.pklnx-sidebar-link[aria-current="page"] .pklnx-sidebar-link__icon,
+.pklnx-sidebar-link[aria-current="page"] .pklnx-sidebar-link__count {
+  color: var(--pklnx-on-selected);
+}
+.pklnx-sidebar-link[aria-current="page"][data-focus-visible] {
+  outline-color: var(--pklnx-on-selected);
+}
+.pklnx-sidebar-link[data-disabled] {
+  opacity: var(--pklnx-opacity-disabled);
+  cursor: default;
+}
+
+/* The drawer. */
+.pklnx-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+.pklnx-drawer-overlay[data-entering] {
+  animation: pklnx-fade-in var(--pklnx-duration-sheet) var(--pklnx-ease);
+}
+.pklnx-drawer-overlay[data-exiting] {
+  animation: pklnx-fade-in var(--pklnx-duration-base) var(--pklnx-ease) reverse;
+}
+.pklnx-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  width: var(--pklnx-size-sidebar);
+  max-width: calc(100vw - 40px);
+  background-color: var(--pklnx-surface);
+  color: var(--pklnx-text);
+  box-shadow: var(--pklnx-shadow-dialog);
+  outline: none;
+}
+.pklnx-drawer[data-entering] {
+  animation: pklnx-drawer-in var(--pklnx-duration-sheet) var(--pklnx-ease);
+}
+.pklnx-drawer[data-exiting] {
+  animation: pklnx-drawer-in var(--pklnx-duration-base) var(--pklnx-ease) reverse;
+}
+@keyframes pklnx-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.pklnx-drawer__dialog {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  outline: none;
+}
+.pklnx-drawer__header {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: var(--pklnx-space-8) var(--pklnx-space-10) 0;
+}
+.pklnx-sidebar--drawer {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 0;
+}
+
+@media (--pklnx-compact) {
+  .pklnx-sidebar-link {
+    padding: 11px var(--pklnx-space-10);
+  }
+}
+/* Touch: every link is 44px high (Apple HIG touch target). */
+@media (pointer: coarse) {
+  .pklnx-sidebar-link {
+    min-height: var(--pklnx-size-control-l);
+  }
+}

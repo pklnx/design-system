@@ -7,6 +7,7 @@ import React from 'react';
 import {
   AppearanceSwitch, Button, Card, Checkbox, Dialog, DialogTrigger, I18nProvider, Icon, Menu, MenuItem, MenuSection, MenuSeparator, MenuTrigger,
   Popover, Radio, RadioGroup, SearchField, SegmentedControl, Select, SelectItem, Switch, TextField,
+  List, ListItem, ListSection, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader,
 } from '../ui/index.js';
 import {
   Button as CButton, CodeSnippet, Tile, Link, TextInput, TextArea,
@@ -140,4 +141,4 @@ export function SiteHeader({ links = [], homeHref = '/', logoHeight = 22, fixed 
   );
 }
 
-window.Pklnx = Object.assign(window.Pklnx || {}, { Logo, Button, Card, SegmentedControl, AppearanceSwitch, Popover, DialogTrigger, Dialog, MenuTrigger, Menu, MenuItem, MenuSection, MenuSeparator, TextField, SearchField, Select, SelectItem, Checkbox, RadioGroup, Radio, Switch, Icon, I18nProvider, Prompt, StatusBadge, ServiceCard, CodeBlock, SiteHeader, CarbonButton, CarbonTextField, CarbonIcon });
+window.Pklnx = Object.assign(window.Pklnx || {}, { Logo, Button, Card, SegmentedControl, AppearanceSwitch, Popover, DialogTrigger, Dialog, MenuTrigger, Menu, MenuItem, MenuSection, MenuSeparator, TextField, SearchField, Select, SelectItem, Checkbox, RadioGroup, Radio, Switch, List, ListItem, ListSection, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader, Icon, I18nProvider, Prompt, StatusBadge, ServiceCard, CodeBlock, SiteHeader, CarbonButton, CarbonTextField, CarbonIcon });

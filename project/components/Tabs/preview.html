@@ -1,0 +1,30 @@
+<!-- @dsCard group="Navigation" height=260 subtitle="Tabs with an accent indicator under the selected one; icons; a disabled tab" -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Tabs</title>
+<link rel="stylesheet" href="../preview-shared.css">
+<style>.wrap{padding:24px;max-width:560px}.panel{padding:16px 2px;margin:0}</style></head>
+<body class="pklnx">
+<div id="root"></div>
+<script src="../preview-shared.js"></script>
+<script>
+var icon = function (name) { return h(P.Icon, { name: name }); };
+ReactDOM.createRoot(document.getElementById('root')).render(h(P.I18nProvider, { locale: 'de-DE' }, h('div', { className: 'wrap' },
+  h(P.Card, null,
+    h(P.Tabs, { defaultSelectedKey: 'text' },
+      h(P.TabList, { 'aria-label': 'Ansicht der Nachricht' },
+        h(P.Tab, { id: 'text', icon: icon('text-align-start') }, 'Text'),
+        h(P.Tab, { id: 'html', icon: icon('image') }, 'HTML'),
+        h(P.Tab, { id: 'source', icon: icon('code') }, 'Quelle'),
+        h(P.Tab, { id: 'pdf', isDisabled: true }, 'PDF')
+      ),
+      h(P.TabPanel, { id: 'text' }, h('p', { className: 'panel pklnx-body' }, 'Hallo Robert, wir sehen uns am Freitag um acht.')),
+      h(P.TabPanel, { id: 'html' }, h('p', { className: 'panel pklnx-body' }, 'Bilder werden erst nach einem Klick geladen.')),
+      h(P.TabPanel, { id: 'source' }, h('pre', { className: 'panel pklnx-code' }, 'From: anna@example.org')),
+      h(P.TabPanel, { id: 'pdf' }, 'PDF')
+    )
+  )
+)));
+</script>
+</body>
+</html>
