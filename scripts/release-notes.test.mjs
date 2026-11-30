@@ -412,6 +412,29 @@ test('diffFlat compares values, not identities, and sorts by path', () => {
   assert.deepEqual(diffFlat(parse('{"z":[1,2]}'), parse('{"z":[1,2]}')), { added: [], removed: [], changed: [] });
 });
 
+test('diffFlat reports a changed array leaf and a changed value type', () => {
+  const parse = (text) => leaves(JSON.parse(text));
+  assert.deepEqual(diffFlat(parse('{"z":[1,2],"t":"1.5"}'), parse('{"z":[1,3],"t":1.5}')), {
+    added: [],
+    removed: [],
+    changed: [
+      { name: 't', from: '1.5', to: 1.5 },
+      { name: 'z', from: [1, 2], to: [1, 3] },
+    ],
+  });
+});
+
+test('leaves throws on a key that is empty or contains "."', () => {
+  // {"a.b": 1} and {"a": {"b": 1}} would both be the path a.b.
+  assert.throws(() => leaves({ 'a.b': 1, a: { c: 2 } }), /^Error: the key "a\.b" is empty or contains "\."$/);
+  assert.throws(() => leaves({ a: { 'b.c': 1 } }), /^Error: the key "b\.c" under a is empty or contains "\."$/);
+  assert.throws(() => leaves({ a: { '': 1 } }), /^Error: the key "" under a is empty or contains "\."$/);
+  assert.throws(() => diffFoundation(null, { type: { styles: { 'x.y': '1px' } } }), /the key "x\.y" under styles/);
+  // The real file has no such key.
+  const tokens = JSON.parse(readFileSync(join(ROOT, 'theme/pklnx-tokens.json'), 'utf8'));
+  assert.ok(diffFoundation(tokens, tokens).groups.length > 0);
+});
+
 test('diffFoundation diffs an added or removed group against an empty one', () => {
   const { groups } = diffFoundation({ old: { x: '1px' }, kept: { y: 1 } }, { kept: { y: 1 }, fresh: { z: [0] } });
   assert.deepEqual(groups, [

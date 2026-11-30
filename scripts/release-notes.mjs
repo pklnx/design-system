@@ -191,13 +191,20 @@ export function diffTokens(previous, current) {
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 // The leaves of a nested object as a Map from the dotted path to the value.
-// Objects are descended into; arrays and scalars are leaves.
+// Objects are descended into; arrays and scalars are leaves. A key that is
+// empty or contains "." throws: its path could equal a nested one ({"a.b": 1}
+// and {"a": {"b": 1}}) and hide a change.
 export function leaves(value, prefix = '', out = new Map()) {
   if (!isObject(value)) {
     out.set(prefix, value);
     return out;
   }
-  for (const [key, child] of Object.entries(value)) leaves(child, prefix ? `${prefix}.${key}` : key, out);
+  for (const [key, child] of Object.entries(value)) {
+    if (key === '' || key.includes('.')) {
+      throw new Error(`the key ${JSON.stringify(key)}${prefix ? ` under ${prefix}` : ''} is empty or contains "."`);
+    }
+    leaves(child, prefix ? `${prefix}.${key}` : key, out);
+  }
   return out;
 }
 
