@@ -1,0 +1,34 @@
+{
+ "light": {
+  "pklnx-ground": "#f7ebf9",
+  "pklnx-accent": "#4338ca"
+ },
+ "dark": {
+  "pklnx-ground": "#1c1c1e",
+  "pklnx-accent": "#9e99f9"
+ },
+ "shared": {
+  "pklnx-radius-s": "8px",
+  "pklnx-radius-m": "10px"
+ },
+ "type": {
+  "styles": {
+   "pklnx-large-title": {
+    "fontSize": "44px",
+    "lineHeight": 1.08
+   },
+   "pklnx-body": {
+    "fontSize": "15px",
+    "lineHeight": 1.45,
+    "variants": {
+     "reading": {
+      "lineHeight": 1.65
+     }
+    }
+   }
+  }
+ },
+ "breakpoints": {
+  "compact": "640px"
+ }
+}

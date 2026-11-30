@@ -1,0 +1,15 @@
+{
+  "name": "@pklnx/design-system",
+  "version": "0.2.3",
+  "exports": {
+    "./theme/pklnx-carbon.css": "./theme/pklnx-carbon.css",
+    "./theme/vitepress.css": "./theme/vitepress.css",
+    "./theme": {
+      "sass": "./theme/_index.scss",
+      "default": "./theme/_index.scss"
+    },
+    "./theme/tokens.json": "./theme/tokens.json",
+    "./fonts/*": "./project/fonts/*",
+    "./package.json": "./package.json"
+  }
+}
