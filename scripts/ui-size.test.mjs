@@ -44,8 +44,8 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // other export unchanged.
 // Part 6 measured: TagGroup 116 430, Tag 85 786 (React Aria's tag group), Notification 49 246 (with a Button and
 // the four status icons), ToastRegion 71 691 (React Aria's toast region, a Button and the status icons),
-// createToastQueue 3 779, ProgressBar 13 670, Spinner 13 288, Skeleton 3 928, SkeletonShape 1 283, the whole
-// library 367 313 (budget 362 000 -> 405 000). The strings of part 6 in strings.js: AppearanceSwitch 54 500,
+// createToastQueue 3 779, ProgressBar 13 670, Spinner 13 288, Skeleton 3 928, SkeletonShape 1 236, the whole
+// library 367 261 (budget 362 000 -> 405 000). The strings of part 6 in strings.js: AppearanceSwitch 54 500,
 // Dialog 101 287, NavigationSidebar 87 132, AccountSwitcher 169 378, within their budgets; every other export
 // unchanged.
 const BUDGETS = {

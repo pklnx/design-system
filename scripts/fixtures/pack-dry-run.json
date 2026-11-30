@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.3.0",
     "name": "@pklnx/design-system",
     "version": "0.3.0",
-    "size": 582527,
-    "unpackedSize": 873712,
-    "shasum": "b97234415b5b6e66278f695a903cc92fcfa75378",
-    "integrity": "sha512-133zpV5ImiQr1/l8fo6W2WvcgL/xKSG7xdhiYg9kS0ueYuXL3wE3Luzt9OoLVbVcpFQt5oKOKOxmqDxvWZ3YXw==",
+    "size": 582492,
+    "unpackedSize": 873615,
+    "shasum": "23ad89f0e36f52043a8d7a230c7dfadd14d87f2c",
+    "integrity": "sha512-Nfbs8ptwPbMMx36gsr6bGD4OQGsqhyeFS5MASWba1+6Q98mF7ZoDnCAA8G16WsNnDbr5P3MUzS8CM1LQ3iaayg==",
     "filename": "pklnx-design-system-0.3.0.tgz",
     "files": [
       {
@@ -261,7 +261,7 @@
       },
       {
         "path": "ui/Skeleton.js",
-        "size": 2268,
+        "size": 2171,
         "mode": 420
       },
       {

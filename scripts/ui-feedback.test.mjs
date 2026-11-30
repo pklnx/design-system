@@ -93,8 +93,10 @@ test('TagGroup: with onRemove, Delete and Backspace remove the focused tag, and 
   assert.equal(screen.queryAllByRole('row').length, 0);
 });
 
-test('TagGroup: without onRemove, Delete removes nothing', async () => {
+test('TagGroup: without onRemove no tag allows removing: no x, and Delete and Backspace leave the tags', async () => {
   render(tagApp());
+  assert.equal(document.querySelectorAll('.pklnx-tag__remove').length, 0);
+  assert.equal(document.querySelectorAll('.pklnx-tag[data-allows-removing]').length, 0);
   const user = userEvent.setup();
   await user.tab();
   await user.tab();
@@ -120,8 +122,16 @@ test('TagGroup: with selectionMode, Space and a press select tags (onSelectionCh
   assert.deepEqual(changes.at(-1), ['img'], 'a press deselects');
 });
 
-test('Tag: textValue names a tag whose label is not a string; English remove label under en-US', () => {
-  render(en(h(ui.TagGroup, { 'aria-label': 'Labels', onRemove: () => {} }, h(ui.Tag, { id: 'a', textValue: 'Invoice' }, h('b', null, 'Invoice')))));
+test('Tag: textValue names a tag whose label is not a string (React Aria warns without it); English remove label under en-US', () => {
+  const warned = [];
+  const { warn } = console;
+  console.warn = (...a) => warned.push(a.join(' '));
+  try {
+    render(en(h(ui.TagGroup, { 'aria-label': 'Labels', onRemove: () => {} }, h(ui.Tag, { id: 'a', textValue: 'Invoice' }, h('b', null, 'Invoice')))));
+  } finally {
+    console.warn = warn;
+  }
+  assert.deepEqual(warned, [], 'React Aria reads the textValue');
   const row = screen.getByRole('row');
   assert.equal(row.textContent, 'Invoice');
   assert.equal(document.querySelector('.pklnx-tag__remove').getAttribute('aria-label'), 'Remove');

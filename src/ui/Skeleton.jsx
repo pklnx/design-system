@@ -4,7 +4,8 @@
 // hidden from assistive technology (`aria-hidden`); once `isLoading` is false it draws its children instead
 // and `aria-busy` goes, so assistive technology reads the content that came. `SkeletonShape` is one shape:
 // `text` (a line of text, `lines` lines with the last one shorter), `circle` (an avatar) or `rect` (an image
-// or a card); `width` and `height` take CSS lengths (set through CSSOM, which a CSP `style-src 'self'` allows).
+// or a card); `width` and `height` take px numbers or CSS lengths (React sets them through CSSOM, which a CSP
+// `style-src 'self'` allows).
 // Look: the shapes are `fill` (exempt from contrast: hidden from assistive technology, plan A5), text lines
 // radius-s, a rect radius-l, a circle round; they pulse gently (5 x duration-sheet); under reduced motion
 // they stand still.
@@ -28,20 +29,18 @@ export const Skeleton = /* @__PURE__ */ forwardRef(function Skeleton({ isLoading
   );
 });
 
-const size = (v) => (typeof v === 'number' ? `${v}px` : v);
-
 export const SkeletonShape = /* @__PURE__ */ forwardRef(function SkeletonShape({ variant = 'text', width, height, lines = 1, className, ...rest }, ref) {
   const markerRef = useAriaStyleMarker(ref);
   const v = SKELETON_VARIANTS.includes(variant) ? variant : 'text';
   const style = {};
-  if (width !== undefined) style.width = size(width);
-  if (height !== undefined) style.height = size(height);
+  if (width !== undefined) style.width = width;
+  if (height !== undefined) style.height = height;
   const cls = cx('pklnx-skeleton-shape', `pklnx-skeleton-shape--${v}`, className);
   const count = v === 'text' && Number.isInteger(lines) && lines > 1 ? lines : 1;
   if (count === 1) return <span {...rest} ref={markerRef} aria-hidden="true" className={cls} style={style} />;
   return (
-    <span {...rest} ref={markerRef} aria-hidden="true" className="pklnx-skeleton-lines" style={width !== undefined ? { width: size(width) } : undefined}>
-      {Array.from({ length: count }, (_, i) => <span key={i} className={cls} style={height !== undefined ? { height: size(height) } : undefined} />)}
+    <span {...rest} ref={markerRef} aria-hidden="true" className="pklnx-skeleton-lines" style={width !== undefined ? { width } : undefined}>
+      {Array.from({ length: count }, (_, i) => <span key={i} className={cls} style={height !== undefined ? { height } : undefined} />)}
     </span>
   );
 });

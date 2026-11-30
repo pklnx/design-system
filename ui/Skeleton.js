@@ -14,17 +14,16 @@ const Skeleton = /* @__PURE__ */ forwardRef(function Skeleton2({ isLoading = tru
     /* @__PURE__ */ jsx("div", { className: "pklnx-skeleton__shapes", "aria-hidden": "true", children: shapes })
   ] });
 });
-const size = (v) => typeof v === "number" ? `${v}px` : v;
 const SkeletonShape = /* @__PURE__ */ forwardRef(function SkeletonShape2({ variant = "text", width, height, lines = 1, className, ...rest }, ref) {
   const markerRef = useAriaStyleMarker(ref);
   const v = SKELETON_VARIANTS.includes(variant) ? variant : "text";
   const style = {};
-  if (width !== void 0) style.width = size(width);
-  if (height !== void 0) style.height = size(height);
+  if (width !== void 0) style.width = width;
+  if (height !== void 0) style.height = height;
   const cls = cx("pklnx-skeleton-shape", `pklnx-skeleton-shape--${v}`, className);
   const count = v === "text" && Number.isInteger(lines) && lines > 1 ? lines : 1;
   if (count === 1) return /* @__PURE__ */ jsx("span", { ...rest, ref: markerRef, "aria-hidden": "true", className: cls, style });
-  return /* @__PURE__ */ jsx("span", { ...rest, ref: markerRef, "aria-hidden": "true", className: "pklnx-skeleton-lines", style: width !== void 0 ? { width: size(width) } : void 0, children: Array.from({ length: count }, (_, i) => /* @__PURE__ */ jsx("span", { className: cls, style: height !== void 0 ? { height: size(height) } : void 0 }, i)) });
+  return /* @__PURE__ */ jsx("span", { ...rest, ref: markerRef, "aria-hidden": "true", className: "pklnx-skeleton-lines", style: width !== void 0 ? { width } : void 0, children: Array.from({ length: count }, (_, i) => /* @__PURE__ */ jsx("span", { className: cls, style: height !== void 0 ? { height } : void 0 }, i)) });
 });
 export {
   SKELETON_VARIANTS,
