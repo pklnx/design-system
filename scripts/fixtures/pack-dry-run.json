@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.4.0",
     "name": "@pklnx/design-system",
     "version": "0.4.0",
-    "size": 588804,
-    "unpackedSize": 910172,
-    "shasum": "41e93c5ea3d5caac795e1ff36f95564f8b61ae3b",
-    "integrity": "sha512-u9uJOz3KJDLq+U17Pzfcd2whtzNbG9d96pyb1lYC/Nwo3dg28DLvJXsZTjfggpUTWWYTOZYzqca/Mfjm7r9/AQ==",
+    "size": 402669,
+    "unpackedSize": 524296,
+    "shasum": "462d07a0e58aa6b4774cf868403a9b291e6dca0b",
+    "integrity": "sha512-q82ly1BhPbRIPYn4zswFl0rdDQNwoWibqx+o7ZQaGYkkkvMZJQLviu7z9+ON37EGqkKw3dw2fON/qV7TQ4rjzw==",
     "filename": "pklnx-design-system-0.4.0.tgz",
     "files": [
       {
@@ -21,17 +21,17 @@
       },
       {
         "path": "README.md",
-        "size": 81007,
+        "size": 49363,
         "mode": 420
       },
       {
         "path": "THIRD_PARTY_NOTICES.md",
-        "size": 54447,
+        "size": 43776,
         "mode": 420
       },
       {
         "path": "package.json",
-        "size": 2854,
+        "size": 2055,
         "mode": 420
       },
       {
@@ -65,21 +65,6 @@
         "mode": 420
       },
       {
-        "path": "project/fonts/Inter-Latin.woff2",
-        "size": 48256,
-        "mode": 420
-      },
-      {
-        "path": "project/fonts/Inter-LatinExt.woff2",
-        "size": 85068,
-        "mode": 420
-      },
-      {
-        "path": "project/fonts/Inter-OFL.txt",
-        "size": 4477,
-        "mode": 420
-      },
-      {
         "path": "project/fonts/OFL.txt",
         "size": 4361,
         "mode": 420
@@ -95,227 +80,17 @@
         "mode": 420
       },
       {
-        "path": "theme/pklnx-fonts.css",
-        "size": 1385,
-        "mode": 420
-      },
-      {
-        "path": "theme/pklnx-tokens.json",
-        "size": 9703,
-        "mode": 420
-      },
-      {
-        "path": "theme/pklnx.css",
-        "size": 11965,
-        "mode": 420
-      },
-      {
         "path": "theme/tokens.json",
         "size": 24086,
         "mode": 420
       },
       {
-        "path": "ui/AccountSwitcher.js",
-        "size": 3692,
-        "mode": 420
-      },
-      {
-        "path": "ui/AppearanceSwitch.js",
-        "size": 1233,
-        "mode": 420
-      },
-      {
-        "path": "ui/AppHeader.js",
-        "size": 1029,
-        "mode": 420
-      },
-      {
-        "path": "ui/Avatar.js",
-        "size": 1099,
-        "mode": 420
-      },
-      {
-        "path": "ui/Button.js",
-        "size": 1455,
-        "mode": 420
-      },
-      {
-        "path": "ui/Card.js",
-        "size": 582,
-        "mode": 420
-      },
-      {
-        "path": "ui/Checkbox.js",
-        "size": 1522,
-        "mode": 420
-      },
-      {
-        "path": "ui/colorScheme.js",
-        "size": 1719,
-        "mode": 420
-      },
-      {
-        "path": "ui/DatePicker.js",
-        "size": 3892,
-        "mode": 420
-      },
-      {
-        "path": "ui/Dialog.js",
-        "size": 4272,
-        "mode": 420
-      },
-      {
-        "path": "ui/icons.js",
-        "size": 23313,
-        "mode": 420
-      },
-      {
-        "path": "ui/index.d.ts",
-        "size": 47553,
-        "mode": 420
-      },
-      {
-        "path": "ui/index.js",
-        "size": 2422,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/cx.js",
-        "size": 150,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/Field.js",
-        "size": 1021,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/Status.js",
-        "size": 984,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/SvgIcon.js",
-        "size": 996,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/useAriaStyleMarker.js",
-        "size": 1018,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/useMediaQuery.js",
-        "size": 965,
-        "mode": 420
-      },
-      {
-        "path": "ui/List.js",
-        "size": 2959,
-        "mode": 420
-      },
-      {
-        "path": "ui/Menu.js",
-        "size": 3136,
-        "mode": 420
-      },
-      {
-        "path": "ui/NavigationSidebar.js",
-        "size": 4976,
-        "mode": 420
-      },
-      {
-        "path": "ui/Notification.js",
-        "size": 1840,
-        "mode": 420
-      },
-      {
-        "path": "ui/pklnx-ui.css",
-        "size": 66160,
-        "mode": 420
-      },
-      {
-        "path": "ui/Popover.js",
-        "size": 1271,
-        "mode": 420
-      },
-      {
-        "path": "ui/ProgressBar.js",
-        "size": 1505,
-        "mode": 420
-      },
-      {
-        "path": "ui/RadioGroup.js",
-        "size": 2053,
-        "mode": 420
-      },
-      {
-        "path": "ui/SearchField.js",
-        "size": 1777,
-        "mode": 420
-      },
-      {
-        "path": "ui/SegmentedControl.js",
-        "size": 2137,
-        "mode": 420
-      },
-      {
-        "path": "ui/Select.js",
-        "size": 2668,
-        "mode": 420
-      },
-      {
-        "path": "ui/Skeleton.js",
-        "size": 2171,
-        "mode": 420
-      },
-      {
-        "path": "ui/Spinner.js",
-        "size": 1490,
-        "mode": 420
-      },
-      {
-        "path": "ui/strings.js",
-        "size": 1105,
-        "mode": 420
-      },
-      {
-        "path": "ui/Switch.js",
-        "size": 1166,
-        "mode": 420
-      },
-      {
-        "path": "ui/Table.js",
-        "size": 4275,
-        "mode": 420
-      },
-      {
-        "path": "ui/Tabs.js",
-        "size": 1728,
-        "mode": 420
-      },
-      {
-        "path": "ui/Tag.js",
-        "size": 1915,
-        "mode": 420
-      },
-      {
-        "path": "ui/TextField.js",
-        "size": 1395,
-        "mode": 420
-      },
-      {
-        "path": "ui/Toast.js",
-        "size": 2823,
-        "mode": 420
-      },
-      {
-        "path": "ui/Tree.js",
-        "size": 2382,
+        "path": "theme/vitepress.css",
+        "size": 27941,
         "mode": 420
       }
     ],
-    "entryCount": 61,
+    "entryCount": 16,
     "bundled": []
   }
 ]

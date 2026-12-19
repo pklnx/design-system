@@ -1,15 +1,13 @@
 # Button
 
-The library's button (`@pklnx/design-system/ui`, #4) on React Aria `Button`; with `href` a link on React Aria `Link`. Pill shape, Inter 14px, label weight 600.
+Carbon Button with pklnx defaults: size `lg` (48px), icon to the right of the label.
 
-- `variant="primary"` (accent fill, `on-accent` label): at most once per view, for the action the view is about.
-- `variant="secondary"` (default; `fill` with an accent label): every other action.
-- `variant="plain"` (no fill, accent label, `highlight` on hover): minor actions in toolbars, rows, cards and headers.
-- `variant="danger"` (danger fill, `on-accent` label): destructive actions only, always with a confirmation.
-- `size="m"` 36px (default) or `size="l"` 44px; on a touch screen every button is 44px high.
-- `icon` takes an icon element (`h(P.Icon, { name: 'plus' })`, in an app `<PlusIcon />`), drawn before the label. An icon without a label needs `aria-label` („Schließen“, „Mehr“).
-- Disabled (`isDisabled`) shows at 40 % opacity. Avoid it: keep the button enabled and say on press what is missing.
-- `onPress` instead of `onClick`: React Aria handles mouse, touch, keyboard (Enter, Space) and screen readers alike. Other props: `type`, `form`, `autoFocus`, `aria-*`, `href`, `target`, `rel`.
-- Label in German as a verb, short: „Speichern“, „Neuer Ordner“. No „Klicken Sie hier“, no all caps.
-- States: hover and pressed change the fill (accent-hover and accent-pressed for primary, fill-hover for secondary, highlight for plain and danger); the keyboard focus ring is 2px `focus` outside the button. Every label holds 4.5:1 in every state (`scripts/ui-states.test.mjs`).
-- Replaces the Carbon button, which is `CarbonButton` until #5. Existing designs that used `Pklnx.Button` get this component: `kind` becomes `variant` (`tertiary` and `ghost` become `plain`), `icon` takes an element instead of a name, `onClick` becomes `onPress`.
+- `kind="primary"` (area `button-primary`, indigo): at most once per view, for the action the view is about.
+- `kind="secondary"`: the default for every other action.
+- `kind="tertiary"`: outlined button for a second important action next to primary.
+- `kind="ghost"`: minor actions in tiles, tables and headers.
+- `kind="danger"`: destructive actions only, always with a confirmation.
+- `icon` takes a name from `Icon` (`arrow-right`, `external`, `copy` …). With `href` a link is rendered.
+- Label in German as a verb, short: „Anfrage senden“, „Code kopieren“. No „Klicken Sie hier“, no all caps.
+- Avoid disabled buttons. Keep them enabled and say on click what is missing.
+- The consumer provides `children` and `onClick` or `href`. Every other prop goes to Carbon `Button` (`size`, `type`, `iconDescription`).

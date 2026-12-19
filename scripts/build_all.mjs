@@ -11,9 +11,10 @@
 //   1. build_logo.py          writes theme/logo-geometry.json (needs the fonts in node_modules)
 //   2. build_product_logos.py imports build_logo.py; writes the product SVGs
 //   3. build.mjs              reads theme/logo-geometry.json; writes theme/tokens.json, the themes, bundles
-//   4. build_assets.py        reads theme/tokens.json and theme/logo-geometry.json; writes patterns and social SVGs
-//   5. render_pngs.mjs        renders the product icon and social SVGs to PNG; writes products/manifest.json
-//   6. build_icons.mjs        writes the Carbon icon SVGs; reads theme/brand.json (the ink colour)
+//   4. build_vitepress.mjs    reads theme/tokens.json; writes theme/vitepress.css
+//   5. build_assets.py        reads theme/tokens.json and theme/logo-geometry.json; writes patterns and social SVGs
+//   6. render_pngs.mjs        renders the product icon and social SVGs to PNG; writes products/manifest.json
+//   7. build_icons.mjs        writes the Carbon icon SVGs; reads theme/brand.json (the ink colour)
 //
 // Each step reads files an earlier step wrote, so a clean run is consistent. The order does not
 // make a checkout self-sufficient: all intermediate files (theme/logo-geometry.json,
@@ -32,6 +33,7 @@ export const STEPS = [
   ['python', 'scripts/build_logo.py'],
   ['python', 'scripts/build_product_logos.py'],
   ['node', 'scripts/build.mjs'],
+  ['node', 'scripts/build_vitepress.mjs'],
   ['python', 'scripts/build_assets.py'],
   ['node', 'scripts/render_pngs.mjs'],
   ['node', 'scripts/build_icons.mjs'],

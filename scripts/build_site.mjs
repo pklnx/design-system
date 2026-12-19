@@ -96,8 +96,7 @@ copy(P('project/assets/Logos/pklnx-favicon.svg'), path.join(OUT, 'favicon.svg'))
 
 // ---------------------------------------------------------------- components and previews
 // comps and cover were read above.
-// The groups of the component library of pklnx/design-system-legacy#92 (A4): Actions, Forms, Overlays, Navigation, Feedback, Data.
-const groupOrder = ['Brand', 'Foundations', 'Actions', 'Content', 'Forms', 'Overlays', 'Navigation', 'Feedback', 'Data', 'Stationery', 'Social'];
+const groupOrder = ['Brand', 'Foundations', 'Actions', 'Content', 'Forms', 'Navigation', 'Stationery', 'Social'];
 comps.sort((a, b) => (groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group)) || a.name.localeCompare(b.name));
 
 // A preview runs as on claude.ai: tokens.css, bundle.css, React, bundle.js preloaded, data-theme on <html>.
@@ -174,7 +173,6 @@ main{padding:32px;max-width:1056px;box-sizing:border-box}
 .nowrap{white-space:nowrap}
 .muted{color:var(--text-secondary)}
 .group-title{font-size:1.25rem;line-height:1.4;font-weight:400;margin:40px 0 12px}
-.section-title{font-size:1.75rem;line-height:1.29;font-weight:400;margin:48px 0 0;padding-top:16px;border-top:1px solid var(--border-subtle-00)}
 .type-row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:16px 0;border-bottom:1px solid var(--border-subtle-00)}
 .bar{background:var(--background-brand);height:16px}
 .asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px}
@@ -237,11 +235,6 @@ write(path.join(OUT, 'index.html'), page({
 <div class="prose">${md(readme)}</div>`,
 }));
 
-// The foundation of #4 (tokens named pklnx-*) comes first on the Colors, Typography and Spacing
-// pages; the Carbon tokens follow under "Carbon (transitional)".
-const FOUNDATION = /^pklnx-/;
-const isFoundation = (t) => FOUNDATION.test(t.name);
-const CARBON_HEADING = '<h2 class="section-title" id="carbon">Carbon (transitional)</h2>';
 const usageCell = (u) => md(u || '').replace(/^<p>|<\/p>\s*$/g, '');
 
 // Colors
@@ -252,19 +245,17 @@ const swatchTable = (list, dark, light) => {
   }
   return html + '</tbody></table>';
 };
-let colors = `<h1 class="page-title">Colors</h1><p class="lead">The foundation tokens (<span class="mono">--pklnx-&lt;name&gt;</span>, theme/pklnx.css), then the Carbon color tokens for ${tokens.color.themes.map((t) => esc(t.name)).join(' and ')}, which the Carbon components still use (<span class="mono">var(--cds-&lt;name&gt;)</span>). Values in the swatches follow the theme switch.</p>`;
-colors += `<h2 class="section-title" id="foundation">Foundation</h2>${swatchTable(tokens.color.tokens.filter(isFoundation), 'Dark', 'Light')}`;
+let colors = `<h1 class="page-title">Colors</h1><p class="lead">The Carbon color tokens for ${tokens.color.themes.map((t) => esc(t.name)).join(' and ')} with the pklnx palette (<span class="mono">var(--cds-&lt;name&gt;)</span> in code). Values in the swatches follow the theme switch.</p>`;
 const stems = {};
-for (const t of tokens.color.tokens.filter((x) => !isFoundation(x))) {
+for (const t of tokens.color.tokens) {
   const stem = t.name.split('-')[0];
   (stems[stem] = stems[stem] || []).push(t);
 }
-colors += CARBON_HEADING;
-for (const [stem, list] of Object.entries(stems)) colors += `<h3 class="group-title">${esc(stem)}</h3>${swatchTable(list, 'G100', 'White')}`;
+for (const [stem, list] of Object.entries(stems)) colors += `<h2 class="group-title">${esc(stem)}</h2>${swatchTable(list, 'G100', 'White')}`;
 write(path.join(OUT, 'colors.html'), page({ file: 'colors.html', heading: 'Colors', body: colors }));
 
 // Typography
-let typo = `<h1 class="page-title">Typography</h1><p class="lead">The foundation's type: Inter for text and UI, IBM Plex Mono for the wordmark and code. Then IBM Plex Sans and IBM Plex Mono with Carbon's productive type scale, which the Carbon components still use. Each style is a class of the same name in tokens.css.</p>`;
+let typo = `<h1 class="page-title">Typography</h1><p class="lead">IBM Plex Sans and IBM Plex Mono with Carbon's productive type scale. Each style is a class of the same name in tokens.css.</p>`;
 const typeGroup = (g, tag) => {
   let html = `<${tag} class="group-title">${esc(g.name)}</${tag}>`;
   for (const s of g.styles) {
@@ -273,41 +264,22 @@ const typeGroup = (g, tag) => {
   }
   return html;
 };
-const foundationGroups = tokens.type.groups.filter((g) => g.styles.every(isFoundation));
-typo += `<h2 class="section-title" id="foundation">Foundation</h2>`;
-for (const g of foundationGroups) typo += typeGroup(g, 'h3');
-typo += CARBON_HEADING;
-for (const g of tokens.type.groups.filter((x) => !foundationGroups.includes(x))) typo += typeGroup(g, 'h3');
+for (const g of tokens.type.groups) typo += typeGroup(g, 'h2');
 write(path.join(OUT, 'typography.html'), page({ file: 'typography.html', heading: 'Typography', body: typo }));
 
-// Spacing, size, radius, and the foundation's shadows, blur and opacity
-let sp = `<h1 class="page-title">Spacing and size</h1><p class="lead">The foundation's spacing, sizes, radii, shadows, blur and opacity first; then Carbon's spacing scale, control heights and its three radius exceptions, which the Carbon components still use.</p>`;
-const FAMILIES = [['spacing', 'Spacing'], ['size', 'Size'], ['radius', 'Radius'], ['shadow', 'Shadow'], ['blur', 'Blur'], ['opacity', 'Opacity']];
+// Spacing, size, radius
+let sp = `<h1 class="page-title">Spacing and size</h1><p class="lead">Carbon's spacing scale, control heights and icon sizes, and its three radius exceptions.</p>`;
+const FAMILIES = [['spacing', 'Spacing'], ['size', 'Size'], ['radius', 'Radius']];
 const sample = (key, t) => {
-  if (key === 'radius') return `<span style="display:inline-block;width:48px;height:48px;background:${isFoundation(t) ? 'var(--pklnx-accent)' : 'var(--background-brand)'};border-radius:${t.value === '9999px' ? '50%' : t.value}"></span>`;
-  if (key === 'shadow') return `<span style="display:inline-block;width:96px;height:48px;border-radius:var(--pklnx-radius-xl);background:var(--pklnx-surface);box-shadow:var(--${t.name})"></span>`;
-  if (key === 'blur') return `<span style="display:inline-block;position:relative;width:96px;height:48px;background:linear-gradient(90deg,var(--pklnx-accent) 0 50%,var(--pklnx-tag) 50% 100%)"><span style="position:absolute;inset:12px 8px;background:var(--pklnx-header);-webkit-backdrop-filter:blur(var(--${t.name}));backdrop-filter:blur(var(--${t.name}))"></span></span>`;
-  if (key === 'opacity') return `<span style="display:inline-block;width:48px;height:24px;border-radius:var(--pklnx-radius-full);background:var(--pklnx-accent);opacity:var(--${t.name})"></span>`;
-  // A foundation size is drawn at most 48px high (the sidebar, list and dialog widths are wide).
-  const height = isFoundation(t) ? `min(var(--${t.name}), 48px)` : `var(--${t.name})`;
-  return `<div class="bar" style="width:var(--${t.name});${key === 'size' ? `height:${height};max-width:100%` : ''}"></div>`;
+  if (key === 'radius') return `<span style="display:inline-block;width:48px;height:48px;background:var(--background-brand);border-radius:${t.value === '9999px' ? '50%' : t.value}"></span>`;
+  return `<div class="bar" style="width:var(--${t.name});${key === 'size' ? `height:var(--${t.name});max-width:100%` : ''}"></div>`;
 };
-const valueCell = (v) => esc(typeof v === 'string' ? v : `${v.dark} (dark) · ${v.light} (light)`);
 const familyTable = (key, label, list, tag, note) => {
   let html = `<${tag} class="group-title">${label}</${tag}>${note ? `<p class="muted">${md(note).replace(/^<p>|<\/p>\s*$/g, '')}</p>` : ''}<table class="sw-table"><thead><tr><th>Token</th><th>Value</th><th style="width:40%"></th><th>Usage</th></tr></thead><tbody>`;
-  for (const t of list) html += `<tr><td class="mono nowrap">${esc(t.name)}</td><td class="mono muted">${valueCell(t.value)}</td><td>${sample(key, t)}</td><td>${usageCell(t.usage)}</td></tr>`;
+  for (const t of list) html += `<tr><td class="mono nowrap">${esc(t.name)}</td><td class="mono muted">${esc(t.value)}</td><td>${sample(key, t)}</td><td>${usageCell(t.usage)}</td></tr>`;
   return html + '</tbody></table>';
 };
-sp += `<h2 class="section-title" id="foundation">Foundation</h2>`;
-for (const [key, label] of FAMILIES) {
-  const list = (tokens[key]?.tokens || []).filter(isFoundation);
-  if (list.length) sp += familyTable(key, label, list, 'h3', key === 'shadow' ? tokens.shadow.note : '');
-}
-sp += CARBON_HEADING;
-for (const [key, label] of FAMILIES) {
-  const list = (tokens[key]?.tokens || []).filter((t) => !isFoundation(t));
-  if (list.length) sp += familyTable(key, label, list, 'h3', key === 'shadow' ? '' : tokens[key].note);
-}
+for (const [key, label] of FAMILIES) sp += familyTable(key, label, tokens[key].tokens, 'h2', tokens[key].note);
 write(path.join(OUT, 'spacing.html'), page({ file: 'spacing.html', heading: 'Spacing and size', body: sp }));
 
 // Assets

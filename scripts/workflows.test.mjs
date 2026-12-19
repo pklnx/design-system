@@ -176,9 +176,9 @@ test('dependabot.yml: npm, github-actions and pip, weekly, with a 14-day cooldow
   assert.ok(actions.length > 0, 'github-actions: the glob matches at least one composite action');
   assert.match(pip.text, /^ {4}directory: \/scripts$/m);
   assert.ok(existsSync(path.join(ROOT, 'scripts/requirements-logo.txt')), 'pip: /scripts holds requirements-logo.txt');
-  // #4, part 2: the runtime dependencies (what consumers install) in their own group before the
-  // devDependencies, so a React Aria bump is its own pull request.
-  assert.match(npm.text, /^ {4}groups:\n {6}npm-runtime:\n {8}dependency-type: production\n {8}update-types: \[minor, patch\]\n {6}npm-dependencies:\n {8}dependency-type: development\n {8}update-types: \[minor, patch\]$/m, 'npm: the groups npm-runtime (production) and npm-dependencies (development)');
+  // #48: the package has no production dependencies, so there is only the devDependencies' group.
+  assert.match(npm.text, /^ {4}groups:\n {6}npm-dependencies:\n {8}dependency-type: development\n {8}update-types: \[minor, patch\]\n {4}ignore:$/m, 'npm: the one group npm-dependencies (development)');
+  assert.doesNotMatch(npm.text, /npm-runtime|dependency-type: production/, 'npm: no runtime group');
   // npm must not propose React 19 (README, "Building").
   for (const name of ['react', 'react-dom']) {
     assert.match(npm.text, new RegExp(`- dependency-name: ${name}\\n {8}update-types: \\["version-update:semver-major"\\]`), `npm: ignore major ${name}`);

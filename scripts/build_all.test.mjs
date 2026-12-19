@@ -16,6 +16,7 @@ test('the steps run in the order of their data dependencies', () => {
     'python3 scripts/build_logo.py',
     'python3 scripts/build_product_logos.py',
     'node scripts/build.mjs',
+    'node scripts/build_vitepress.mjs',
     'python3 scripts/build_assets.py',
     'node scripts/render_pngs.mjs',
     'node scripts/build_icons.mjs',
@@ -30,6 +31,7 @@ test('each ordering constraint is a real dependency: the writer writes the file,
     ['build_logo.py', 'build.mjs', 'theme/logo-geometry.json', 'theme/logo-geometry.json'],
     ['build_logo.py', 'build_assets.py', 'theme/logo-geometry.json', 'theme/logo-geometry.json'],
     ['build.mjs', 'build_assets.py', 'theme/tokens.json', 'theme/tokens.json'],
+    ['build.mjs', 'build_vitepress.mjs', 'theme/tokens.json', 'theme/tokens.json'],
     ['build_logo.py', 'build_product_logos.py', 'def star_path', 'from build_logo import'],
     ['build_product_logos.py', 'render_pngs.mjs', '-favicon.svg', '-favicon.svg'],
     ['build_assets.py', 'render_pngs.mjs', 'assets/Social', 'assets/Social'],
@@ -44,7 +46,7 @@ test('each ordering constraint is a real dependency: the writer writes the file,
 
 test('every generator script in scripts/ is a step, and nothing else is', () => {
   const generators = readdirSync(path.join(ROOT, 'scripts'))
-    .filter((f) => /^(?:build_[a-z_]+\.py|build\.mjs|build_icons\.mjs|render_pngs\.mjs)$/.test(f))
+    .filter((f) => /^(?:build_[a-z_]+\.py|build\.mjs|build_icons\.mjs|build_vitepress\.mjs|render_pngs\.mjs)$/.test(f))
     .map((f) => `scripts/${f}`).sort();
   assert.deepEqual(STEPS.map(([, s]) => s).sort(), generators);
 });
@@ -73,6 +75,7 @@ test('runSteps runs every step in order with the interpreter from PYTHON, defaul
     ['/venv/bin/python3', 'scripts/build_logo.py'],
     ['/venv/bin/python3', 'scripts/build_product_logos.py'],
     ['node', 'scripts/build.mjs'],
+    ['node', 'scripts/build_vitepress.mjs'],
     ['/venv/bin/python3', 'scripts/build_assets.py'],
     ['node', 'scripts/render_pngs.mjs'],
     ['node', 'scripts/build_icons.mjs'],

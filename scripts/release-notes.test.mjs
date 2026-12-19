@@ -12,7 +12,6 @@ import {
   baselineReader,
   buildNotes,
   diffFlat,
-  diffFoundation,
   diffTokens,
   exportEntries,
   findPreviousTag,
@@ -27,9 +26,6 @@ import {
 const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url));
 const fixture = (name) => join(FIXTURES, name);
 const previousTokensText = readFileSync(fixture('tokens-previous.json'), 'utf8');
-const FOUNDATION_PREVIOUS = fixture('pklnx-tokens-previous.json');
-const FOUNDATION_CURRENT = fixture('pklnx-tokens-current.json');
-const previousFoundationText = readFileSync(FOUNDATION_PREVIOUS, 'utf8');
 // package.json at the previous release: the exports of legacy v0.2.3 (`./theme`
 // with `sass` and `default`, and `./theme/vitepress.css`).
 const previousPackageText = readFileSync(fixture('package-previous.json'), 'utf8');
@@ -131,32 +127,6 @@ function section(notes, heading) {
   return notes.slice(start + 1, end < 0 ? undefined : end);
 }
 const tokensSection = (notes) => section(notes, '## Tokens');
-const foundationSection = (notes) => section(notes, '## Foundation tokens');
-
-// The Foundation tokens section for the pklnx-tokens fixtures, against `since`:
-// a changed colour, an added value, a removed nested value and a changed
-// number, each at its leaf path; the unchanged groups do not appear.
-const fixtureFoundationSection = (since) =>
-  [
-    '## Foundation tokens',
-    '',
-    `Changes to \`theme/pklnx-tokens.json\` since ${since}:`,
-    '',
-    '### `light`',
-    '',
-    '- changed `pklnx-accent`: `#4f46e5` → `#4338ca`',
-    '',
-    '### `shared`',
-    '',
-    '- added `pklnx-radius-m`: `10px`',
-    '',
-    '### `type`',
-    '',
-    '- removed `styles.pklnx-large-title.compact.fontSize` (was `36px`)',
-    '- changed `styles.pklnx-body.variants.reading.lineHeight`: `1.6` → `1.65`',
-    '',
-  ].join('\n');
-
 test('integrityOf is the sha512 of the bytes, base64', () => {
   assert.equal(integrityOf(Buffer.from('abc')), ABC_INTEGRITY);
 });
@@ -262,7 +232,7 @@ test('previousRelease with real git reads the files at the tag, also from a subd
     assert.equal(run(['ls-tree', 'v0.1.0', '--', 'theme/tokens.json']), '');
 
     calls.length = 0;
-    assert.equal(previous.read('theme/pklnx-tokens.json'), null, 'a file missing at the tag');
+    assert.throws(() => previous.read('theme/pklnx-tokens.json'), /^Error: theme\/pklnx-tokens\.json is missing at v0\.1\.0$/, 'a file missing at the tag');
     assert.deepEqual(calls, [['ls-tree', '--full-tree', 'v0.1.0', '--', 'theme/pklnx-tokens.json']], 'no git show for a missing file');
 
     assert.throws(() => previous.read('theme'), /theme at v0\.1\.0 is not a file/);
@@ -270,15 +240,16 @@ test('previousRelease with real git reads the files at the tag, also from a subd
   });
 });
 
-test('at a tag, a missing theme/tokens.json or package.json throws; only theme/pklnx-tokens.json may be missing', () => {
+// #48: theme/pklnx-tokens.json is gone, and with it the one file that could be missing at a tag.
+test('at a tag, every file the notes read must exist: a missing theme/tokens.json or package.json throws', () => {
   const { run } = fakeGit('v0.4.0', { 'theme/tokens.json': null, 'package.json': null, 'theme/pklnx-tokens.json': null });
   const read = tagReader('v0.4.0', run);
   assert.throws(() => read('theme/tokens.json'), /^Error: theme\/tokens\.json is missing at v0\.4\.0$/);
   assert.throws(() => read('package.json'), /^Error: package\.json is missing at v0\.4\.0$/);
-  assert.equal(read('theme/pklnx-tokens.json'), null);
+  assert.throws(() => read('theme/pklnx-tokens.json'), /^Error: theme\/pklnx-tokens\.json is missing at v0\.4\.0$/);
   assert.throws(
     () =>
-      buildNotes({ tag: 'v0.5.0', tarballPath: '/nonexistent.tgz', tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run, baseline: UNREADABLE_BASELINE }),
+      buildNotes({ tag: 'v0.5.0', tarballPath: '/nonexistent.tgz', tokensPath: fixture('tokens-current.json'), packagePath: PACKAGE_CURRENT, run, baseline: UNREADABLE_BASELINE }),
     /theme\/tokens\.json is missing at v0\.4\.0/,
   );
 });
@@ -286,7 +257,7 @@ test('at a tag, a missing theme/tokens.json or package.json throws; only theme/p
 test('the committed baseline copies have the pinned blob SHAs of legacy v0.3.0', () => {
   assert.deepEqual(
     { tag: BASELINE.tag, repo: BASELINE.repo, commit: BASELINE.commit, absent: BASELINE.absent },
-    { tag: 'v0.3.0', repo: 'pklnx/design-system-legacy', commit: 'be097d011366eeced49fcce6752af54bf5b508ea', absent: ['theme/pklnx-tokens.json'] },
+    { tag: 'v0.3.0', repo: 'pklnx/design-system-legacy', commit: 'be097d011366eeced49fcce6752af54bf5b508ea', absent: [] },
   );
   assert.deepEqual(BASELINE.files, {
     'theme/tokens.json': { file: 'tokens-v0.3.0.json', blob: 'cb6bf6604c0d847668fbe558ae62746d9f7dc8e4' },
@@ -305,7 +276,7 @@ test('a baseline copy that differs from its pin fails the notes', () => {
     assert.throws(
       () =>
         withTarball((tarballPath) =>
-          buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run: fakeGit(null).run, baseline: { ...FIXTURE_BASELINE, dir } }),
+          buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), packagePath: PACKAGE_CURRENT, run: fakeGit(null).run, baseline: { ...FIXTURE_BASELINE, dir } }),
         ),
       /tokens-previous\.json does not match theme\/tokens\.json at v0\.3\.0 of pklnx\/design-system-legacy/,
     );
@@ -326,68 +297,10 @@ test('the baseline pin is checked on the bytes of the copy, before any decoding'
 test('without a v* tag the token diff runs against the baseline and names it', () => {
   const { run, calls } = fakeGit(null);
   const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.4.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run, baseline: FIXTURE_BASELINE }),
+    buildNotes({ tag: 'v0.4.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), packagePath: PACKAGE_CURRENT, run, baseline: FIXTURE_BASELINE }),
   );
   assert.deepEqual(calls, [['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'cafe1234']], 'no ls-tree or show without a tag');
   assert.equal(tokensSection(notes), fixtureTokensSection('v0.3.0 (pklnx/design-system-legacy)'));
-});
-
-test('theme/pklnx-tokens.json absent at the baseline: one summary line with the values per group, no lists', () => {
-  assert.ok(FIXTURE_BASELINE.absent.includes('theme/pklnx-tokens.json'));
-  const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
-  );
-  const foundation = foundationSection(notes);
-  assert.equal(
-    foundation,
-    [
-      '## Foundation tokens',
-      '',
-      '`theme/pklnx-tokens.json` is new since v0.3.0 (pklnx/design-system-legacy): 12 values in light (2), dark (2), shared (2), type (5), breakpoints (1).',
-      '',
-    ].join('\n'),
-  );
-  assert.ok(!foundation.includes('### '), 'no group headings');
-});
-
-test('theme/pklnx-tokens.json missing at a v* tag: the summary names the tag', () => {
-  const { run, calls } = fakeGit('v0.4.1');
-  const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.5.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run, baseline: UNREADABLE_BASELINE }),
-  );
-  assert.match(foundationSection(notes), /^`theme\/pklnx-tokens\.json` is new since v0\.4\.1: 12 values in light \(2\),/m);
-  assert.ok(!calls.some((args) => args[0] === 'show' && args[1].endsWith(':theme/pklnx-tokens.json')), 'no git show for the missing file');
-});
-
-test('Foundation tokens: added, removed and changed values at their leaf paths, unchanged groups left out', () => {
-  const { run } = fakeGit('v0.4.1', { 'theme/tokens.json': previousTokensText, 'package.json': previousPackageText, 'theme/pklnx-tokens.json': previousFoundationText });
-  const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.5.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run, baseline: UNREADABLE_BASELINE }),
-  );
-  assert.equal(foundationSection(notes), fixtureFoundationSection('v0.4.1'));
-  // A shallow diff of the top-level values of `type` would report one change of `styles`.
-  assert.ok(!/`styles`/.test(notes));
-});
-
-test('Foundation tokens: identical files give "No changes."', () => {
-  const { run } = fakeGit('v0.4.1', { 'theme/tokens.json': previousTokensText, 'package.json': previousPackageText, 'theme/pklnx-tokens.json': readFileSync(FOUNDATION_CURRENT, 'utf8') });
-  const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.5.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run, baseline: UNREADABLE_BASELINE }),
-  );
-  assert.equal(
-    foundationSection(notes),
-    ['## Foundation tokens', '', 'Changes to `theme/pklnx-tokens.json` since v0.4.1:', '', 'No changes.', ''].join('\n'),
-  );
-});
-
-test('a missing current theme/pklnx-tokens.json fails the notes', () => {
-  assert.throws(
-    () =>
-      withTarball((tarballPath) =>
-        buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: fixture('nosuch.json'), run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
-      ),
-    (err) => err.code === 'ENOENT',
-  );
 });
 
 test('leaves flattens objects to dotted paths; arrays and scalars are leaves', () => {
@@ -429,32 +342,6 @@ test('leaves throws on a key that is empty or contains "."', () => {
   assert.throws(() => leaves({ 'a.b': 1, a: { c: 2 } }), /^Error: the key "a\.b" is empty or contains "\."$/);
   assert.throws(() => leaves({ a: { 'b.c': 1 } }), /^Error: the key "b\.c" under a is empty or contains "\."$/);
   assert.throws(() => leaves({ a: { '': 1 } }), /^Error: the key "" under a is empty or contains "\."$/);
-  assert.throws(() => diffFoundation(null, { type: { styles: { 'x.y': '1px' } } }), /the key "x\.y" under styles/);
-  // The real file has no such key.
-  const tokens = JSON.parse(readFileSync(join(ROOT, 'theme/pklnx-tokens.json'), 'utf8'));
-  assert.ok(diffFoundation(tokens, tokens).groups.length > 0);
-});
-
-test('diffFoundation diffs an added or removed group against an empty one', () => {
-  const { groups } = diffFoundation({ old: { x: '1px' }, kept: { y: 1 } }, { kept: { y: 1 }, fresh: { z: [0] } });
-  assert.deepEqual(groups, [
-    { group: 'kept', added: [], removed: [], changed: [] },
-    { group: 'fresh', added: [{ name: 'z', value: [0] }], removed: [], changed: [] },
-    { group: 'old', added: [], removed: [{ name: 'x', value: '1px' }], changed: [] },
-  ]);
-});
-
-test('diffFoundation throws on a file or a group that is not an object', () => {
-  assert.throws(() => diffFoundation(null, []), /^Error: the current theme\/pklnx-tokens\.json is not an object$/);
-  assert.throws(() => diffFoundation(null, { light: '#ffffff' }), /^Error: the group light of the current theme\/pklnx-tokens\.json is not an object$/);
-  assert.throws(() => diffFoundation({ light: ['#ffffff'] }, { light: {} }), /^Error: the group light of the previous theme\/pklnx-tokens\.json is not an object$/);
-});
-
-test('the real theme/pklnx-tokens.json: the summary counts every value of every group', () => {
-  const tokens = JSON.parse(readFileSync(join(ROOT, 'theme/pklnx-tokens.json'), 'utf8'));
-  const { counts } = diffFoundation(null, tokens);
-  assert.deepEqual(counts.map((c) => c.group), ['light', 'dark', 'shared', 'compact', 'coarse', 'reducedMotion', 'type', 'breakpoints']);
-  assert.ok(counts.every((c) => c.count > 0));
 });
 
 test('without a v* tag the baseline reads its files and absent list, and throws for any other file', () => {
@@ -462,8 +349,7 @@ test('without a v* tag the baseline reads its files and absent list, and throws 
   assert.deepEqual([previous.tag, previous.repo], ['v0.3.0', 'pklnx/design-system-legacy']);
   assert.equal(previous.read('theme/tokens.json'), previousTokensText);
   assert.equal(previous.read('package.json'), previousPackageText);
-  assert.equal(previous.read('theme/pklnx-tokens.json'), null);
-  for (const path of ['theme/other.json', 'toString', '__proto__']) {
+  for (const path of ['theme/pklnx-tokens.json', 'theme/other.json', 'toString', '__proto__']) {
     assert.throws(() => previous.read(path), new RegExp(`^Error: ${path.replace('.', '\\.')} is not in the baseline v0\\.3\\.0 of pklnx/design-system-legacy$`), path);
   }
 });
@@ -471,27 +357,24 @@ test('without a v* tag the baseline reads its files and absent list, and throws 
 test('without a v* tag and without a baseline the notes fail', () => {
   const { run } = fakeGit(null);
   assert.throws(
-    () => withTarball((tarballPath) => buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run, baseline: null })),
+    () => withTarball((tarballPath) => buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), packagePath: PACKAGE_CURRENT, run, baseline: null })),
     /no v\* tag is reachable from HEAD and there is no baseline: no previous release to compare against/,
   );
 });
 
 test('with a v* tag the baseline is never read', () => {
-  const { run, calls } = fakeGit('v0.4.1', { 'theme/tokens.json': previousTokensText, 'package.json': previousPackageText, 'theme/pklnx-tokens.json': previousFoundationText });
+  const { run, calls } = fakeGit('v0.4.1', { 'theme/tokens.json': previousTokensText, 'package.json': previousPackageText });
   const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.5.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run, baseline: UNREADABLE_BASELINE }),
+    buildNotes({ tag: 'v0.5.0', tarballPath, rev: 'cafe1234', tokensPath: fixture('tokens-current.json'), packagePath: PACKAGE_CURRENT, run, baseline: UNREADABLE_BASELINE }),
   );
   assert.deepEqual(calls, [
     ['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'cafe1234'],
     ['ls-tree', '--full-tree', 'v0.4.1', '--', 'theme/tokens.json'],
     ['show', 'v0.4.1:theme/tokens.json'],
-    ['ls-tree', '--full-tree', 'v0.4.1', '--', 'theme/pklnx-tokens.json'],
-    ['show', 'v0.4.1:theme/pklnx-tokens.json'],
     ['ls-tree', '--full-tree', 'v0.4.1', '--', 'package.json'],
     ['show', 'v0.4.1:package.json'],
   ]);
   assert.equal(tokensSection(notes), fixtureTokensSection('v0.4.1'));
-  assert.equal(foundationSection(notes), fixtureFoundationSection('v0.4.1'));
 });
 
 test('the release tag must be vX.Y.Z and newer than the previous release, compared per number', () => {
@@ -522,7 +405,7 @@ test('the release tag must be vX.Y.Z and newer than the previous release, compar
 
 test('buildNotes applies the tag guard against the baseline and against a git tag', () => {
   const build = (tag, run) =>
-    withTarball((tarballPath) => buildNotes({ tag, tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run, baseline: FIXTURE_BASELINE }));
+    withTarball((tarballPath) => buildNotes({ tag, tarballPath, tokensPath: fixture('tokens-current.json'), packagePath: PACKAGE_CURRENT, run, baseline: FIXTURE_BASELINE }));
   assert.throws(() => build('v0.3.0', fakeGit(null).run), /release tag v0\.3\.0 is not newer than the previous release v0\.3\.0$/);
   assert.throws(() => build('v0.2.9', fakeGit(null).run), /release tag v0\.2\.9 is not newer than the previous release v0\.3\.0$/);
   assert.match(build('v0.4.0', fakeGit(null).run), /since v0\.3\.0 \(pklnx\/design-system-legacy\):/);
@@ -537,7 +420,7 @@ test('the real baseline: theme/tokens.json and package.json of v0.3.0 parse', ()
   for (const key of ['light', 'dark', 'changed']) assert.equal(typeof tokens[key], 'object', key);
   const pkg = JSON.parse(read('package.json'));
   assert.deepEqual([pkg.name, pkg.version], ['@pklnx/design-system', '0.3.0']);
-  assert.equal(read('theme/pklnx-tokens.json'), null);
+  assert.throws(() => read('theme/pklnx-tokens.json'), /is not in the baseline/);
 });
 
 test('diffTokens lists added, removed and changed tokens per theme', () => {
@@ -552,7 +435,7 @@ test('diffTokens lists added, removed and changed tokens per theme', () => {
 
 test('the header names the install URL, the integrity of the tarball bytes and the verify commands', () => {
   const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
+    buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), packagePath: PACKAGE_CURRENT, run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
   );
   const lines = notes.split('\n');
   assert.ok(lines.includes('pnpm add https://github.com/pklnx/design-system/releases/download/v0.4.0/pklnx-design-system-0.4.0.tgz'));
@@ -566,8 +449,8 @@ test('the header names the install URL, the integrity of the tarball bytes and t
     '## Breaking changes',
     '## Exports',
     '## Tokens',
-    '## Foundation tokens',
   ]);
+  assert.ok(!notes.includes('Foundation'), 'no Foundation tokens section (#48)');
 });
 
 const breakingSection = (notes) => section(notes, '## Breaking changes');
@@ -576,27 +459,26 @@ const NONE_FOUND =
   'None found. The notes check removed exports, export conditions and tokens; other breaking changes are not detected.';
 
 // The notes of v0.5.0 against the tag v0.4.1, where package.json has
-// `previousExports` then and `currentExports` now; both token files are
-// unchanged unless `files` gives other previous ones.
+// `previousExports` then and `currentExports` now; theme/tokens.json is
+// unchanged unless `files` gives another previous one.
 function notesWithExports(previousExports, currentExports, files = {}) {
   return withTempDir('release-notes-exports-', (dir) => {
     const packagePath = join(dir, 'package.json');
     writeFileSync(packagePath, JSON.stringify({ exports: currentExports }));
     const { run } = fakeGit('v0.4.1', {
       'theme/tokens.json': readFileSync(fixture('tokens-current.json'), 'utf8'),
-      'theme/pklnx-tokens.json': readFileSync(FOUNDATION_CURRENT, 'utf8'),
       'package.json': JSON.stringify({ exports: previousExports }),
       ...files,
     });
     return withTarball((tarballPath) =>
-      buildNotes({ tag: 'v0.5.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath, run, baseline: UNREADABLE_BASELINE }),
+      buildNotes({ tag: 'v0.5.0', tarballPath, tokensPath: fixture('tokens-current.json'), packagePath, run, baseline: UNREADABLE_BASELINE }),
     );
   });
 }
 
 test('Breaking changes and Exports against the baseline: removed exports and conditions, added and changed ones', () => {
   const notes = withTarball((tarballPath) =>
-    buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), foundationPath: FOUNDATION_CURRENT, packagePath: PACKAGE_CURRENT, run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
+    buildNotes({ tag: 'v0.4.0', tarballPath, tokensPath: fixture('tokens-current.json'), packagePath: PACKAGE_CURRENT, run: fakeGit(null).run, baseline: FIXTURE_BASELINE }),
   );
   assert.equal(
     breakingSection(notes),
@@ -678,9 +560,9 @@ test('unchanged exports and tokens: "No changes." and no breaking change found, 
   assert.equal(exportsSection(notes), ['## Exports', '', 'Changes to `exports` in `package.json` since v0.4.1:', '', 'No changes.', ''].join('\n'));
 });
 
-test('removed tokens of both token files are breaking; changed and added ones are not', () => {
+test('removed tokens of theme/tokens.json are breaking; changed and added ones are not', () => {
   const exports = JSON.parse(readFileSync(PACKAGE_CURRENT, 'utf8')).exports;
-  const notes = notesWithExports(exports, exports, { 'theme/tokens.json': previousTokensText, 'theme/pklnx-tokens.json': previousFoundationText });
+  const notes = notesWithExports(exports, exports, { 'theme/tokens.json': previousTokensText });
   assert.equal(
     breakingSection(notes),
     [
@@ -689,14 +571,59 @@ test('removed tokens of both token files are breaking; changed and added ones ar
       'Removed since v0.4.1; each is a breaking change by README "Version policy":',
       '',
       '- token `old-token` of `theme/tokens.json`, White (light) (was `#123456`)',
-      '- value `styles.pklnx-large-title.compact.fontSize` of `theme/pklnx-tokens.json`, group `type` (was `36px`)',
       '',
     ].join('\n'),
   );
-  // The same notes list the changes and additions in their own sections.
+  // The same notes list the changes and additions in their own section.
   assert.match(tokensSection(notes), /- changed `interactive`/);
-  assert.match(foundationSection(notes), /- changed `pklnx-accent`/);
-  assert.match(foundationSection(notes), /- added `pklnx-radius-m`/);
+  assert.match(tokensSection(notes), /- added `new-token`/);
+});
+
+// #48: the 0.5.0 notes against v0.4.0. The six export entries of the foundation and of the component
+// library are gone from the real package.json; the exports diff lists each under "Breaking changes",
+// and no "Foundation tokens" section appears.
+const EXPORTS_0_4_0 = {
+  './theme/pklnx-carbon.css': './theme/pklnx-carbon.css',
+  './theme': { sass: './theme/_index.scss' },
+  './theme/tokens.json': './theme/tokens.json',
+  './theme/pklnx.css': './theme/pklnx.css',
+  './theme/pklnx-fonts.css': './theme/pklnx-fonts.css',
+  './theme/pklnx-tokens.json': './theme/pklnx-tokens.json',
+  './ui': { types: './ui/index.d.ts', default: './ui/index.js' },
+  './ui/pklnx-ui.css': './ui/pklnx-ui.css',
+  './fonts/*': './project/fonts/*',
+  './package.json': './package.json',
+};
+// In the order of the notes: sorted by entry name.
+const REMOVED_IN_0_5_0 = [
+  '- export `./theme/pklnx-fonts.css` (was `./theme/pklnx-fonts.css`)',
+  '- export `./theme/pklnx-tokens.json` (was `./theme/pklnx-tokens.json`)',
+  '- export `./theme/pklnx.css` (was `./theme/pklnx.css`)',
+  '- export `./ui [default]` (was `./ui/index.js`)',
+  '- export `./ui [types]` (was `./ui/index.d.ts`)',
+  '- export `./ui/pklnx-ui.css` (was `./ui/pklnx-ui.css`)',
+];
+
+test('the real package.json against the exports of 0.4.0: the six removed foundation and ./ui entries are breaking, no Foundation section', () => {
+  const real = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).exports;
+  const tokens = readFileSync(join(ROOT, 'theme/tokens.json'), 'utf8');
+  const { run } = fakeGit('v0.4.0', { 'theme/tokens.json': tokens, 'package.json': JSON.stringify({ exports: EXPORTS_0_4_0 }) });
+  const notes = withTarball((tarballPath) => buildNotes({ tag: 'v0.5.0', tarballPath, run, baseline: UNREADABLE_BASELINE }));
+  assert.equal(
+    breakingSection(notes),
+    ['## Breaking changes', '', 'Removed since v0.4.0; each is a breaking change by README "Version policy":', '', ...REMOVED_IN_0_5_0, ''].join('\n'),
+  );
+  for (const line of REMOVED_IN_0_5_0) assert.ok(exportsSection(notes).includes(line.replace(/^- export (`[^`]+`) \(was/, '- removed $1 (was')), line);
+  assert.ok(!notes.includes('Foundation'), 'no Foundation tokens section');
+  // The VitePress theme is back (#48): an added export, not a breaking change.
+  assert.match(exportsSection(notes), /^- added `\.\/theme\/vitepress\.css`: `\.\/theme\/vitepress\.css`$/m);
+  assert.ok(!breakingSection(notes).includes('vitepress'), 'the added export is not breaking');
+  assert.match(tokensSection(notes), /### White \(light\)\n\nNo changes\./, 'theme/tokens.json is unchanged');
+  for (const kept of ['./theme/pklnx-carbon.css', './theme [sass]', './theme/tokens.json', './fonts/*', './package.json']) {
+    assert.ok(!breakingSection(notes).includes(`\`${kept}\``), `${kept} stays`);
+  }
+  // The check itself: with the current exports as the previous ones, nothing is breaking.
+  assert.equal(breakingSection(notesWithExports(real, real)), ['## Breaking changes', '', NONE_FOUND, ''].join('\n'));
 });
 
 test('exportEntries flattens subpaths and condition paths to their targets', () => {
@@ -730,9 +657,10 @@ test('a previous package.json with an unreadable `exports` fails the notes', () 
   assert.throws(() => notesWithExports({ '.': './index.js' }, { '.': ['./index.js'] }), /the target of \. in `exports` of the current package\.json/);
 });
 
-test('the real package.json and the baseline: 0.4.0 lists the removed ./theme/vitepress.css as breaking', () => {
-  const notes = withTarball((tarballPath) => buildNotes({ tag: 'v0.4.0', tarballPath, run: fakeGit(null).run }));
-  const breaking = breakingSection(notes);
-  assert.match(breaking, /^- export `\.\/theme\/vitepress\.css` \(was `\.\/theme\/vitepress\.css`\)$/m);
-  assert.match(exportsSection(notes), /^Changes to `exports` in `package\.json` since v0\.3\.0 \(pklnx\/design-system-legacy\):$/m);
+// v0.3.0 had ./theme/vitepress.css; 0.4.0 removed it and #48 brings it back with the same target,
+// so against the baseline the exports of the real package.json are unchanged.
+test('the real package.json and the baseline: the exports equal those of v0.3.0, ./theme/vitepress.css included', () => {
+  const notes = withTarball((tarballPath) => buildNotes({ tag: 'v0.5.0', tarballPath, run: fakeGit(null).run }));
+  assert.equal(breakingSection(notes), ['## Breaking changes', '', NONE_FOUND, ''].join('\n'));
+  assert.match(exportsSection(notes), /^Changes to `exports` in `package\.json` since v0\.3\.0 \(pklnx\/design-system-legacy\):\n\nNo changes\.$/m);
 });

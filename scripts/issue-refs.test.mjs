@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 // This repository's issues and pull requests that files cite. Citing another one means adding it here.
-export const CITED = [4, 5, 14, 17, 19];
+export const CITED = [4, 17, 19, 48];
 
 const REF = /(?<![\w&#/])#([1-9]\d{0,3})(?![\w-])/g;
 const URL = /github\.com\/pklnx\/design-system\/(?:issues|pull)\/(\d+)/g;
@@ -89,7 +89,7 @@ const scan = () => {
 };
 
 test('every tracked file cites only the issues in CITED; older ones as pklnx/design-system-legacy#N', () => {
-  assert.ok(files.length > 200 && files.includes('README.md') && files.includes('ui/pklnx-ui.css'), `${files.length} tracked files`);
+  assert.ok(files.length > 150 && files.includes('README.md') && files.includes('theme/pklnx-carbon.css'), `${files.length} tracked files`);
   const { offending } = scan();
   assert.deepEqual(offending, [], 'a legacy issue is cited as pklnx/design-system-legacy#N; an issue of this repository needs its number in CITED (scripts/issue-refs.test.mjs)');
 });

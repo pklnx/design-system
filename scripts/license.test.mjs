@@ -68,7 +68,7 @@ test('BRAND-ASSETS.md lists the SVG and PNG files under Logos, Patterns and Soci
 test('no tracked file names the removed product, in its path or its content', () => {
   const name = new RegExp(['mail', 'archive'].join('[- ]'), 'i');
   const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
-  assert.ok(files.length > 200 && files.includes('package-lock.json') && files.includes('docs/development/process.md'), `${files.length} tracked files`);
+  assert.ok(files.length > 150 && files.includes('package-lock.json') && files.includes('docs/development/process.md'), `${files.length} tracked files`);
   const hits = [];
   for (const f of files) {
     if (name.test(f)) { hits.push(`${f} (path)`); continue; }

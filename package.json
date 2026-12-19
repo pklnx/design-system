@@ -17,10 +17,7 @@
     "theme/pklnx-carbon.css",
     "theme/_index.scss",
     "theme/tokens.json",
-    "theme/pklnx.css",
-    "theme/pklnx-fonts.css",
-    "theme/pklnx-tokens.json",
-    "ui",
+    "theme/vitepress.css",
     "project/fonts",
     "THIRD_PARTY_NOTICES.md",
     "NOTICE"
@@ -31,14 +28,7 @@
       "sass": "./theme/_index.scss"
     },
     "./theme/tokens.json": "./theme/tokens.json",
-    "./theme/pklnx.css": "./theme/pklnx.css",
-    "./theme/pklnx-fonts.css": "./theme/pklnx-fonts.css",
-    "./theme/pklnx-tokens.json": "./theme/pklnx-tokens.json",
-    "./ui": {
-      "types": "./ui/index.d.ts",
-      "default": "./ui/index.js"
-    },
-    "./ui/pklnx-ui.css": "./ui/pklnx-ui.css",
+    "./theme/vitepress.css": "./theme/vitepress.css",
     "./fonts/*": "./project/fonts/*",
     "./package.json": "./package.json"
   },
@@ -58,49 +48,31 @@
     "site": "node scripts/build_site.mjs",
     "test": "node --test \"scripts/*.test.mjs\""
   },
-  "dependencies": {
-    "@internationalized/date": "3.12.4",
-    "react-aria-components": "1.22.1"
-  },
   "peerDependencies": {
-    "@carbon/styles": "^1.118.0",
-    "react": "^18.3.0 || ^19.0.0",
-    "react-dom": "^18.3.0 || ^19.0.0"
+    "@carbon/styles": "^1.118.0"
   },
   "peerDependenciesMeta": {
     "@carbon/styles": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    },
-    "react-dom": {
       "optional": true
     }
   },
   "devDependencies": {
     "@carbon/colors": "^11.62.0",
+    "@carbon/icons": "11.94.0",
     "@carbon/icons-react": "^11.92.0",
     "@carbon/layout": "^11.63.0",
     "@carbon/react": "^1.120.0",
     "@carbon/styles": "^1.118.0",
     "@carbon/themes": "^11.84.0",
     "@carbon/type": "^11.70.0",
-    "@fontsource-variable/inter": "5.3.0",
     "@ibm/plex-mono": "^2.5.0",
     "@ibm/plex-sans": "^1.1.0",
     "@resvg/resvg-js": "2.6.2",
-    "@testing-library/dom": "10.4.2",
-    "@testing-library/react": "16.3.3",
-    "@testing-library/user-event": "14.6.12",
-    "@types/react": "19.3.0",
     "esbuild": "^0.28.2",
-    "jsdom": "31.0.1",
-    "lucide-react": "1.73.0",
+    "lightningcss": "1.33.0",
     "marked": "^18.2.0",
     "react": "18.x",
     "react-dom": "18.x",
-    "sass": "^1.108.2",
-    "typescript": "7.0.2"
+    "sass": "^1.108.2"
   }
 }

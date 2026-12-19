@@ -37,20 +37,19 @@ test('Layout names project/components/ and the files directly in it', () => {
   }
 });
 
-// Issue 15: the project/components/ row names every preview of the library, and only those: the previews whose
-// body is the foundation ground (`<body class="pklnx">`).
-test('Layout: the project/components/ row lists exactly the previews of the library', () => {
+// #48: the project/components/ row names every component folder, and only those (the row of the
+// library previews of #4 is gone with the library).
+test('Layout: the project/components/ row lists exactly the component folders', () => {
   const row = layout.split('\n').find((l) => l.startsWith('| `project/components/` |'));
-  const listed = /The previews of the library \(([^)]*)\)/.exec(row)?.[1];
-  assert.ok(listed, 'the row names the previews of the library in parentheses');
+  const listed = /The component folders \(([^)]*)\)/.exec(row)?.[1];
+  assert.ok(listed, 'the row names the component folders in parentheses');
   const named = [...listed.matchAll(/`([A-Za-z]+)`/g)].map((m) => m[1]).sort();
   const dir = path.join(ROOT, 'project/components');
-  const library = readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .filter((e) => existsSync(path.join(dir, e.name, 'preview.html')) && /<body class="pklnx">/.test(readFileSync(path.join(dir, e.name, 'preview.html'), 'utf8')))
-    .map((e) => e.name).sort();
-  assert.ok(library.length >= 14, `the previews of the library are found (${library.length})`);
-  assert.deepEqual(named, library);
+  const folders = readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  assert.ok(folders.length >= 10, `the component folders are found (${folders.length})`);
+  for (const f of folders) assert.ok(existsSync(path.join(dir, f, 'preview.html')), `${f} has a preview`);
+  assert.deepEqual(named, folders);
+  assert.doesNotMatch(row, /<body class="pklnx">|I18nProvider/, 'no library previews');
 });
 
 test('Requirements: Node from .node-version, Python 3.13 as in CI, Chromium through CHROME for the previews only', () => {
@@ -71,13 +70,24 @@ test('README: the Sass export is reached through the sass condition, and the ver
   assert.match(section(readme, 'Package').replace(/^### /gm, '\n## '), /Removing an export condition counts as removing an export/);
 });
 
-// pklnx/design-system-legacy#136 (pklnx/design-system-legacy#134, part 2): the VitePress theme is removed; the version policy names the
-// removed export, and the README no longer documents it.
-test('README: the version policy names the removed export ./theme/vitepress.css', () => {
+// pklnx/design-system-legacy#136 removed the VitePress theme in 0.4.0; #48 brings it back in 0.5.0
+// with the removal of the foundation and the library. The version policy names both, and Package
+// documents the export and its use.
+test('README: the version policy names the 0.4.0 removal and the 0.5.0 changes, and Package documents ./theme/vitepress.css', async () => {
   const pkgSection = section(readme, 'Package').replace(/^### /gm, '\n## ');
-  assert.match(section(pkgSection, 'Version policy'), /In 0\.4\.0 the export `\.\/theme\/vitepress\.css` was removed \(pklnx\/design-system-legacy#134\)/);
-  assert.doesNotMatch(readme, /^#+ VitePress$/m, 'no VitePress section');
-  assert.equal(readme.match(/vitepress/gi).length, 1, 'VitePress is named only in the version policy');
+  const policy = section(pkgSection, 'Version policy');
+  assert.match(policy, /In 0\.4\.0 the export `\.\/theme\/vitepress\.css` was removed \(pklnx\/design-system-legacy#134\)/);
+  assert.match(policy, /In 0\.5\.0 the exports `\.\/theme\/pklnx\.css`, `\.\/theme\/pklnx-fonts\.css`, `\.\/theme\/pklnx-tokens\.json`, `\.\/ui` and `\.\/ui\/pklnx-ui\.css` were removed/);
+  assert.match(policy, /The export `\.\/theme\/vitepress\.css` \(removed in 0\.4\.0, pklnx\/design-system-legacy#134\) is back/);
+  const use = section(pkgSection, 'Use');
+  assert.match(use, /import DefaultTheme from 'vitepress\/theme-without-fonts';[^\n]*\nimport '@pklnx\/design-system\/theme\/vitepress\.css';/, 'the import order');
+  const { VITEPRESS_VERSION } = await import('./vitepress-map.mjs');
+  assert.ok(use.includes(`VitePress \`${VITEPRESS_VERSION}\``), `Use names VitePress ${VITEPRESS_VERSION}`);
+  assert.match(pkgSection, /^\| `@pklnx\/design-system\/theme\/vitepress\.css` \|/m, 'the export table row');
+  for (const gone of ['## Foundation', '## Component library']) assert.ok(!readme.includes(`\n${gone}\n`), `README still has ${gone}`);
+  for (const gone of ['theme/pklnx.css', 'theme/pklnx-fonts.css', 'theme/pklnx-tokens.json', 'ui', 'ui/pklnx-ui.css']) {
+    assert.ok(!pkgSection.includes(`| \`@pklnx/design-system/${gone}\` |`), `export table still lists ${gone}`);
+  }
 });
 
 // pklnx/design-system-legacy#135: the licence as in keepia/archive's README, and a Package section that no longer

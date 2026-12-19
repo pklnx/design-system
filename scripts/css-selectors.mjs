@@ -1,10 +1,11 @@
-// Small CSS helpers for the CSS tests:
+// Small CSS helpers for the VitePress theme (theme/vitepress.css):
 //   parseCss()        style rules with their at-rule context (@media, @layer), flat or nested
 //   specificity()     selector specificity, including Vue's :deep() and the scoped attribute
 //   subjectCompound() the last compound selector of a selector (the element it styles)
 //   matchesCompound() whether a compound selector matches a described element
-// They cover the selectors the tests meet, not all of CSS. Used by the tests
-// (foundation, ui-csp, ui-csp-ios, ui-states).
+// They cover the selectors of VitePress's default theme and of theme/vitepress.css,
+// not all of CSS. Used by scripts/capture-vitepress-fixture.mjs and
+// scripts/vitepress-theme.test.mjs.
 
 // Splits `text` at top-level occurrences of `sep`, outside (), [] and quotes.
 export function splitTopLevel(text, sep) {

@@ -1,5 +1,4 @@
-// Usage notes for the design system page. The foundation of #4 first, then Carbon's exact names,
-// then prefixes.
+// Usage notes for the design system page: Carbon's exact names first, then prefixes.
 // Every note says where a token is used and, for text, on which grounds it reads.
 
 export const exact = {
@@ -101,107 +100,7 @@ export const prefix = [
   ['content-switcher-', 'Content switcher (segmented control).'],
 ];
 
-// The foundation of #4 (theme/foundation.json, scripts/foundation.mjs): one note per token, by its
-// full name. Values are not repeated here; the build writes them next to the note.
-export const foundation = {
-  'pklnx-ground': 'Page background: lavender on light, near-black on dark.',
-  'pklnx-surface': 'Cards, sidebar groups, the list column, dialogs and sheets on `pklnx-ground`.',
-  'pklnx-surface-raised': 'Menus, popovers and toasts, always with `pklnx-shadow-popover`.',
-  'pklnx-fill': 'Search field, segmented track, secondary button, file chip, progress track, skeleton.',
-  'pklnx-fill-hover': 'Hover and pressed ground of the secondary button and of unselected segments. Darker than `pklnx-fill` on dark, so the accent label keeps 4.5:1.',
-  'pklnx-fill-raised': 'The selected segment of a segmented control (with weight 600 and `pklnx-shadow-control`).',
-  'pklnx-highlight': 'Translucent hover of rows, menu items, plain and danger buttons; the keyboard highlight of menu, list box and calendar items. Laid over the ground below it.',
-  'pklnx-header': 'Translucent top bar, with `pklnx-blur-header`; falls back to `pklnx-surface` without backdrop-filter.',
-  'pklnx-separator': 'Hairlines between rows and at the header edge. Decorative.',
-  'pklnx-field': 'Ground of text fields.',
-  'pklnx-control-border': 'Boundary of text, search and select fields, checkbox and radio; the off track of a switch. At least 3:1 on every ground it sits on.',
-  'pklnx-text': 'Text and headings on every foundation ground.',
-  'pklnx-text-secondary': 'Helper text, counts, dates, section headers, placeholders, chevrons. 4.5:1 on its grounds, also in a selected message row.',
-  'pklnx-accent': 'Everything tappable: links, checked fills, switch on track, tab indicator, progress, labels of plain and secondary buttons. Light indigo; dark the accent role lifted from periwinkle to reach 4.5:1 on fills.',
-  'pklnx-accent-hover': 'Hover of the primary button.',
-  'pklnx-accent-pressed': 'Pressed primary button; pressed label of secondary and plain buttons.',
-  'pklnx-on-accent': 'Label on accent and danger fills, checkbox and radio marks, switch thumb, avatar initials.',
-  'pklnx-accent-subtle': 'Translucent accent: the selected message row and the selected table row.',
-  'pklnx-selected': 'Selected row in lists, sidebar and tree: lilac on light, indigo on dark.',
-  'pklnx-on-selected': 'Text, counts, icons, chevrons and the focus ring in a `pklnx-selected` row.',
-  'pklnx-focus': 'Focus ring, the accent: outside controls with `pklnx-focus-offset`, inset on rows; `pklnx-on-selected` on selected rows.',
-  'pklnx-tag': 'Text of tags, on `pklnx-tag-fill`.',
-  'pklnx-tag-fill': 'Ground of tags; opaque on dark, so a tag reads on any row.',
-  'pklnx-danger': 'Errors, destructive actions, the filled danger button, the invalid field boundary. Always with icon and word.',
-  'pklnx-success': 'Success status text and icons. Always with icon and word.',
-  'pklnx-warning': 'Warning status text and icons. Always with icon and word.',
-  'pklnx-scrim': 'Dimming behind dialogs and sheets. Decorative.',
-  'pklnx-star': 'The dot of the wordmark (`logo` in theme/brand.json). Brand only, never a control.',
-  'pklnx-shadow-card': 'Cards on `pklnx-ground`; none on dark, where the surface step carries the depth.',
-  'pklnx-shadow-control': 'The selected segment and the switch thumb.',
-  'pklnx-shadow-popover': 'Menus, popovers and toasts on `pklnx-surface-raised`, with a hairline ring.',
-  'pklnx-shadow-dialog': 'Dialogs and sheets.',
-  'pklnx-radius-s': 'Segments and small controls.',
-  'pklnx-radius-m': 'Rows, search field, segmented track.',
-  'pklnx-radius-l': 'Fields and message rows.',
-  'pklnx-radius-xl': 'Cards, menus, popovers, file chips.',
-  'pklnx-radius-2xl': 'Dialogs and the top corners of sheets.',
-  'pklnx-radius-full': 'Buttons, tags, avatars, the switch.',
-  'pklnx-blur-header': 'Backdrop blur of the translucent header (`backdrop-filter` and `-webkit-backdrop-filter`).',
-  'pklnx-space-2': 'Hairline gaps.',
-  'pklnx-space-4': 'Icon to badge, tight gaps.',
-  'pklnx-space-6': 'Popover padding, separator margin, segment padding.',
-  'pklnx-space-8': 'Vertical row padding, sidebar padding.',
-  'pklnx-space-10': 'Horizontal row padding, message row padding.',
-  'pklnx-space-12': 'Gap between icon and label in rows, field padding.',
-  'pklnx-space-14': 'Field padding, reading pane top padding.',
-  'pklnx-space-16': 'Compact header padding, section header padding.',
-  'pklnx-space-20': 'Sheet padding.',
-  'pklnx-space-24': 'Dialog padding.',
-  'pklnx-space-32': 'Gap between sections.',
-  'pklnx-space-40': 'Reading pane side padding.',
-  'pklnx-space-60': 'Page side padding on desktop.',
-  'pklnx-size-control': 'Height of rows and buttons.',
-  'pklnx-size-control-l': 'Height of fields, and of every control on a coarse pointer (touch target).',
-  'pklnx-size-icon': 'Icons on their own.',
-  'pklnx-size-icon-s': 'Icons next to text.',
-  'pklnx-size-avatar': 'Avatar in the header.',
-  'pklnx-size-header': 'Height of the header; less in the compact layout.',
-  'pklnx-size-sidebar': 'Width of the navigation sidebar.',
-  'pklnx-size-list': 'Width of the list column.',
-  'pklnx-size-dialog': 'Width of a dialog.',
-  'pklnx-focus-width': 'Width of the focus ring.',
-  'pklnx-focus-offset': 'Gap between a control and its focus ring.',
-  'pklnx-opacity-disabled': 'Disabled controls (WCAG exempts them from contrast).',
-  'pklnx-large-title': 'Page title. Smaller in the compact layout.',
-  'pklnx-title-1': 'Large title on mobile.',
-  'pklnx-title-2': 'Message subject in the reading pane.',
-  'pklnx-title-3': 'Column title.',
-  'pklnx-headline': 'Dialog and sheet title.',
-  'pklnx-body-large': 'Lead text.',
-  'pklnx-body': 'Text; line height 1.6 for long reading (`--pklnx-body-line-height-reading`).',
-  'pklnx-row': 'Sidebar and list rows; weight 600 when selected; larger on a coarse pointer.',
-  'pklnx-control': 'Fields, buttons, menu items; labels in weight 600.',
-  'pklnx-footnote': 'Helper text, segmented control, message preview; section headers in weight 700.',
-  'pklnx-caption': 'Counts and dates, with tabular figures.',
-  'pklnx-wordmark': 'The wordmark in the header (IBM Plex Mono). Smaller in the compact layout.',
-  'pklnx-code': 'Code and host names (IBM Plex Mono).',
-};
-
-// German sample text of the foundation type styles for the design system page.
-export const samples = {
-  'pklnx-large-title': 'Speicher',
-  'pklnx-title-1': 'Posteingang',
-  'pklnx-title-2': 'Rechnung 2026-014 ist bezahlt',
-  'pklnx-title-3': 'Posteingang',
-  'pklnx-headline': 'Konto hinzufügen',
-  'pklnx-body-large': 'Alle Nachrichten an einem Ort, auf jedem Gerät.',
-  'pklnx-body': 'Die Sicherung läuft jede Nacht und wird 30 Tage aufbewahrt.',
-  'pklnx-row': 'Gesendet',
-  'pklnx-control': 'Anfrage senden',
-  'pklnx-footnote': 'Zuletzt synchronisiert vor 2 Minuten',
-  'pklnx-caption': '24.11.2026 · 1 280',
-  'pklnx-wordmark': 'pklnx.space',
-  'pklnx-code': 'hermes.pklnx.space',
-};
-
 export function noteFor(name) {
-  if (foundation[name]) return foundation[name];
   if (exact[name]) return exact[name];
   for (const [p, n] of prefix) if (name.startsWith(p)) return n;
   return 'Carbon token, same meaning as in Carbon.';
