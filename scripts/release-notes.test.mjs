@@ -615,6 +615,9 @@ test('the real package.json against the exports of 0.4.0: the six removed founda
   );
   for (const line of REMOVED_IN_0_5_0) assert.ok(exportsSection(notes).includes(line.replace(/^- export (`[^`]+`) \(was/, '- removed $1 (was')), line);
   assert.ok(!notes.includes('Foundation'), 'no Foundation tokens section');
+  // The VitePress theme is back (#48): an added export, not a breaking change.
+  assert.match(exportsSection(notes), /^- added `\.\/theme\/vitepress\.css`: `\.\/theme\/vitepress\.css`$/m);
+  assert.ok(!breakingSection(notes).includes('vitepress'), 'the added export is not breaking');
   assert.match(tokensSection(notes), /### White \(light\)\n\nNo changes\./, 'theme/tokens.json is unchanged');
   for (const kept of ['./theme/pklnx-carbon.css', './theme [sass]', './theme/tokens.json', './fonts/*', './package.json']) {
     assert.ok(!breakingSection(notes).includes(`\`${kept}\``), `${kept} stays`);
@@ -654,9 +657,10 @@ test('a previous package.json with an unreadable `exports` fails the notes', () 
   assert.throws(() => notesWithExports({ '.': './index.js' }, { '.': ['./index.js'] }), /the target of \. in `exports` of the current package\.json/);
 });
 
-test('the real package.json and the baseline: 0.4.0 lists the removed ./theme/vitepress.css as breaking', () => {
-  const notes = withTarball((tarballPath) => buildNotes({ tag: 'v0.4.0', tarballPath, run: fakeGit(null).run }));
-  const breaking = breakingSection(notes);
-  assert.match(breaking, /^- export `\.\/theme\/vitepress\.css` \(was `\.\/theme\/vitepress\.css`\)$/m);
-  assert.match(exportsSection(notes), /^Changes to `exports` in `package\.json` since v0\.3\.0 \(pklnx\/design-system-legacy\):$/m);
+// v0.3.0 had ./theme/vitepress.css; 0.4.0 removed it and #48 brings it back with the same target,
+// so against the baseline the exports of the real package.json are unchanged.
+test('the real package.json and the baseline: the exports equal those of v0.3.0, ./theme/vitepress.css included', () => {
+  const notes = withTarball((tarballPath) => buildNotes({ tag: 'v0.5.0', tarballPath, run: fakeGit(null).run }));
+  assert.equal(breakingSection(notes), ['## Breaking changes', '', NONE_FOUND, ''].join('\n'));
+  assert.match(exportsSection(notes), /^Changes to `exports` in `package\.json` since v0\.3\.0 \(pklnx\/design-system-legacy\):\n\nNo changes\.$/m);
 });

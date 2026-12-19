@@ -278,8 +278,10 @@ write(P('project/components/bundle.js'), header + js);
 
 
 // ---------------------------------------------------------------- third-party notices
-// Every package that ends up in bundle.js, bundle.css, tokens or icon files, with its license text.
-const shipped = new Set(['@carbon/styles', '@carbon/themes', '@carbon/colors', '@carbon/type', '@carbon/layout', '@carbon/icons-react']);
+// Every package that ends up in bundle.js, bundle.css, tokens, theme/vitepress.css or icon files,
+// with its license text. @carbon/icons: the custom-block icons of theme/vitepress.css
+// (scripts/build_vitepress.mjs).
+const shipped = new Set(['@carbon/styles', '@carbon/themes', '@carbon/colors', '@carbon/type', '@carbon/layout', '@carbon/icons-react', '@carbon/icons']);
 for (const f of Object.keys(built.metafile.inputs)) {
   const m = /node_modules\/((@[^/]+\/)?[^/]+)/.exec(f);
   if (m && !/^react(-dom)?$/.test(m[1])) shipped.add(m[1]);
@@ -292,12 +294,12 @@ let notices = `# Third-party notices\n\nThe pklnx design system ships code, styl
 notices += `| Package | Version | License | Used in |\n| --- | --- | --- | --- |\n`;
 const rows = [...shipped].sort().map((n) => { const j = require(P('node_modules', n, 'package.json')); return { n, v: j.version, l: j.license, dir: P('node_modules', n) }; });
 const usedIn = (n) => n === '@carbon/styles' ? 'bundle.css' : /^@carbon\/(themes|colors|type|layout)$/.test(n) ? 'tokens, theme' + (n === '@carbon/layout' ? ', bundle.js' : '') : n === '@carbon/icons-react' ? 'bundle.js, assets/Icons'
-  : 'bundle.js';
+  : n === '@carbon/icons' ? 'theme/vitepress.css (icon shapes)' : 'bundle.js';
 for (const r of rows) notices += `| ${r.n} | ${r.v} | ${r.l} | ${usedIn(r.n)} |\n`;
 notices += `| IBM Plex Sans, IBM Plex Mono (@ibm/plex-sans, @ibm/plex-mono) | ${require(P('node_modules/@ibm/plex-sans/package.json')).version}, ${require(P('node_modules/@ibm/plex-mono/package.json')).version} | OFL-1.1 | project/fonts, logo outlines |\n`;
 notices += '\n';
 const noticeFiles = rows.map((r) => { const f = fs.readdirSync(r.dir).find((n) => /^notice(\.md|\.txt)?$/i.test(n)); return f ? { r, text: fs.readFileSync(path.join(r.dir, f), 'utf8').trim() } : null; }).filter(Boolean);
-notices += `Carbon packages are used unmodified; the pklnx theme overrides Carbon tokens through CSS custom properties and does not change Carbon source files. NOTICE files of the packages are reproduced below${noticeFiles.length ? '' : ' (none present)'}.\n\n`;
+notices += `Carbon packages are used unmodified; the pklnx theme overrides Carbon tokens through CSS custom properties and does not change Carbon source files. theme/vitepress.css embeds four Carbon icons as data: SVGs, with their path data unchanged (whitespace as single spaces) and filled in Carbon's support colours, each with its Apache-2.0 notice. NOTICE files of the packages are reproduced below${noticeFiles.length ? '' : ' (none present)'}.\n\n`;
 for (const { r, text } of noticeFiles) notices += `## NOTICE: ${r.n} ${r.v}\n\n\`\`\`\n${text}\n\`\`\`\n\n`;
 const seen = new Map();
 for (const r of rows) {

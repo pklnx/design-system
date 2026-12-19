@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.4.0",
     "name": "@pklnx/design-system",
     "version": "0.4.0",
-    "size": 409463,
-    "unpackedSize": 527562,
-    "shasum": "69724fe908a0d3b37693088d929b060f392adb5f",
-    "integrity": "sha512-0MhC/vo03qGT8mUtnZh3iNgVNSE38nL38UB2GS1HYClfXbp4xbLzMypO6qLismVVVyAKfrkcDEWE4IpmKA4nvA==",
+    "size": 413676,
+    "unpackedSize": 555947,
+    "shasum": "3c1177e13111219c571c4bd90e6dc1a295d8f6aa",
+    "integrity": "sha512-v8YDx+GKy43uxhqyZ6kNaknHsQxX6NtUODaiwYJpPXrcRYacVXxcKs2+ORF37oP8eJedhjGQnbrex425pTWXKw==",
     "filename": "pklnx-design-system-0.4.0.tgz",
     "files": [
       {
@@ -26,12 +26,12 @@
       },
       {
         "path": "THIRD_PARTY_NOTICES.md",
-        "size": 43482,
+        "size": 43783,
         "mode": 420
       },
       {
         "path": "package.json",
-        "size": 1912,
+        "size": 2055,
         "mode": 420
       },
       {
@@ -83,9 +83,14 @@
         "path": "theme/tokens.json",
         "size": 24086,
         "mode": 420
+      },
+      {
+        "path": "theme/vitepress.css",
+        "size": 27941,
+        "mode": 420
       }
     ],
-    "entryCount": 15,
+    "entryCount": 16,
     "bundled": []
   }
 ]

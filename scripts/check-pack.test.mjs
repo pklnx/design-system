@@ -26,9 +26,9 @@ const pkg = {
 
 const packText = (paths) => JSON.stringify([{ name: '@pklnx/design-system', files: paths.map((path) => ({ path, size: 1, mode: 420 })) }]);
 
-test('the captured npm pack sample parses to the 15 expected files', () => {
+test('the captured npm pack sample parses to the 16 expected files', () => {
   const files = parsePackOutput(sample);
-  assert.equal(files.length, 15);
+  assert.equal(files.length, 16);
   assert.deepEqual([...files].sort(), [...EXPECTED_FILES].sort());
   assert.deepEqual(checkPack(sample, pkg), []);
 });
@@ -112,13 +112,13 @@ test('exports["./theme"] has the sass condition and nothing else', () => {
   assert.deepEqual(repoPkg.exports['./theme'], { sass: './theme/_index.scss' });
 });
 
-// pklnx/design-system-legacy#136 (pklnx/design-system-legacy#134, part 2): the VitePress theme is gone, with its export (a removed export,
-// README "Version policy"); a pack that still carries it fails.
-test('theme/vitepress.css is neither exported, listed in files nor expected; a pack with it fails', () => {
-  assert.equal(Object.hasOwn(repoPkg.exports, './theme/vitepress.css'), false, 'no ./theme/vitepress.css export');
-  assert.equal(repoPkg.files.includes('theme/vitepress.css'), false, 'not in files');
-  assert.equal(EXPECTED_FILES.includes('theme/vitepress.css'), false, 'not expected');
-  assert.deepEqual(checkPack(packText([...EXPECTED_FILES, 'theme/vitepress.css']), pkg), ['unexpected file in the tarball: theme/vitepress.css']);
+// #48: the VitePress theme is back (it was removed in 0.4.0, pklnx/design-system-legacy#136), with
+// its export and its file in the tarball; a pack without it fails.
+test('theme/vitepress.css is exported, listed in files and expected; a pack without it fails', () => {
+  assert.equal(repoPkg.exports['./theme/vitepress.css'], './theme/vitepress.css', 'the ./theme/vitepress.css export');
+  assert.ok(repoPkg.files.includes('theme/vitepress.css'), 'in files');
+  assert.ok(EXPECTED_FILES.includes('theme/vitepress.css'), 'expected');
+  assert.deepEqual(checkPack(packText(EXPECTED_FILES.filter((f) => f !== 'theme/vitepress.css')), pkg), ['missing from the tarball: theme/vitepress.css']);
 });
 
 test('every export without a wildcard points at a file of the expected tarball', () => {

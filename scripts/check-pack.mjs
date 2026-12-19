@@ -26,6 +26,7 @@ export const EXPECTED_FILES = [
   'theme/_index.scss',
   'theme/pklnx-carbon.css',
   'theme/tokens.json',
+  'theme/vitepress.css',
 ];
 
 // The package has no dependencies (#48): it ships CSS, SCSS, JSON and fonts only, so a consumer

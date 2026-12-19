@@ -17,6 +17,7 @@
     "theme/pklnx-carbon.css",
     "theme/_index.scss",
     "theme/tokens.json",
+    "theme/vitepress.css",
     "project/fonts",
     "THIRD_PARTY_NOTICES.md",
     "NOTICE"
@@ -27,6 +28,7 @@
       "sass": "./theme/_index.scss"
     },
     "./theme/tokens.json": "./theme/tokens.json",
+    "./theme/vitepress.css": "./theme/vitepress.css",
     "./fonts/*": "./project/fonts/*",
     "./package.json": "./package.json"
   },
@@ -56,6 +58,7 @@
   },
   "devDependencies": {
     "@carbon/colors": "^11.62.0",
+    "@carbon/icons": "11.94.0",
     "@carbon/icons-react": "^11.92.0",
     "@carbon/layout": "^11.63.0",
     "@carbon/react": "^1.120.0",
@@ -66,6 +69,7 @@
     "@ibm/plex-sans": "^1.1.0",
     "@resvg/resvg-js": "2.6.2",
     "esbuild": "^0.28.2",
+    "lightningcss": "1.33.0",
     "marked": "^18.2.0",
     "react": "18.x",
     "react-dom": "18.x",
