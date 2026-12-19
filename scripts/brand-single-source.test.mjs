@@ -185,14 +185,14 @@ test('Icons: no star.svg; every icon is a Carbon icon in the light ink', () => {
 
 // ---------------------------------------------------------------- 9. the components
 
-test('the component bundle renders Logo (wordmark, mark, lockup) from theme/logo-geometry.json; neither icon component has a star', () => {
+test('the component bundle renders Logo (wordmark, mark, lockup) from theme/logo-geometry.json; the icon component has no star', () => {
   // Run the bundle as the browser does (window.React, window.ReactDOM) and render with react-dom/server.
   const React = require('react');
   const { renderToStaticMarkup } = require('react-dom/server');
   const context = { console, React, ReactDOM: require('react-dom') };
   context.window = context;
   vm.runInNewContext(read('project/components/bundle.js'), context);
-  const { CarbonIcon, Icon, Logo } = context.Pklnx;
+  const { Icon, Logo } = context.Pklnx;
   const render = (C, props) => renderToStaticMarkup(React.createElement(C, props));
   const styled = (svg) => [...svg.matchAll(/<path ([^>]*?)\/?>/g)].map((m) => ({
     paint: /style="fill:([^"]*)"/.exec(m[1])?.[1] ?? /fill="([^"]*)"/.exec(m[1])?.[1], d: /\sd="([^"]*)"/.exec(` ${m[1]}`)?.[1],
@@ -211,8 +211,8 @@ test('the component bundle renders Logo (wordmark, mark, lockup) from theme/logo
       if (variant === 'lockup') assert.equal(attr(svg, 'g', 'transform'), geo.lockup.transform, 'Logo lockup: the plates\' transform');
     }
   }
-  assert.equal(render(CarbonIcon, { name: 'star' }), '', 'CarbonIcon renders nothing for star');
-  assert.equal(render(Icon, { name: 'star' }), '', 'the library Icon renders nothing for star');
+  assert.equal(render(Icon, { name: 'star' }), '', 'Icon (Carbon) renders nothing for star');
+  assert.match(render(Icon, { name: 'mail' }), /<svg/, 'Icon (Carbon) renders a known name');
 });
 
 // ---------------------------------------------------------------- 10. no copies in the sources

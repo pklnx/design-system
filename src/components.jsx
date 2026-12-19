@@ -1,16 +1,6 @@
-// The pklnx components on claude.ai and the site (window.Pklnx): the component library of #4 (ui/, the
-// files the package ships, built from src/ui/ by scripts/build.mjs), the brand parts (Logo, Prompt), and
-// the Carbon React components with pklnx defaults. Three Carbon components gave their names to the library
-// and are CarbonButton, CarbonTextField and CarbonIcon until #5 removes them (pklnx/design-system-legacy#92, A4). Built into one
-// classic script by scripts/build.mjs. src/ui/ itself never touches window.
+// The pklnx components on claude.ai and the site (window.Pklnx): the brand parts (Logo, Prompt) and the
+// Carbon React components with pklnx defaults. Built into one classic script by scripts/build.mjs.
 import React from 'react';
-import {
-  AppearanceSwitch, Button, Card, Checkbox, Dialog, DialogTrigger, I18nProvider, Icon, Menu, MenuItem, MenuSection, MenuSeparator, MenuTrigger,
-  Popover, Radio, RadioGroup, SearchField, SegmentedControl, Select, SelectItem, Switch, TextField,
-  List, ListItem, ListSection, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader,
-  TagGroup, Tag, Notification, ToastRegion, createToastQueue, ProgressBar, Spinner, Skeleton, SkeletonShape,
-  Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, DatePicker, Tree, TreeItem,
-} from '../ui/index.js';
 import {
   Button as CButton, CodeSnippet, Tile, Link, TextInput, TextArea,
   Header, HeaderName, HeaderNavigation, HeaderMenuItem, SkipToContent,
@@ -53,14 +43,14 @@ const ICONS = {
 };
 
 /** Carbon icon by pklnx name. 16, 20, 24 or 32px. The star is no icon (pklnx/design-system-legacy#91). */
-export function CarbonIcon({ name, size = 20, label, className }) {
+export function Icon({ name, size = 20, label, className }) {
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
   const C = ICONS[name];
   return C ? <C size={size} className={cx('pk-icon', className)} {...a11y} /> : null;
 }
 
 /** Carbon Button. `kind` primary at most once per view. `icon` is a pklnx icon name. */
-export function CarbonButton({ kind, variant, icon, size = 'lg', children, ...rest }) {
+export function Button({ kind, variant, icon, size = 'lg', children, ...rest }) {
   const k = kind || ({ primary: 'primary', secondary: 'secondary', ghost: 'ghost' })[variant] || 'secondary';
   const C = icon ? ICONS[icon] : undefined;
   return <CButton kind={k} size={size} renderIcon={C} {...rest}>{children}</CButton>;
@@ -119,7 +109,7 @@ export function CodeBlock({ code = '', label, type, copyable = true, className }
 }
 
 /** Carbon text input or text area with label, helper text and error. */
-export function CarbonTextField({ id, label, hint, error, multiline = false, ...rest }) {
+export function TextField({ id, label, hint, error, multiline = false, ...rest }) {
   const C = multiline ? TextArea : TextInput;
   return <C id={id} labelText={label} helperText={hint} invalid={!!error} invalidText={error} size={multiline ? undefined : 'lg'} {...rest} />;
 }
@@ -143,4 +133,4 @@ export function SiteHeader({ links = [], homeHref = '/', logoHeight = 22, fixed 
   );
 }
 
-window.Pklnx = Object.assign(window.Pklnx || {}, { Logo, Button, Card, SegmentedControl, AppearanceSwitch, Popover, DialogTrigger, Dialog, MenuTrigger, Menu, MenuItem, MenuSection, MenuSeparator, TextField, SearchField, Select, SelectItem, Checkbox, RadioGroup, Radio, Switch, List, ListItem, ListSection, Tabs, TabList, Tab, TabPanel, NavigationSidebar, NavigationSection, NavigationLink, AccountSwitcher, Avatar, AppHeader, TagGroup, Tag, Notification, ToastRegion, createToastQueue, ProgressBar, Spinner, Skeleton, SkeletonShape, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, DatePicker, Tree, TreeItem, Icon, I18nProvider, Prompt, StatusBadge, ServiceCard, CodeBlock, SiteHeader, CarbonButton, CarbonTextField, CarbonIcon });
+window.Pklnx = Object.assign(window.Pklnx || {}, { Logo, Prompt, StatusBadge, ServiceCard, CodeBlock, SiteHeader, Button, TextField, Icon });

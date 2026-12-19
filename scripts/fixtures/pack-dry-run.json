@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.4.0",
     "name": "@pklnx/design-system",
     "version": "0.4.0",
-    "size": 588804,
-    "unpackedSize": 910172,
-    "shasum": "41e93c5ea3d5caac795e1ff36f95564f8b61ae3b",
-    "integrity": "sha512-u9uJOz3KJDLq+U17Pzfcd2whtzNbG9d96pyb1lYC/Nwo3dg28DLvJXsZTjfggpUTWWYTOZYzqca/Mfjm7r9/AQ==",
+    "size": 547220,
+    "unpackedSize": 693357,
+    "shasum": "1fb9fe3861045ebfa9ff3f1097481fccc67613b9",
+    "integrity": "sha512-bnIdTqPReMtVZLgfHI53hunNUuAsxiEMabwhcfK3D4cuJcywpSIJG4gkKs6IaDw2jrBsKnkxf1KrYrGEW1NIfw==",
     "filename": "pklnx-design-system-0.4.0.tgz",
     "files": [
       {
@@ -26,12 +26,12 @@
       },
       {
         "path": "THIRD_PARTY_NOTICES.md",
-        "size": 54447,
+        "size": 48131,
         "mode": 420
       },
       {
         "path": "package.json",
-        "size": 2854,
+        "size": 2204,
         "mode": 420
       },
       {
@@ -113,209 +113,9 @@
         "path": "theme/tokens.json",
         "size": 24086,
         "mode": 420
-      },
-      {
-        "path": "ui/AccountSwitcher.js",
-        "size": 3692,
-        "mode": 420
-      },
-      {
-        "path": "ui/AppearanceSwitch.js",
-        "size": 1233,
-        "mode": 420
-      },
-      {
-        "path": "ui/AppHeader.js",
-        "size": 1029,
-        "mode": 420
-      },
-      {
-        "path": "ui/Avatar.js",
-        "size": 1099,
-        "mode": 420
-      },
-      {
-        "path": "ui/Button.js",
-        "size": 1455,
-        "mode": 420
-      },
-      {
-        "path": "ui/Card.js",
-        "size": 582,
-        "mode": 420
-      },
-      {
-        "path": "ui/Checkbox.js",
-        "size": 1522,
-        "mode": 420
-      },
-      {
-        "path": "ui/colorScheme.js",
-        "size": 1719,
-        "mode": 420
-      },
-      {
-        "path": "ui/DatePicker.js",
-        "size": 3892,
-        "mode": 420
-      },
-      {
-        "path": "ui/Dialog.js",
-        "size": 4272,
-        "mode": 420
-      },
-      {
-        "path": "ui/icons.js",
-        "size": 23313,
-        "mode": 420
-      },
-      {
-        "path": "ui/index.d.ts",
-        "size": 47553,
-        "mode": 420
-      },
-      {
-        "path": "ui/index.js",
-        "size": 2422,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/cx.js",
-        "size": 150,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/Field.js",
-        "size": 1021,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/Status.js",
-        "size": 984,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/SvgIcon.js",
-        "size": 996,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/useAriaStyleMarker.js",
-        "size": 1018,
-        "mode": 420
-      },
-      {
-        "path": "ui/internal/useMediaQuery.js",
-        "size": 965,
-        "mode": 420
-      },
-      {
-        "path": "ui/List.js",
-        "size": 2959,
-        "mode": 420
-      },
-      {
-        "path": "ui/Menu.js",
-        "size": 3136,
-        "mode": 420
-      },
-      {
-        "path": "ui/NavigationSidebar.js",
-        "size": 4976,
-        "mode": 420
-      },
-      {
-        "path": "ui/Notification.js",
-        "size": 1840,
-        "mode": 420
-      },
-      {
-        "path": "ui/pklnx-ui.css",
-        "size": 66160,
-        "mode": 420
-      },
-      {
-        "path": "ui/Popover.js",
-        "size": 1271,
-        "mode": 420
-      },
-      {
-        "path": "ui/ProgressBar.js",
-        "size": 1505,
-        "mode": 420
-      },
-      {
-        "path": "ui/RadioGroup.js",
-        "size": 2053,
-        "mode": 420
-      },
-      {
-        "path": "ui/SearchField.js",
-        "size": 1777,
-        "mode": 420
-      },
-      {
-        "path": "ui/SegmentedControl.js",
-        "size": 2137,
-        "mode": 420
-      },
-      {
-        "path": "ui/Select.js",
-        "size": 2668,
-        "mode": 420
-      },
-      {
-        "path": "ui/Skeleton.js",
-        "size": 2171,
-        "mode": 420
-      },
-      {
-        "path": "ui/Spinner.js",
-        "size": 1490,
-        "mode": 420
-      },
-      {
-        "path": "ui/strings.js",
-        "size": 1105,
-        "mode": 420
-      },
-      {
-        "path": "ui/Switch.js",
-        "size": 1166,
-        "mode": 420
-      },
-      {
-        "path": "ui/Table.js",
-        "size": 4275,
-        "mode": 420
-      },
-      {
-        "path": "ui/Tabs.js",
-        "size": 1728,
-        "mode": 420
-      },
-      {
-        "path": "ui/Tag.js",
-        "size": 1915,
-        "mode": 420
-      },
-      {
-        "path": "ui/TextField.js",
-        "size": 1395,
-        "mode": 420
-      },
-      {
-        "path": "ui/Toast.js",
-        "size": 2823,
-        "mode": 420
-      },
-      {
-        "path": "ui/Tree.js",
-        "size": 2382,
-        "mode": 420
       }
     ],
-    "entryCount": 61,
+    "entryCount": 21,
     "bundled": []
   }
 ]

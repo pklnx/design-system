@@ -96,8 +96,7 @@ copy(P('project/assets/Logos/pklnx-favicon.svg'), path.join(OUT, 'favicon.svg'))
 
 // ---------------------------------------------------------------- components and previews
 // comps and cover were read above.
-// The groups of the component library of pklnx/design-system-legacy#92 (A4): Actions, Forms, Overlays, Navigation, Feedback, Data.
-const groupOrder = ['Brand', 'Foundations', 'Actions', 'Content', 'Forms', 'Overlays', 'Navigation', 'Feedback', 'Data', 'Stationery', 'Social'];
+const groupOrder = ['Brand', 'Foundations', 'Actions', 'Content', 'Forms', 'Navigation', 'Stationery', 'Social'];
 comps.sort((a, b) => (groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group)) || a.name.localeCompare(b.name));
 
 // A preview runs as on claude.ai: tokens.css, bundle.css, React, bundle.js preloaded, data-theme on <html>.

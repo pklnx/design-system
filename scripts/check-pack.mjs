@@ -3,8 +3,7 @@
 //   npm pack --dry-run --json --ignore-scripts | node scripts/check-pack.mjs
 //
 // Fails unless the tarball holds exactly EXPECTED_FILES, package.json has no
-// lifecycle script, and its dependencies are the allowed ones at exact versions
-// (checkDependencies). The file list is the only guard that keeps brand assets
+// lifecycle script, and it has no dependencies (checkDependencies). The file list is the only guard that keeps brand assets
 // (theme/logo-geometry.json, project/assets) and build inputs out of a public
 // release that consumers pin by URL, so the list is spelled out file by file.
 
@@ -33,56 +32,14 @@ export const EXPECTED_FILES = [
   'theme/pklnx-tokens.json',
   'theme/pklnx.css',
   'theme/tokens.json',
-  'ui/AccountSwitcher.js',
-  'ui/AppHeader.js',
-  'ui/AppearanceSwitch.js',
-  'ui/Avatar.js',
-  'ui/Button.js',
-  'ui/Card.js',
-  'ui/Checkbox.js',
-  'ui/DatePicker.js',
-  'ui/Dialog.js',
-  'ui/List.js',
-  'ui/Menu.js',
-  'ui/NavigationSidebar.js',
-  'ui/Notification.js',
-  'ui/Popover.js',
-  'ui/ProgressBar.js',
-  'ui/RadioGroup.js',
-  'ui/SearchField.js',
-  'ui/SegmentedControl.js',
-  'ui/Select.js',
-  'ui/Skeleton.js',
-  'ui/Spinner.js',
-  'ui/Switch.js',
-  'ui/Table.js',
-  'ui/Tabs.js',
-  'ui/Tag.js',
-  'ui/TextField.js',
-  'ui/Toast.js',
-  'ui/Tree.js',
-  'ui/colorScheme.js',
-  'ui/icons.js',
-  'ui/index.d.ts',
-  'ui/index.js',
-  'ui/internal/Field.js',
-  'ui/internal/SvgIcon.js',
-  'ui/internal/Status.js',
-  'ui/internal/cx.js',
-  'ui/internal/useAriaStyleMarker.js',
-  'ui/internal/useMediaQuery.js',
-  'ui/pklnx-ui.css',
-  'ui/strings.js',
 ];
 
-// What a consumer installs with the package (pklnx/design-system-legacy#92, plan A3): exactly these dependencies, each at an
-// exact version (no range, no tag, no URL), so the React Aria internals the library relies on (the
-// CSP marker, A8) cannot move under a consumer. The numbers are not pinned here: a Dependabot bump
-// passes check-pack, and the CSP tests (scripts/ui-csp.test.mjs) fail when a bump changes those
-// internals. React and React DOM are optional peers here; React Aria Components declares them as required
-// peers, so npm still installs them for a consumer that only uses the CSS (README, "Package").
-export const ALLOWED_DEPENDENCIES = ['@internationalized/date', 'react-aria-components'];
-export const OPTIONAL_PEERS = ['react', 'react-dom'];
+// The package has no dependencies (#48): it ships CSS, SCSS, JSON and fonts only, so a consumer
+// installs nothing with it. Any `dependencies` entry fails. ALLOWED_DEPENDENCIES and OPTIONAL_PEERS
+// stay as the hooks of checkDependencies, both empty; `@carbon/styles` is an optional peer that is
+// not checked here (README, "Package").
+export const ALLOWED_DEPENDENCIES = [];
+export const OPTIONAL_PEERS = [];
 const EXACT = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
 // Scripts that npm or pnpm run on install or pack. A consumer's pnpm with
@@ -145,8 +102,9 @@ export function checkLifecycleScripts(pkg) {
   );
 }
 
-// Returns a problem for each dependency that is not allowed, missing or not at an exact version, for
-// a React peer that is missing or not optional, and for any optional or bundled dependency.
+// Returns a problem for each dependency that is not allowed (with ALLOWED_DEPENDENCIES empty: every
+// one), missing or not at an exact version, for a listed peer that is missing or not optional, and
+// for any optional or bundled dependency.
 export function checkDependencies(pkg, allowed = ALLOWED_DEPENDENCIES) {
   const problems = [];
   const deps = pkg?.dependencies ?? {};
@@ -184,7 +142,7 @@ function main() {
     for (const p of problems) console.error(`check-pack: ${p}`);
     process.exit(1);
   }
-  console.log(`check-pack: ${EXPECTED_FILES.length} files, no lifecycle scripts, dependencies ${ALLOWED_DEPENDENCIES.map((n) => `${n}@${pkg.dependencies[n]}`).join(', ')}`);
+  console.log(`check-pack: ${EXPECTED_FILES.length} files, no lifecycle scripts, no dependencies`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

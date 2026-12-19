@@ -394,70 +394,49 @@ test('previews: every component but the cover has a README', () => {
   for (const name of componentPages) assert.ok(existsSync(path.join(ROOT, 'project/components', name, 'README.md')), `${name}: README.md`);
 });
 
-// design-system #4, part 2: the components of the library (the names src/components.jsx imports from
-// ui/, without I18nProvider, which draws nothing) each have a folder with a preview and a README; the
-// preview's @dsCard group is one of build_site.mjs' groups; the preview draws on the foundation's ground
-// and wraps its root in I18nProvider de-DE (A7: React Aria follows navigator.language, never `lang`). The
-// three Carbon components whose names the library took are CarbonButton, CarbonTextField and CarbonIcon (A4).
-const libraryNames = (/^import \{([^}]*)\} from '\.\.\/ui\/index\.js';/m.exec(read('src/components.jsx'))?.[1] ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+// #48: the component library of #4 is gone. The remaining components are the brand parts and the
+// Carbon components with pklnx defaults, under their own names again (Button, TextField, Icon); no
+// preview draws on the foundation's ground or uses React Aria's I18nProvider, and every preview's
+// @dsCard group is one of build_site.mjs' groups.
 const groupOrder = JSON.parse((/^const groupOrder = (\[[^\]]*\]);/m.exec(read('scripts/build_site.mjs'))?.[1] ?? '[]').replace(/'/g, '"'));
-// The parts of a component (its trigger and its items; the queue of the toast region) have no preview of their
-// own: the preview of the component they belong to draws them.
-const COMPONENT_PARTS = {
-  DialogTrigger: 'Dialog', MenuTrigger: 'Menu', MenuItem: 'Menu', MenuSection: 'Menu', MenuSeparator: 'Menu', SelectItem: 'Select', Radio: 'RadioGroup',
-  ListItem: 'List', ListSection: 'List', TabList: 'Tabs', Tab: 'Tabs', TabPanel: 'Tabs', NavigationSection: 'NavigationSidebar', NavigationLink: 'NavigationSidebar',
-  Tag: 'TagGroup', SkeletonShape: 'Skeleton', createToastQueue: 'ToastRegion',
-  TableHeader: 'Table', TableColumn: 'Table', TableBody: 'Table', TableRow: 'Table', TableCell: 'Table', TreeItem: 'Tree',
-};
+// The icon list: IconName in the declarations (components-types.test.mjs ties it to ICONS in components.jsx).
+const iconNames = [...(/^export type IconName = ([^;]*);/m.exec(read('project/components/index.d.ts'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
+const pklnxNames = (/^window\.Pklnx = Object\.assign\(window\.Pklnx \|\| \{\}, \{([^}]*)\}\);$/m.exec(read('src/components.jsx'))?.[1] ?? '').split(',').map((n) => n.trim()).filter(Boolean);
 
-test('previews: every component of the library has a preview in a known group, on the foundation ground, wrapped in I18nProvider de-DE', () => {
-  const library = libraryNames.filter((n) => n !== 'I18nProvider' && !Object.hasOwn(COMPONENT_PARTS, n));
-  assert.deepEqual(library.toSorted(), ['AccountSwitcher', 'AppHeader', 'AppearanceSwitch', 'Avatar', 'Button', 'Card', 'Checkbox', 'DatePicker', 'Dialog', 'Icon', 'List', 'Menu', 'NavigationSidebar', 'Notification', 'Popover', 'ProgressBar', 'RadioGroup', 'SearchField', 'SegmentedControl', 'Select', 'Skeleton', 'Spinner', 'Switch', 'Table', 'Tabs', 'TagGroup', 'TextField', 'ToastRegion', 'Tree']);
-  // The form controls of part 4 are in the group Forms, the navigation of part 5 in Navigation, the feedback of
-  // part 6 in Feedback, the data of part 7 in Data.
-  for (const n of ['TextField', 'SearchField', 'Select', 'Checkbox', 'RadioGroup', 'Switch']) assert.equal(/group="([^"]*)"/.exec(dsCard(n))?.[1], 'Forms', `${n}: group Forms`);
-  for (const n of ['List', 'Tabs', 'NavigationSidebar', 'AccountSwitcher', 'Avatar', 'AppHeader']) assert.equal(/group="([^"]*)"/.exec(dsCard(n))?.[1], 'Navigation', `${n}: group Navigation`);
-  for (const n of ['TagGroup', 'Notification', 'ToastRegion', 'ProgressBar', 'Spinner', 'Skeleton']) assert.equal(/group="([^"]*)"/.exec(dsCard(n))?.[1], 'Feedback', `${n}: group Feedback`);
-  for (const n of ['Table', 'DatePicker', 'Tree']) assert.equal(/group="([^"]*)"/.exec(dsCard(n))?.[1], 'Data', `${n}: group Data`);
-  for (const [part, owner] of Object.entries(COMPONENT_PARTS)) {
-    assert.ok(libraryNames.includes(part), `${part} is on window.Pklnx`);
-    assert.ok(!previewDirs.includes(part), `${part}: no preview of its own`);
-    assert.match(previewSource(owner), new RegExp(`\\bP\\.${part}\\b`), `${part}: drawn by the ${owner} preview`);
-  }
-  assert.match(previewSource('Popover'), /\bP\.DialogTrigger\b/, 'the Popover preview opens it from a DialogTrigger');
-  for (const g of ['Actions', 'Forms', 'Overlays', 'Navigation', 'Feedback', 'Data']) assert.ok(groupOrder.includes(g), `groupOrder has ${g}`);
-  for (const name of library) {
-    assert.ok(previewDirs.includes(name), `${name}: preview.html`);
-    assert.ok(existsSync(path.join(ROOT, 'project/components', name, 'README.md')), `${name}: README.md`);
+test('previews: the Carbon components are Button, TextField and Icon again, in a known group, without the foundation or React Aria', () => {
+  assert.deepEqual(pklnxNames.toSorted(), ['Button', 'CodeBlock', 'Icon', 'Logo', 'Prompt', 'ServiceCard', 'SiteHeader', 'StatusBadge', 'TextField']);
+  assert.ok(previewDirs.length >= 17, `the previews: ${previewDirs.join(', ')}`);
+  for (const name of previewDirs) {
     const src = previewSource(name);
-    assert.ok(groupOrder.includes(/group="([^"]*)"/.exec(dsCard(name))?.[1]), `${name}: its @dsCard group is in groupOrder`);
-    assert.match(src, /<body class="pklnx">/, `${name}: drawn on the foundation ground (preview-shared.css)`);
-    assert.match(src, /\.render\(h\(P\.I18nProvider, \{ locale: 'de-DE' \}, /, `${name}: the root is wrapped in I18nProvider de-DE`);
-    assert.match(src, new RegExp(`\\bP\\.${name}\\b`), `${name}: the preview draws the component`);
-    assert.doesNotMatch(src, /P\.Carbon/, `${name}: no Carbon component in a library preview`);
+    assert.doesNotMatch(src, /<body class="pklnx">/, `${name}: drawn on the foundation ground`);
+    assert.doesNotMatch(src, /I18nProvider/, `${name}: uses I18nProvider`);
+    assert.doesNotMatch(src, /\bP\.Carbon/, `${name}: uses a Carbon* name`);
+    if (!coverDirs.includes(name)) assert.ok(groupOrder.includes(/group="([^"]*)"/.exec(dsCard(name))?.[1]), `${name}: its @dsCard group is in groupOrder`);
   }
-  for (const [carbon, old] of [['CarbonButton', 'Button'], ['CarbonTextField', 'TextField'], ['CarbonIcon', 'Icon']]) {
-    assert.ok(previewDirs.includes(carbon), `${carbon}: preview.html`);
-    assert.match(previewSource(carbon), new RegExp(`\\bP\\.${carbon}\\b`), `${carbon}: the preview draws the Carbon component`);
-    assert.doesNotMatch(previewSource(carbon), new RegExp(`\\bP\\.${old}\\b`), `${carbon}: not the library's ${old}`);
+  for (const name of ['Button', 'TextField', 'Icon']) {
+    assert.ok(previewDirs.includes(name), `${name}: preview.html`);
+    assert.match(previewSource(name), new RegExp(`\\bP\\.${name}\\b`), `${name}: the preview draws the component`);
+    assert.doesNotMatch(dsCard(name), /transitional/, `${name}: no longer transitional`);
   }
-  // Since part 4 the TextField folder is the library's (checked above with the others), not the Carbon one.
-  assert.match(previewSource('TextField'), /\bP\.TextField\b/);
-  // The Icon preview shows exactly the icons of the list.
+  for (const gone of ['CarbonButton', 'CarbonTextField', 'CarbonIcon', 'Card', 'Dialog', 'Menu', 'Select', 'Table', 'Tree']) assert.ok(!previewDirs.includes(gone), `${gone}: no preview`);
+  // The Icon preview shows exactly the icons of the list (IconName in index.d.ts).
   const shown = JSON.parse((/^var names = (\[[^\]]*\]);$/m.exec(previewSource('Icon'))?.[1] ?? '[]').replace(/'/g, '"'));
-  assert.deepEqual(shown, JSON.parse(read('src/ui/icons.list.json')), 'Icon preview: the names of src/ui/icons.list.json');
-  assert.match(read('project/components/preview-shared.css'), /body\.pklnx\{background:var\(--pklnx-ground\);color:var\(--pklnx-text\);font-family:var\(--pklnx-font-sans\)\}/);
+  assert.deepEqual(shown.toSorted(), iconNames, 'Icon preview: the names of IconName');
+  // The check itself: a preview on the foundation ground or with I18nProvider is caught.
+  assert.match('<body class="pklnx">', /<body class="pklnx">/);
+  assert.match("h(P.I18nProvider, { locale: 'de-DE' })", /I18nProvider/);
 });
 
-test('bundle.js: the header names every name on window.Pklnx and the licences of React Aria and Lucide; the library renders from it', () => {
+test('bundle.js: the header names every name on window.Pklnx and the Carbon licence, neither React Aria nor Lucide; the components render from it', () => {
   const text = read('project/components/bundle.js');
   const [first, second] = text.split('\n');
   const listed = JSON.parse(/^\/\* @ds-bundle: (.*) \*\/$/.exec(first)[1]).components.map((c) => c.name);
-  for (const n of [...libraryNames, 'CarbonButton', 'CarbonTextField', 'CarbonIcon', 'Logo']) assert.ok(listed.includes(n), `header: ${n}`);
+  assert.deepEqual(listed.toSorted(), pklnxNames.toSorted(), 'header: exactly the names on window.Pklnx');
   assert.match(second, /Carbon React \(c\) IBM Corp\., Apache-2\.0\./);
-  assert.match(second, /React Aria Components \(c\) Adobe, Apache-2\.0\./);
-  assert.match(second, /Lucide icons \(c\) Lucide Icons and Contributors, ISC; the Feather-derived ones \(c\) Cole Bemis, MIT\./);
-  // Run the bundle as claude.ai does (window.React) and render the library's components with react-dom/server.
+  assert.doesNotMatch(second, /React Aria|Adobe/, 'header: no React Aria');
+  assert.doesNotMatch(second, /Lucide|Feather|Cole Bemis/, 'header: no Lucide');
+  assert.doesNotMatch(text, /react-aria|pklnx-button|pklnx-segment/, 'bundle: no library code');
+  // Run the bundle as claude.ai does (window.React) and render the Carbon components with react-dom/server.
   const req = nodeModule.createRequire(import.meta.url);
   const React = req('react');
   const { renderToStaticMarkup } = req('react-dom/server');
@@ -466,11 +445,9 @@ test('bundle.js: the header names every name on window.Pklnx and the licences of
   vm.runInNewContext(text, context);
   const P = context.Pklnx;
   assert.deepEqual(Object.keys(P).sort(), listed.toSorted());
-  const html = renderToStaticMarkup(React.createElement(P.I18nProvider, { locale: 'de-DE' }, React.createElement(P.Button, { variant: 'primary', icon: React.createElement(P.Icon, { name: 'plus' }) }, 'Neu'), React.createElement(P.AppearanceSwitch, { applyToDocument: false })));
-  assert.match(html, /<button class="pklnx-button pklnx-button--primary pklnx-button--m"/);
-  assert.match(html, /aria-label="Darstellung" role="radiogroup"/);
-  assert.match(html, /<span class="pklnx-segment__label">Dunkel<\/span>/);
-  assert.match(renderToStaticMarkup(React.createElement(P.CarbonButton, { kind: 'primary' }, 'Alt')), /cds--btn--primary/, 'CarbonButton is the Carbon button');
+  assert.match(renderToStaticMarkup(React.createElement(P.Button, { kind: 'primary' }, 'Senden')), /cds--btn--primary/, 'Button is the Carbon button');
+  assert.match(renderToStaticMarkup(React.createElement(P.TextField, { id: 'x', label: 'Domain' })), /cds--text-input/, 'TextField is the Carbon text input');
+  assert.match(renderToStaticMarkup(React.createElement(P.Icon, { name: 'mail' })), /<svg[^>]*class="pk-icon"/, 'Icon is the Carbon icon');
 });
 
 // The site build finds the banner by its flag, never by its name: the flag moved to another preview moves
@@ -488,7 +465,7 @@ function withCard(t, edits) {
 }
 
 test('build_site.mjs: the site banner is the preview with the cover flag, whatever its name', (t) => {
-  const { base, site } = withCard(t, [['Cover', 'height=288 cover -->', 'height=288 -->'], ['Button', 'height=300 ', 'height=300 cover ']]);
+  const { base, site } = withCard(t, [['Cover', 'height=288 cover -->', 'height=288 -->'], ['Button', 'height=140 ', 'height=140 cover ']]);
   const out = path.join(base, 'out');
   const r = site(out);
   assert.equal(r.status, 0, r.stderr);
@@ -500,7 +477,7 @@ test('build_site.mjs: the site banner is the preview with the cover flag, whatev
 test('build_site.mjs: no banner or two banners stop the build and leave the previous site alone', (t) => {
   for (const [label, edits, found] of [
     ['none', [['Cover', ' cover -->', ' -->']], 'found 0'],
-    ['two', [['Button', 'height=300 ', 'height=300 cover ']], 'found 2: Button, Cover'],
+    ['two', [['Button', 'height=140 ', 'height=140 cover ']], 'found 2: Button, Cover'],
   ]) {
     const { base, site } = withCard(t, edits);
     const out = path.join(base, `out-${label}`);
@@ -651,8 +628,7 @@ test('build_site.mjs: a name that starts with two dots is a name, not a parent',
 
 // ------------------------------------------------------------------ the icon SVGs
 
-// The icon list: CarbonIconName in the declarations (components-types.test.mjs ties it to ICONS in components.jsx).
-const iconNames = [...(/^export type CarbonIconName = ([^;]*);/m.exec(read('project/components/index.d.ts'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
+// The icon list (iconNames, above): IconName in the declarations.
 
 test('build_icons.mjs: writes exactly one well-formed SVG per icon name', (t) => {
   const out = tempDir(t);
