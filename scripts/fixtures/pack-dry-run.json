@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.4.0",
     "name": "@pklnx/design-system",
     "version": "0.4.0",
-    "size": 413676,
-    "unpackedSize": 555947,
-    "shasum": "3c1177e13111219c571c4bd90e6dc1a295d8f6aa",
-    "integrity": "sha512-v8YDx+GKy43uxhqyZ6kNaknHsQxX6NtUODaiwYJpPXrcRYacVXxcKs2+ORF37oP8eJedhjGQnbrex425pTWXKw==",
+    "size": 402669,
+    "unpackedSize": 524296,
+    "shasum": "462d07a0e58aa6b4774cf868403a9b291e6dca0b",
+    "integrity": "sha512-q82ly1BhPbRIPYn4zswFl0rdDQNwoWibqx+o7ZQaGYkkkvMZJQLviu7z9+ON37EGqkKw3dw2fON/qV7TQ4rjzw==",
     "filename": "pklnx-design-system-0.4.0.tgz",
     "files": [
       {
@@ -21,12 +21,12 @@
       },
       {
         "path": "README.md",
-        "size": 81007,
+        "size": 49363,
         "mode": 420
       },
       {
         "path": "THIRD_PARTY_NOTICES.md",
-        "size": 43783,
+        "size": 43776,
         "mode": 420
       },
       {
