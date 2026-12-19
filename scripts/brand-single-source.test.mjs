@@ -296,8 +296,8 @@ test('Cover: the blocks take the palette of the decision table through --pk-cove
 // pklnx/design-system-legacy#137 removed a product's tile and mark from brand.json `logo`; the dark cover's accent was a
 // reference to that tile's top colour and is now written as its hex, so every rendered colour stays.
 test('brand.json `logo`: the tiles of dokumentum and pklnx, the mark of dokumentum, the dark cover accent written as #c88ae0', () => {
-  assert.deepEqual(Object.keys(brandJson.logo.tiles), ['dokumentum', 'pklnx']);
-  assert.deepEqual(Object.keys(brandJson.logo.marks), ['dokumentum']);
+  assert.deepEqual(Object.keys(brandJson.logo.tiles), ['dokumentum', 'pklnx', 'archivum']);
+  assert.deepEqual(Object.keys(brandJson.logo.marks), ['dokumentum', 'archivum']);
   assert.equal(brandJson.logo.cover.dark.accent, '#c88ae0', 'a hex, not a reference');
   assert.equal(logoColour(brandJson, brandJson.logo.cover.dark.accent), COVER.dark.accent);
 });

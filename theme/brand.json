@@ -28,10 +28,12 @@
     "light": { "ink": "#161616", "star": "indigo", "ground": "#ffffff" },
     "tiles": {
       "dokumentum": { "top": "#7d80dc", "bottom": "indigo", "deep": "#262869" },
-      "pklnx": { "top": "#b8b4ff", "bottom": "#7a74e3", "deep": "#39348f" }
+      "pklnx": { "top": "#b8b4ff", "bottom": "#7a74e3", "deep": "#39348f" },
+      "archivum": { "top": "cover.dark.accent", "bottom": "orchid", "deep": "#4b125d" }
     },
     "marks": {
-      "dokumentum": { "light": "indigo", "dark": "tiles.dokumentum.top" }
+      "dokumentum": { "light": "indigo", "dark": "tiles.dokumentum.top" },
+      "archivum": { "light": "orchid", "dark": "tiles.archivum.top" }
     },
     "modes": {
       "default": { "ground-top": "top", "ground-bottom": "bottom", "glyph-top": "#ffffff", "glyph-bottom": "#eef0ff", "accent": "bottom", "cut": "deep", "frost": "#ffffff", "frost-opacity": 0.55, "shadow": "deep", "highlight-opacity": 0.32 },
