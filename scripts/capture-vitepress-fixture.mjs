@@ -77,11 +77,24 @@ function asyncComponents(themeDir) {
 // rule of the component styles a root or an element inside one.
 const WRAPPERS = new Set(['Teleport', 'Transition', 'ClientOnly', 'template']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+// Removes HTML comments. One pass can leave a comment behind where the removal joins two parts
+// into a new `<!--` (`<!<!-- x -->-- y -->`), so it repeats until nothing changes; an unclosed
+// `<!--` runs to the end, as in HTML.
+export function stripHtmlComments(text) {
+  let out = text;
+  for (let prev = null; out !== prev;) {
+    prev = out;
+    out = out.replace(/<!--[\s\S]*?-->/g, '');
+  }
+  const open = out.indexOf('<!--');
+  return open === -1 ? out : out.slice(0, open);
+}
+
 export function rootClasses(src) {
   const template = /^<template>([\s\S]*)^<\/template>/m.exec(src)?.[1] ?? '';
   const roots = [];
   const open = []; // the open elements: true for a wrapper
-  const body = template.replace(/<!--[\s\S]*?-->/g, '');
+  const body = stripHtmlComments(template);
   for (const m of body.matchAll(/<(\/?)([A-Za-z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g)) {
     const [, closing, tag, attrs, selfClosing] = m;
     if (closing) { open.pop(); continue; }

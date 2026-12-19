@@ -20,7 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { COLOR_PROPERTIES, rootClasses } from './capture-vitepress-fixture.mjs';
+import { COLOR_PROPERTIES, rootClasses, stripHtmlComments } from './capture-vitepress-fixture.mjs';
 import { EXPECTED_FILES } from './check-pack.mjs';
 import { deriveScale } from './palette.mjs';
 // lightningcss is an exact pin in package.json (README, "Building" says why).
@@ -915,6 +915,13 @@ test('the capture records the static classes every root of a component carries',
   assert.deepEqual(rootClasses(sfc('<span ref="top" tabindex="-1" />\n<a class="VPD">x</a>')), [], 'a class-less root');
   assert.deepEqual(rootClasses(sfc('<template v-if="a"><div class="VPE one" /></template><div v-else class="VPE two" />')), ['VPE']);
   assert.throws(() => rootClasses(sfc('<div class="VPF"><span></div>')), /unbalanced/);
+  // Nested and overlapping comment markers: a single pass would leave `<!-- <b class="no"> -->`
+  // behind and count <b> as a root.
+  assert.equal(stripHtmlComments('<!<!-- x -->-- <b class="no"> -->'), '');
+  // As in HTML, a comment ends at its first `-->`; what follows is text again.
+  assert.equal(stripHtmlComments('a<!-- one <!-- two --> b -->c'), 'a b -->c');
+  assert.equal(stripHtmlComments('a<!-- unclosed <b class="no">'), 'a');
+  assert.deepEqual(rootClasses(sfc('<!<!-- x -->-- <b class="no"></b> -->\n<div class="VPG" />')), ['VPG']);
   assert.deepEqual(fixture.componentRoots['components/VPNavTranslations.vue'], ['VPNavTranslations'], 'common to its v-if branches');
   assert.equal(fixture.componentRoots['components/VPSkipLink.vue'], undefined, 'a fragment with a class-less root');
 });
