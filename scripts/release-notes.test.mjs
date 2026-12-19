@@ -658,9 +658,10 @@ test('a previous package.json with an unreadable `exports` fails the notes', () 
 });
 
 // v0.3.0 had ./theme/vitepress.css; 0.4.0 removed it and #48 brings it back with the same target,
-// so against the baseline the exports of the real package.json are unchanged.
-test('the real package.json and the baseline: the exports equal those of v0.3.0, ./theme/vitepress.css included', () => {
+// so against the baseline that export is unchanged. The one change is the export #50 adds,
+// ./brand/archivum/* (a minor change, not a breaking one).
+test('the real package.json and the baseline: the exports equal those of v0.3.0 (./theme/vitepress.css included) plus ./brand/archivum/*', () => {
   const notes = withTarball((tarballPath) => buildNotes({ tag: 'v0.5.0', tarballPath, run: fakeGit(null).run }));
   assert.equal(breakingSection(notes), ['## Breaking changes', '', NONE_FOUND, ''].join('\n'));
-  assert.match(exportsSection(notes), /^Changes to `exports` in `package\.json` since v0\.3\.0 \(pklnx\/design-system-legacy\):\n\nNo changes\.$/m);
+  assert.match(exportsSection(notes), /^## Exports\n\nChanges to `exports` in `package\.json` since v0\.3\.0 \(pklnx\/design-system-legacy\):\n\n- added `\.\/brand\/archivum\/\*`: `\.\/project\/assets\/Logos\/products\/archivum-\*`\n?$/);
 });

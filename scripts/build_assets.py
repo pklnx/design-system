@@ -109,6 +109,7 @@ def social(w, h, mark_h, x, y, tag_size, gap):
 # Product social images (GitHub social preview, Open Graph): 1280 x 640.
 PRODUCT_SOCIAL = {
     "dokumentum": "A personal document archive for iPhone and Mac, in your private iCloud, with no server and no accounts.",
+    "archivum": "An email archive for companies: IMAP import, full-text search, auditor access and retention.",
 }
 SOCIAL_W, SOCIAL_H = 1280, 640
 SOCIAL_X = 96  # left edge of the lockup, the description and the wordmark

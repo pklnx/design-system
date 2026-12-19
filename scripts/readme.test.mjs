@@ -106,7 +106,10 @@ test('README: Package does not call the repository private and names the licence
   assert.doesNotMatch(pkgSection, /repository is private/);
   assert.match(pkgSection, /The release asset downloads without a token/);
   assert.match(pkgSection, /\*\*License\*\*: `SEE LICENSE IN LICENSE`: the PolyForm Strict License 1\.0\.0/);
-  assert.match(pkgSection, /plus `LICENSE`, `NOTICE`, `README\.md` and `THIRD_PARTY_NOTICES\.md`/);
+  // #50: the tarball also holds BRAND-ASSETS.md and the twelve archivum marks of ./brand/archivum/*.
+  assert.match(pkgSection, /plus `LICENSE`, `NOTICE`, `README\.md`, `THIRD_PARTY_NOTICES\.md` and `BRAND-ASSETS\.md`\. The only brand assets are the twelve archivum marks of `\.\/brand\/archivum\/\*`/);
+  assert.match(pkgSection, /^\| `@pklnx\/design-system\/brand\/archivum\/\*` \|/m, 'the export table row');
+  assert.doesNotMatch(pkgSection, /No brand assets;/);
 });
 
 test('theme README: the changed tokens it names are the `changed` set of theme/tokens.json', () => {

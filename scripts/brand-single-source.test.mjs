@@ -292,13 +292,20 @@ test('Cover: the blocks take the palette of the decision table through --pk-cove
   assert.match(cover, /<p class="tag">The pklnx\.space design system: calm surfaces, one accent\.<\/p>/);
 });
 
-// pklnx/design-system-legacy#137 removed a product's tile and mark from brand.json `logo`; the dark cover's accent was a
-// reference to that tile's top colour and is now written as its hex, so every rendered colour stays.
-test('brand.json `logo`: the tiles of dokumentum and pklnx, the mark of dokumentum, the dark cover accent written as #c88ae0', () => {
-  assert.deepEqual(Object.keys(brandJson.logo.tiles), ['dokumentum', 'pklnx']);
-  assert.deepEqual(Object.keys(brandJson.logo.marks), ['dokumentum']);
-  assert.equal(brandJson.logo.cover.dark.accent, '#c88ae0', 'a hex, not a reference');
+// pklnx/design-system-legacy#137 removed a product's tile and mark from brand.json `logo` and wrote the dark cover's
+// accent as its hex #c88ae0. #50 brings the product back as archivum with an orchid tile whose top is
+// that shade: it is written once, in the tile, and the cover accent refers to it again, so every
+// rendered colour stays.
+test('brand.json `logo`: the tiles of dokumentum, pklnx and archivum, the marks of dokumentum and archivum, the dark cover accent the reference tiles.archivum.top', () => {
+  assert.deepEqual(Object.keys(brandJson.logo.tiles), ['dokumentum', 'pklnx', 'archivum']);
+  assert.deepEqual(Object.keys(brandJson.logo.marks), ['dokumentum', 'archivum']);
+  assert.deepEqual(brandJson.logo.tiles.archivum, { top: '#c88ae0', bottom: 'orchid', deep: '#4b125d' });
+  assert.deepEqual(brandJson.logo.marks.archivum, { light: 'orchid', dark: 'tiles.archivum.top' });
+  assert.equal(brandJson.logo.cover.dark.accent, 'tiles.archivum.top', 'a reference, not a hex');
   assert.equal(logoColour(brandJson, brandJson.logo.cover.dark.accent), COVER.dark.accent);
+  assert.equal(COVER.dark.accent, '#c88ae0');
+  const text = read('theme/brand.json').toLowerCase();
+  for (const hex of ['#c88ae0', '#4b125d']) assert.equal(text.split(hex).length - 1, 1, `${hex} is written exactly once in brand.json`);
 });
 
 test('no hand-written project file holds a path of the removed star and bracket geometry', () => {
