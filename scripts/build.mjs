@@ -1,6 +1,5 @@
-// Builds everything from the Carbon packages, theme/brand.json and theme/foundation.json:
-//   theme/          the Carbon theme for code (CSS and SCSS overrides, tokens as JSON) and the
-//                   foundation of #4 (theme/pklnx.css, theme/pklnx-fonts.css, theme/pklnx-tokens.json)
+// Builds everything from the Carbon packages and theme/brand.json:
+//   theme/          the Carbon theme for code (CSS and SCSS overrides, tokens as JSON)
 //   project/        the files of the claude.ai Design System artifact
 // Run: npm run build   (the logo is built before it: scripts/build_logo.py; npm run build:all runs every step in order)
 import fs from 'node:fs';
@@ -9,9 +8,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
 import * as esbuild from 'esbuild';
-import { noteFor, samples } from './token-notes.mjs';
+import { noteFor } from './token-notes.mjs';
 import { blueSwap, contrastReport, deriveScale, logoColour, visited } from './palette.mjs';
-import { PREFIX, foundationBridge, foundationCss, foundationFontsCss, foundationReport, foundationTokens, resolveFoundation } from './foundation.mjs';
 
 const require = createRequire(import.meta.url);
 const themes = require('@carbon/themes');
@@ -41,15 +39,6 @@ for (const [id, t] of Object.entries(THEMES)) {
 const scale = deriveScale(brand);
 const swap = blueSwap(scale);
 
-// The foundation of #4 (scripts/foundation.mjs), resolved here and checked with the brand pairs
-// below, before any theme file is written.
-const INTER = P('node_modules/@fontsource-variable/inter');
-const foundation = resolveFoundation(JSON.parse(fs.readFileSync(P('theme/foundation.json'), 'utf8')), brand, scale, { unicode: JSON.parse(fs.readFileSync(path.join(INTER, 'unicode.json'), 'utf8')) });
-const foundationNote = (name) => {
-  const n = noteFor(name);
-  if (/^Carbon token/.test(n)) throw new Error(`token-notes.mjs: no note for ${name}`);
-  return n;
-};
 // Status, syntax, AI, tags and data colors keep their Carbon meaning. `notification-background-info` is
 // the info status color, so it stays Blue; `notification-action-tertiary-inverse*` (G100) is a tertiary
 // button inside an inverse notification, so it follows the buttons to the brand (pklnx/design-system-legacy#30).
@@ -94,12 +83,6 @@ const failing = report.filter((r) => !r.ok);
 const brandFailing = failing.filter((r) => r.brand);
 if (brandFailing.length) {
   console.error('contrast: brand pairs below target: ' + brandFailing.map((f) => `${f.theme} ${f.fg}/${f.ground} ${f.ratio} < ${f.min}`).join('; '));
-  process.exit(1);
-}
-// A failing FOUNDATION_PAIRS pair fails the build like a failing brand pair (the pairs: scripts/foundation.mjs).
-const foundationFailing = foundationReport(foundation).filter((r) => !r.ok);
-if (foundationFailing.length) {
-  console.error('contrast: foundation pairs below target: ' + foundationFailing.map((f) => `${f.theme} ${f.fg}/${f.ground} ${f.ratio} < ${f.min}`).join('; '));
   process.exit(1);
 }
 
@@ -157,62 +140,31 @@ const typeTokens = {
 };
 // The brand's one own style: the shell prompt heading.
 typeTokens.groups[2].styles.push({ name: 'prompt', family: 'mono', fontSize: '1.75rem', lineHeight: 1.28572, fontWeight: 600, sample: '$ ls ./services', usage: 'Section headings as a shell prompt (component Prompt). The `$` in `star`.' });
-// The foundation's type (#4) comes first: Inter from @fontsource-variable/inter (copied to
-// project/fonts with its licence), the two families and the group `pklnx`. IBM Plex Mono is listed above.
-const foundationFonts = foundation.fonts.filter((f) => f.from).map((f) => {
-  fs.copyFileSync(P('node_modules', f.from), P('project/fonts', f.file));
-  return { family: f.family, file: `fonts/${f.file}`, weight: f.weight, unicodeRange: f.unicodeRange };
-});
-typeTokens.fonts.unshift(...foundationFonts);
-typeTokens.families = { ...foundation.type.families, ...typeTokens.families };
-typeTokens.groups.unshift({ name: 'pklnx', family: `${PREFIX}sans`, styles: Object.entries(foundation.type.styles).map(([name, st]) => {
-  const o = { name };
-  if (st.family !== 'sans') o.family = `${PREFIX}${st.family}`;
-  o.fontSize = st.fontSize;
-  if (st.lineHeight !== undefined) o.lineHeight = st.lineHeight;
-  o.fontWeight = st.fontWeight;
-  if (st.letterSpacing !== '0') o.letterSpacing = st.letterSpacing;
-  o.sample = samples[name];
-  o.usage = foundationNote(name);
-  if (!o.sample) throw new Error(`token-notes.mjs: no sample for ${name}`);
-  return o;
-}) });
 
 // ---------------------------------------------------------------- spacing, size, radius
 const spaceNotes = ['Hairline gaps, icon to badge.', 'Icon to text.', 'Tight groups, tag padding.', 'Vertical padding in fields.', 'Mobile page margin, padding of tiles and buttons.', 'Gap between items of a group.', 'Gap between tiles, desktop page margin.', 'Gap between groups.', 'Gap between sections on mobile.', 'Gap between sections on desktop.', 'Large section gap.', 'Top and bottom margin of the hero.', 'Largest gap, hero areas only.'];
-// Each family lists the foundation's tokens (#4) first, then Carbon's.
-const foundationFamily = (prefix) => Object.entries(foundation.shared).filter(([n]) => n.startsWith(PREFIX + prefix)).map(([name, value]) => ({ name, value, usage: foundationNote(name) }));
-const spacing = { note: '`pklnx-space-*` are the foundation (#4; the name is the px value). Carbon\'s `spacing-01` to `spacing-13` hold for the Carbon components.', tokens: [
-  ...foundationFamily('space-'),
+const spacing = { note: 'Carbon\'s spacing scale, `spacing-01` to `spacing-13`.', tokens: [
   ...layout.spacing.map((v, i) => ({ name: `spacing-${String(i + 1).padStart(2, '0')}`, value: v, usage: spaceNotes[i] })),
 ] };
 const sizeNotes = { XSmall: ['size-xs', 'Smallest control height: small tags.'], Small: ['size-sm', 'Compact buttons and fields in dense tables.'], Medium: ['size-md', 'Buttons and fields in forms.'], Large: ['size-lg', 'Default height for buttons and fields on the web, touch included.'], XLarge: ['size-xl', 'Large buttons in the hero.'], '2XLarge': ['size-2xl', 'Largest control height.'] };
-const size = { note: '`pklnx-size-*` and `pklnx-focus-*` are the foundation (#4); `pklnx-size-header` is 54px in the compact layout (bundle.css). The Carbon control heights below hold for the Carbon components; touch targets there at least `size-lg`.', tokens: [
-  ...foundationFamily('size-'), ...foundationFamily('focus-'),
+const size = { note: 'Carbon\'s control heights and icon sizes. Touch targets at least `size-lg`.', tokens: [
   ...Object.entries(layout.sizes).map(([k, v]) => ({ name: sizeNotes[k][0], value: v, usage: sizeNotes[k][1] })),
   { name: 'icon-size-01', value: layout.iconSize01, usage: 'Icons next to text and in buttons.' },
   { name: 'icon-size-02', value: layout.iconSize02, usage: 'Icons on their own or in the header.' },
 ] };
-const radius = { note: '`pklnx-radius-*` are the large radii of the foundation (#4). The Carbon components are square: `radius-none` for everything, rounding only for `radius-icon` and `radius-full`.', tokens: [
-  ...foundationFamily('radius-'),
+const radius = { note: 'The Carbon components are square: `radius-none` for everything, rounding only for `radius-icon` and `radius-full`.', tokens: [
   { name: 'radius-none', value: '0px', usage: 'Default for everything: buttons, tiles, fields, code.' },
   { name: 'radius-icon', value: '22%', usage: 'App icon and favicon tile only.' },
   { name: 'radius-full', value: '9999px', usage: 'Avatar circle and status dot only.' },
 ] };
 
-// The foundation's other families (#4): shadows per theme, the header blur, the disabled opacity.
-const shadow = { note: 'Soft shadows of the foundation (#4), per theme. The Carbon components have no shadows except Carbon\'s own `shadow` colour for floating menus.', tokens: Object.keys(foundation.light).filter((n) => n.startsWith(`${PREFIX}shadow-`)).map((name) => ({ name, value: { dark: foundation.dark[name], light: foundation.light[name] }, usage: foundationNote(name) })) };
-const blur = { tokens: foundationFamily('blur-') };
-const opacity = { tokens: foundationFamily('opacity-') };
-
 // ---------------------------------------------------------------- project/tokens.json
-const foundationColors = Object.keys(foundation.colors.light).map((n) => PREFIX + n);
-const colorTokens = [...foundationColors.map((name) => ({ name, value: { dark: foundation.dark[name], light: foundation.light[name] }, usage: foundationNote(name) })), ...order.map((name) => {
+const colorTokens = order.map((name) => {
   const t = { name, value: { dark: all.dark[name], light: all.light[name] }, usage: noteFor(name) };
   const fail = failing.filter((f) => f.fg === name);
   if (fail.length) t.usage += ' Contrast below target: ' + fail.map((f) => `${f.ground} ${f.theme === 'dark' ? 'G100' : 'White'} ${f.ratio}:1`).join(', ') + ' (Carbon value, unchanged).';
   return t;
-})];
+});
 const tokensJson = {
   name: brand.name,
   version: 1,
@@ -221,10 +173,7 @@ const tokensJson = {
   spacing,
   size,
   radius,
-  shadow,
-  blur,
-  opacity,
-  meta: { source: 'The pklnx foundation (pklnx-*, design-system #4) from github.com/pklnx/design-system, theme/foundation.json and theme/brand.json; Carbon Design System v11 (@carbon/themes ' + require('@carbon/themes/package.json').version + ', @carbon/type, @carbon/layout) with the pklnx customization of theme/brand.json. Generated by scripts/build.mjs.' },
+  meta: { source: 'Carbon Design System v11 (@carbon/themes ' + require('@carbon/themes/package.json').version + ', @carbon/type, @carbon/layout) with the pklnx customization of theme/brand.json. Generated by scripts/build.mjs.' },
 };
 write(P('project/tokens.json'), JSON.stringify(tokensJson, null, 1) + '\n');
 
@@ -232,11 +181,11 @@ write(P('project/tokens.json'), JSON.stringify(tokensJson, null, 1) + '\n');
 // A token without a value in a theme (Carbon's G100 has no notification-action-hover) gets no custom
 // property there, rather than "undefined".
 const decl = (obj) => Object.entries(obj).filter(([, v]) => v != null).map(([k, v]) => `  --${k}: ${v};`).join('\n');
-const themed = (id) => Object.fromEntries([...colorTokens, ...shadow.tokens].map((t) => [t.name, t.value[id]]));
+const themed = (id) => Object.fromEntries(colorTokens.map((t) => [t.name, t.value[id]]));
 const flat = (fam) => Object.fromEntries(fam.tokens.map((t) => [t.name, t.value]));
 let tcss = `/* ${brand.name} — generated from tokens.json */\n`;
 tcss += `:root, [data-theme="dark"] {\n${decl(themed('dark'))}\n}\n[data-theme="light"] {\n${decl(themed('light'))}\n}\n`;
-tcss += `:root {\n${decl({ ...flat(spacing), ...flat(size), ...flat(radius), ...flat(blur), ...flat(opacity), ...Object.fromEntries(Object.entries(typeTokens.families).map(([k, v]) => [`font-${k}`, v])) })}\n}\n`;
+tcss += `:root {\n${decl({ ...flat(spacing), ...flat(size), ...flat(radius), ...Object.fromEntries(Object.entries(typeTokens.families).map(([k, v]) => [`font-${k}`, v])) })}\n}\n`;
 for (const g of typeTokens.groups) for (const s of g.styles) {
   const fam = s.family || g.family;
   // A style without a value for a property (the wordmark has no line height, Carbon's helper-text-01 no
@@ -285,10 +234,6 @@ $g100: map.merge(themes.$g100, $overrides-g100);
 @mixin overrides-dark { @each $k, $v in $overrides-g100 { --cds-#{$k}: #{$v}; } --pklnx-star: #{$star-g100}; }
 `);
 write(P('theme/tokens.json'), JSON.stringify({ light: all.light, dark: all.dark, changed }, null, 1) + '\n');
-// The foundation for code (#4): the tokens as custom properties, the fonts, the tokens as data.
-write(P('theme/pklnx.css'), foundationCss(foundation));
-write(P('theme/pklnx-fonts.css'), foundationFontsCss(foundation));
-write(P('theme/pklnx-tokens.json'), JSON.stringify(foundationTokens(foundation), null, 1) + '\n');
 
 // ---------------------------------------------------------------- project/components/bundle.css
 const carbonCss = sass.compile(P('src/carbon.scss'), { loadPaths: [P('node_modules')], style: 'compressed', silenceDeprecations: ['if-function', 'mixed-decls', 'global-builtin', 'import'], quietDeps: true }).css;
@@ -301,7 +246,6 @@ const cover = (id) => Object.entries(brand.logo.cover[id]).map(([k, v]) => `;--p
 let bundleCss = `/* ${brand.name}: Carbon components with the pklnx theme. Colors come from tokens.css through the bridge below.
    Generated by scripts/build.mjs, do not edit. Carbon (c) IBM Corp., Apache-2.0. */
 :root,[data-theme]{${bridge};--cds-font-family:var(--font-sans)}
-${foundationBridge(foundation)}
 :root,[data-theme="dark"]{color-scheme:dark;--cds-color-scheme:dark;${rest('dark')}${cover('dark')}}
 [data-theme="light"]{color-scheme:light;--cds-color-scheme:light;${rest('light')}${cover('light')}}
 ${carbonCss}
@@ -351,9 +295,7 @@ const usedIn = (n) => n === '@carbon/styles' ? 'bundle.css' : /^@carbon\/(themes
   : 'bundle.js';
 for (const r of rows) notices += `| ${r.n} | ${r.v} | ${r.l} | ${usedIn(r.n)} |\n`;
 notices += `| IBM Plex Sans, IBM Plex Mono (@ibm/plex-sans, @ibm/plex-mono) | ${require(P('node_modules/@ibm/plex-sans/package.json')).version}, ${require(P('node_modules/@ibm/plex-mono/package.json')).version} | OFL-1.1 | project/fonts, logo outlines |\n`;
-const inter = JSON.parse(fs.readFileSync(path.join(INTER, 'package.json'), 'utf8'));
-if (inter.license !== 'OFL-1.1') throw new Error(`@fontsource-variable/inter: licence ${inter.license}, expected OFL-1.1`);
-notices += `| Inter (${inter.name}) | ${inter.version} | ${inter.license} | project/fonts (${foundationFonts.map((f) => f.file.replace(/^fonts\//, '')).join(', ')}, Inter-OFL.txt), theme/pklnx-fonts.css |\n\n`;
+notices += '\n';
 const noticeFiles = rows.map((r) => { const f = fs.readdirSync(r.dir).find((n) => /^notice(\.md|\.txt)?$/i.test(n)); return f ? { r, text: fs.readFileSync(path.join(r.dir, f), 'utf8').trim() } : null; }).filter(Boolean);
 notices += `Carbon packages are used unmodified; the pklnx theme overrides Carbon tokens through CSS custom properties and does not change Carbon source files. NOTICE files of the packages are reproduced below${noticeFiles.length ? '' : ' (none present)'}.\n\n`;
 for (const { r, text } of noticeFiles) notices += `## NOTICE: ${r.n} ${r.v}\n\n\`\`\`\n${text}\n\`\`\`\n\n`;
@@ -367,12 +309,9 @@ for (const r of rows) {
 for (const { text, pkgs } of seen.values()) notices += `## ${pkgs.join(', ')}\n\n\`\`\`\n${text}\n\`\`\`\n\n`;
 const ofl = fs.readFileSync(P('node_modules/@ibm/plex-sans/fonts/complete/woff2/license.txt'), 'utf8').trim();
 notices += `## IBM Plex Sans, IBM Plex Mono\n\n\`\`\`\n${ofl}\n\`\`\`\n`;
-const interOfl = fs.readFileSync(path.join(INTER, 'LICENSE'), 'utf8').trim();
-notices += `\n## Inter\n\n\`\`\`\n${interOfl}\n\`\`\`\n`;
 write(P('THIRD_PARTY_NOTICES.md'), notices);
 write(P('project/THIRD_PARTY_NOTICES.txt'), notices);
 write(P('project/fonts/OFL.txt'), ofl + '\n');
-write(P('project/fonts/Inter-OFL.txt'), interOfl + '\n');
 console.log('notices', rows.length, 'packages,', seen.size, 'license texts');
 
 console.log('colors listed', order.length, 'changed', Object.keys(changed.light).length, '/', Object.keys(changed.dark).length);

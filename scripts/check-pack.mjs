@@ -22,15 +22,9 @@ export const EXPECTED_FILES = [
   'project/fonts/IBMPlexSans-Light.woff2',
   'project/fonts/IBMPlexSans-Regular.woff2',
   'project/fonts/IBMPlexSans-SemiBold.woff2',
-  'project/fonts/Inter-Latin.woff2',
-  'project/fonts/Inter-LatinExt.woff2',
-  'project/fonts/Inter-OFL.txt',
   'project/fonts/OFL.txt',
   'theme/_index.scss',
   'theme/pklnx-carbon.css',
-  'theme/pklnx-fonts.css',
-  'theme/pklnx-tokens.json',
-  'theme/pklnx.css',
   'theme/tokens.json',
 ];
 

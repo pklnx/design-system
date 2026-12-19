@@ -14,7 +14,7 @@ import {
 } from './check-pack.mjs';
 
 // Captured with npm: `npm pack --dry-run --json --ignore-scripts` of this package (npm 11.21.3, without
-// the component library of #4 since #48), and of the package.json before it had a
+// the foundation and the component library of #4 since #48), and of the package.json before it had a
 // `files` list (brand assets, scripts, src; npm 10.9.4).
 const sample = readFileSync(new URL('./fixtures/pack-dry-run.json', import.meta.url), 'utf8');
 const sampleWithoutFiles = readFileSync(new URL('./fixtures/pack-dry-run-without-files.json', import.meta.url), 'utf8');
@@ -26,9 +26,9 @@ const pkg = {
 
 const packText = (paths) => JSON.stringify([{ name: '@pklnx/design-system', files: paths.map((path) => ({ path, size: 1, mode: 420 })) }]);
 
-test('the captured npm pack sample parses to the 21 expected files', () => {
+test('the captured npm pack sample parses to the 15 expected files', () => {
   const files = parsePackOutput(sample);
-  assert.equal(files.length, 21);
+  assert.equal(files.length, 15);
   assert.deepEqual([...files].sort(), [...EXPECTED_FILES].sort());
   assert.deepEqual(checkPack(sample, pkg), []);
 });
@@ -131,23 +131,6 @@ test('every export without a wildcard points at a file of the expected tarball',
   }
 });
 
-// design-system #4, part 1: the foundation's theme files and the Inter fonts are in the tarball and
-// exported; Inter's licence ships next to the fonts.
-test('the foundation files are expected in the tarball and exported', () => {
-  for (const f of ['theme/pklnx.css', 'theme/pklnx-fonts.css', 'theme/pklnx-tokens.json']) {
-    assert.ok(EXPECTED_FILES.includes(f), `${f} is expected`);
-    assert.equal(repoPkg.exports[`./${f}`], `./${f}`, `${f} is exported under its path`);
-    assert.ok(repoPkg.files.includes(f), `${f} is in files`);
-  }
-  for (const f of ['Inter-Latin.woff2', 'Inter-LatinExt.woff2', 'Inter-OFL.txt']) assert.ok(EXPECTED_FILES.includes(`project/fonts/${f}`), `${f} is expected`);
-  assert.equal(repoPkg.exports['./fonts/*'], './project/fonts/*', 'the fonts are exported through ./fonts/*');
-  assert.equal(repoPkg.version.startsWith('0.'), true);
-  for (const f of ['theme/foundation.json', 'scripts/foundation.mjs']) {
-    assert.deepEqual(checkPack(packText([...EXPECTED_FILES, f]), pkg), [`unexpected file in the tarball: ${f}`], `${f} stays out of the package`);
-  }
-  assert.deepEqual(checkPack(packText(EXPECTED_FILES.filter((p) => p !== 'project/fonts/Inter-Latin.woff2')), pkg), ['missing from the tarball: project/fonts/Inter-Latin.woff2']);
-});
-
 // #48: the component library and its dependencies are gone. The package ships CSS, SCSS, JSON and
 // fonts only, so it has no dependencies and no React peers; `@carbon/styles` stays an optional peer.
 test('checkDependencies: the repository package.json has no dependencies and no React peers', () => {
@@ -180,13 +163,18 @@ test('checkDependencies: any dependency fails, whatever its version, and so does
   assert.ok(checkPack('nonsense', { ...pkg, dependencies: { x: '1.0.0' } }).includes('package.json depends on "x", which is not allowed'));
 });
 
-// #48: the files of the removed component library are no longer expected; a pack that still carries
-// one names it.
+// #48: the files of the removed foundation and component library and the Inter fonts are no longer
+// expected; a pack that still carries one names it. IBM Plex stays under ./fonts/*.
 test('the removed files are unexpected in the tarball', () => {
-  for (const f of ['ui/index.js', 'ui/index.d.ts', 'ui/pklnx-ui.css']) {
+  for (const f of ['theme/pklnx.css', 'theme/pklnx-fonts.css', 'theme/pklnx-tokens.json', 'ui/index.js', 'ui/index.d.ts', 'ui/pklnx-ui.css', 'project/fonts/Inter-Latin.woff2', 'project/fonts/Inter-LatinExt.woff2', 'project/fonts/Inter-OFL.txt', 'theme/foundation.json', 'scripts/foundation.mjs']) {
     assert.equal(EXPECTED_FILES.includes(f), false, `${f} is not expected`);
     assert.deepEqual(checkPack(packText([...EXPECTED_FILES, f]), pkg), [`unexpected file in the tarball: ${f}`]);
   }
-  assert.equal(repoPkg.files.includes('ui'), false, 'ui is not in files');
-  for (const e of ['./ui', './ui/pklnx-ui.css']) assert.equal(Object.hasOwn(repoPkg.exports, e), false, `${e} is not exported`);
+  for (const f of ['ui', 'theme/pklnx.css', 'theme/pklnx-fonts.css', 'theme/pklnx-tokens.json']) assert.equal(repoPkg.files.includes(f), false, `${f} is not in files`);
+  for (const e of ['./ui', './ui/pklnx-ui.css', './theme/pklnx.css', './theme/pklnx-fonts.css', './theme/pklnx-tokens.json']) assert.equal(Object.hasOwn(repoPkg.exports, e), false, `${e} is not exported`);
+  assert.deepEqual(EXPECTED_FILES.filter((p) => p.startsWith('project/fonts/')), [
+    'project/fonts/IBMPlexMono-Regular.woff2', 'project/fonts/IBMPlexMono-SemiBold.woff2', 'project/fonts/IBMPlexSans-Italic.woff2',
+    'project/fonts/IBMPlexSans-Light.woff2', 'project/fonts/IBMPlexSans-Regular.woff2', 'project/fonts/IBMPlexSans-SemiBold.woff2', 'project/fonts/OFL.txt',
+  ]);
+  assert.equal(repoPkg.exports['./fonts/*'], './project/fonts/*', 'the fonts are exported through ./fonts/*');
 });

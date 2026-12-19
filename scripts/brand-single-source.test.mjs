@@ -14,7 +14,6 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deriveScale, logoColour, visited } from './palette.mjs';
-import { resolveFoundation } from './foundation.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const require = createRequire(import.meta.url);
@@ -321,7 +320,7 @@ const walk = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true })
 // check against brand.json.
 const GENERATED = new Set([
   'project/tokens.json', 'project/tokens.css', 'project/components/bundle.css', 'project/components/bundle.js',
-  'project/THIRD_PARTY_NOTICES.txt', 'project/fonts/OFL.txt', 'project/fonts/Inter-OFL.txt', 'project/assets/Logos/products/manifest.json',
+  'project/THIRD_PARTY_NOTICES.txt', 'project/fonts/OFL.txt', 'project/assets/Logos/products/manifest.json',
 ]);
 const handWritten = () => walk('project').filter((f) => /\.(md|html|css|js|ts|json|txt)$/.test(f) && !GENERATED.has(f));
 
@@ -330,35 +329,24 @@ test('the hand-written project files are scanned', () => {
   for (const f of ['project/README.md', 'project/components/EmailSignature/preview.html', 'project/components/EmailSignature/README.md', 'project/components/LogoUsage/README.md',
     'project/components/preview-shared.css', 'project/components/preview-din5008.js', 'project/assets/Logos/products/README.md', 'project/design-system.json']) assert.ok(files.includes(f), `${f} is scanned`);
   assert.ok(!files.some((f) => GENERATED.has(f) || /\.(svg|png)$/.test(f)));
-  // The licence texts under project/fonts/ are copied by the build (OFL.txt, Inter-OFL.txt), never hand-written.
+  // The licence text under project/fonts/ is copied by the build (OFL.txt), never hand-written.
   assert.deepEqual(files.filter((f) => f.startsWith('project/fonts/')), []);
 });
 
 // The palette and every colour derived from it are spelled out only in theme/brand.json and in
-// the pinned tables of scripts/palette.test.mjs and scripts/foundation.test.mjs. The email signature
-// has to inline its colours (mail clients have no CSS variables); the test below checks them against
-// their sources. Since #4 the derived colours include the foundation's palette-derived values (the
-// fitted accent, the subtle accent, the dark tag fill), and theme/foundation.json, which names the
-// palette by reference only, is scanned too, as are the hand-written .js sources (src/ui/ of #4).
-const foundation = resolveFoundation(JSON.parse(read('theme/foundation.json')), brandJson, scale, {
-  unicode: JSON.parse(read('node_modules/@fontsource-variable/inter/unicode.json')),
-});
-const FOUNDATION_DERIVED = ['accent', 'accent-subtle', 'tag-fill'].flatMap((n) => [foundation.colors.light[n], foundation.colors.dark[n]]);
+// the pinned table of scripts/palette.test.mjs. The email signature has to inline its colours (mail
+// clients have no CSS variables); the test below checks them against their sources. The hand-written
+// .js sources are scanned too.
 test('no script, source or hand-written project file spells out a palette colour or a colour derived from it', () => {
   const values = [...new Set([
     ...Object.values(brandJson.palette).map((c) => c.hex), ...Object.values(scale.step), ...Object.values(scale.hover),
-    ...Object.values(vis.light), ...Object.values(vis.dark), ...FOUNDATION_DERIVED,
+    ...Object.values(vis.light), ...Object.values(vis.dark),
   ].map((v) => v.toLowerCase()))];
   assert.ok(values.length >= 20, `${values.length} values`);
-  // Their values are pinned in foundation.test.mjs; this file may not spell them out either.
-  assert.equal(new Set(FOUNDATION_DERIVED).size, 6, 'the accent, the subtle accent and the tag fill differ in both themes');
-  assert.equal(FOUNDATION_DERIVED.filter((v) => v.startsWith('rgba(')).length, 2, 'the subtle accents are rgba()');
-  for (const v of FOUNDATION_DERIVED) assert.ok(values.includes(v.toLowerCase()));
-  const PINS = ['scripts/palette.test.mjs', 'scripts/foundation.test.mjs'];
+  const PINS = ['scripts/palette.test.mjs'];
   const files = [...walk('scripts'), ...walk('src')].filter((f) => /\.(mjs|js|py|jsx|css|scss)$/.test(f) && !PINS.includes(f));
-  files.push('theme/foundation.json');
   assert.ok(files.includes('scripts/palette.mjs') && files.includes('scripts/build.mjs') && files.includes('scripts/theme.test.mjs'));
-  assert.ok(files.includes('scripts/foundation.mjs') && files.includes('scripts/token-notes.mjs') && files.includes('scripts/brand-single-source.test.mjs'));
+  assert.ok(files.includes('scripts/token-notes.mjs') && files.includes('scripts/brand-single-source.test.mjs'));
   const inlined = { 'project/components/EmailSignature/preview.html': [tokens.light['link-primary'], brand.light.star] };
   for (const f of [...files, ...handWritten()]) {
     const text = read(f).toLowerCase();

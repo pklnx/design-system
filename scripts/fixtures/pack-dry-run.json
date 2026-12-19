@@ -3,10 +3,10 @@
     "id": "@pklnx/design-system@0.4.0",
     "name": "@pklnx/design-system",
     "version": "0.4.0",
-    "size": 547220,
-    "unpackedSize": 693357,
-    "shasum": "1fb9fe3861045ebfa9ff3f1097481fccc67613b9",
-    "integrity": "sha512-bnIdTqPReMtVZLgfHI53hunNUuAsxiEMabwhcfK3D4cuJcywpSIJG4gkKs6IaDw2jrBsKnkxf1KrYrGEW1NIfw==",
+    "size": 409463,
+    "unpackedSize": 527562,
+    "shasum": "69724fe908a0d3b37693088d929b060f392adb5f",
+    "integrity": "sha512-0MhC/vo03qGT8mUtnZh3iNgVNSE38nL38UB2GS1HYClfXbp4xbLzMypO6qLismVVVyAKfrkcDEWE4IpmKA4nvA==",
     "filename": "pklnx-design-system-0.4.0.tgz",
     "files": [
       {
@@ -26,12 +26,12 @@
       },
       {
         "path": "THIRD_PARTY_NOTICES.md",
-        "size": 48131,
+        "size": 43482,
         "mode": 420
       },
       {
         "path": "package.json",
-        "size": 2204,
+        "size": 1912,
         "mode": 420
       },
       {
@@ -65,21 +65,6 @@
         "mode": 420
       },
       {
-        "path": "project/fonts/Inter-Latin.woff2",
-        "size": 48256,
-        "mode": 420
-      },
-      {
-        "path": "project/fonts/Inter-LatinExt.woff2",
-        "size": 85068,
-        "mode": 420
-      },
-      {
-        "path": "project/fonts/Inter-OFL.txt",
-        "size": 4477,
-        "mode": 420
-      },
-      {
         "path": "project/fonts/OFL.txt",
         "size": 4361,
         "mode": 420
@@ -95,27 +80,12 @@
         "mode": 420
       },
       {
-        "path": "theme/pklnx-fonts.css",
-        "size": 1385,
-        "mode": 420
-      },
-      {
-        "path": "theme/pklnx-tokens.json",
-        "size": 9703,
-        "mode": 420
-      },
-      {
-        "path": "theme/pklnx.css",
-        "size": 11965,
-        "mode": 420
-      },
-      {
         "path": "theme/tokens.json",
         "size": 24086,
         "mode": 420
       }
     ],
-    "entryCount": 21,
+    "entryCount": 15,
     "bundled": []
   }
 ]

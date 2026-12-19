@@ -124,46 +124,36 @@ test('build_site.mjs: the pages, the previews and the static files are written',
   }
 });
 
-// design-system #4: the foundation (tokens named pklnx-*) comes first on the Colors, Typography and
-// Spacing pages, the Carbon tokens follow under "Carbon (transitional)". The expected lists come from
-// project/tokens.json.
-test('build_site.mjs: the Colors, Typography and Spacing pages show the foundation first, then Carbon (transitional)', (t) => {
+// #48: the foundation of #4 is gone. The Colors, Typography and Spacing pages show the Carbon tokens
+// only, with no Foundation section and no pklnx-* token. The expected lists come from project/tokens.json.
+test('build_site.mjs: the Colors, Typography and Spacing pages show every Carbon token and no foundation', (t) => {
   const out = tempDir(t);
   runScript('build_site.mjs', [out]);
   const tj = json('project/tokens.json');
-  const isF = (n) => n.startsWith('pklnx-');
-  const split = (file) => {
-    const html = readFileSync(path.join(out, file), 'utf8');
-    const f = html.indexOf('<h2 class="section-title" id="foundation">Foundation</h2>');
-    const c = html.indexOf('<h2 class="section-title" id="carbon">Carbon (transitional)</h2>');
-    assert.ok(f > 0 && c > f, `${file}: Foundation, then Carbon (transitional)`);
-    return [html.slice(f, c), html.slice(c)];
-  };
   const cell = (name) => `<td class="mono nowrap">${escHtml(name)}</td>`;
-  const [fColors, cColors] = split('colors.html');
+  const page = (file) => readFileSync(path.join(out, file), 'utf8');
+  for (const file of ['colors.html', 'typography.html', 'spacing.html']) {
+    const html = page(file);
+    assert.doesNotMatch(html, /id="foundation"|>Foundation<|Carbon \(transitional\)|--pklnx-|pklnx-(ground|accent|surface|space-|radius-|shadow-)/, `${file}: no foundation`);
+  }
   const colorNames = tj.color.tokens.map((x) => x.name);
-  assert.ok(colorNames.filter(isF).length >= 28 && colorNames.filter((n) => !isF(n)).length > 100);
-  for (const n of colorNames) {
-    assert.equal(fColors.includes(cell(n)), isF(n), `colors.html: ${n} in the foundation section`);
-    assert.equal(cColors.includes(cell(n)), !isF(n), `colors.html: ${n} in the Carbon section`);
-  }
-  assert.ok(fColors.includes('style="background:var(--pklnx-accent)"'), 'colors.html: the swatch reads the custom property of tokens.css');
-  const [fType, cType] = split('typography.html');
+  assert.ok(colorNames.length > 100 && !colorNames.some((n) => n.startsWith('pklnx-')), 'project/tokens.json: Carbon colors only');
+  for (const n of colorNames) assert.ok(page('colors.html').includes(cell(n)), `colors.html: ${n}`);
   for (const st of tj.type.groups.flatMap((g) => g.styles)) {
-    const row = `<div class="mono">${escHtml(st.name)}</div>`;
-    assert.equal(fType.includes(row), isF(st.name), `typography.html: ${st.name} in the foundation section`);
-    assert.equal(cType.includes(row), !isF(st.name), `typography.html: ${st.name} in the Carbon section`);
-    assert.ok((isF(st.name) ? fType : cType).includes(`<div class="${escHtml(st.name)}" lang="de">${escHtml(st.sample)}</div>`), `typography.html: ${st.name} sample in its class`);
+    assert.ok(!st.name.startsWith('pklnx-'), `type: ${st.name}`);
+    assert.ok(page('typography.html').includes(`<div class="${escHtml(st.name)}" lang="de">${escHtml(st.sample)}</div>`), `typography.html: ${st.name} sample in its class`);
   }
-  const [fSp, cSp] = split('spacing.html');
-  for (const fam of ['spacing', 'size', 'radius', 'shadow', 'blur', 'opacity']) {
+  assert.deepEqual(Object.keys(tj.type.families), ['sans', 'mono']);
+  for (const fam of ['shadow', 'blur', 'opacity']) assert.equal(Object.hasOwn(tj, fam), false, `project/tokens.json: no ${fam} family`);
+  for (const fam of ['spacing', 'size', 'radius']) {
+    assert.ok(tj[fam].tokens.length > 0, fam);
     for (const x of tj[fam].tokens) {
-      assert.equal(fSp.includes(cell(x.name)), isF(x.name), `spacing.html: ${x.name} in the foundation section`);
-      assert.equal(cSp.includes(cell(x.name)), !isF(x.name), `spacing.html: ${x.name} in the Carbon section`);
+      assert.ok(!x.name.startsWith('pklnx-'), `${fam}: ${x.name}`);
+      assert.ok(page('spacing.html').includes(cell(x.name)), `spacing.html: ${x.name}`);
     }
   }
-  for (const label of ['Spacing', 'Size', 'Radius', 'Shadow', 'Blur', 'Opacity']) assert.ok(fSp.includes(`<h3 class="group-title">${label}</h3>`), `spacing.html: foundation ${label}`);
-  assert.ok(fSp.includes('box-shadow:var(--pklnx-shadow-popover)'), 'spacing.html: the shadow sample');
+  for (const label of ['Spacing', 'Size', 'Radius']) assert.ok(page('spacing.html').includes(`<h2 class="group-title">${label}</h2>`), `spacing.html: ${label}`);
+  for (const label of ['Shadow', 'Blur', 'Opacity']) assert.ok(!page('spacing.html').includes(`>${label}</h`), `spacing.html: no ${label}`);
 });
 
 test('build_site.mjs: the assets page names and ships every indexed asset', (t) => {

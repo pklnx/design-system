@@ -2,8 +2,7 @@
 //   - deriveScale(brand): the ten steps 10-100 and their hover values that replace Carbon's
 //     interactive Blue, step for step
 //   - visited(brand, scale): the visited-link colours, from the second accent
-//   - fitLightness(hex, grounds, min, theme): the fit rule that visited and the foundation of #4
-//     (scripts/foundation.mjs) use
+//   - fitLightness(hex, grounds, min, theme): the fit rule that visited uses
 //   - the contrast check of the build: the pairs, rgba compositing and the report
 //   - logoColour(brand, value, scope): a colour of brand.json `logo` resolved to its hex (pklnx/design-system-legacy#91)
 // Colour maths in OKLCH (Björn Ottosson's OKLab, https://bottosson.github.io/posts/oklab/).
@@ -153,7 +152,7 @@ export function over(colour, ground) {
   return rgbToHex([1, 2, 3].map((i, j) => (Number(m[i]) * alpha + g[j] * (1 - alpha)) / 255));
 }
 
-// The fit rule (pklnx/design-system-legacy#90, generalized for the foundation of #4): the colour's OKLCH
+// The fit rule (pklnx/design-system-legacy#90): the colour's OKLCH
 // lightness moves away from the grounds in steps of 0.001, hue and chroma kept (darker in the light
 // theme, lighter in the dark theme), until it reaches `min` on every ground. The colour itself is
 // returned when it already holds (step 0). `grounds` are opaque hex colours.
