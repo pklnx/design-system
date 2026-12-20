@@ -1,13 +1,13 @@
 [
   {
-    "id": "@pklnx/design-system@0.4.0",
+    "id": "@pklnx/design-system@0.5.0",
     "name": "@pklnx/design-system",
-    "version": "0.4.0",
-    "size": 593151,
-    "unpackedSize": 740582,
-    "shasum": "87987e491e897482be78e7d0f35ee948af6ce1d7",
-    "integrity": "sha512-rT1UeqP6NRkdRxBm8mnXxVk1quuMON/q/eSRqyVllSc7H3LXt/5ZU3O5YrjfOcXjkNTcoOqY6kQCYAydTP9aJw==",
-    "filename": "pklnx-design-system-0.4.0.tgz",
+    "version": "0.5.0",
+    "size": 593217,
+    "unpackedSize": 740752,
+    "shasum": "8698e3e26605a0560c0a66bbad5359f6eebd1371",
+    "integrity": "sha512-OWF2SO/Eh4W5wKifH3JiMOBTCm6GM3rxZqaQ3A0qEGGUbN3Bmn6EsmzCua+M1ZqmSHJVQU0cRu+3vId/FXa+4w==",
+    "filename": "pklnx-design-system-0.5.0.tgz",
     "files": [
       {
         "path": "BRAND-ASSETS.md",
@@ -26,7 +26,7 @@
       },
       {
         "path": "README.md",
-        "size": 53241,
+        "size": 53411,
         "mode": 420
       },
       {
