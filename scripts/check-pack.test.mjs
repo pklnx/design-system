@@ -185,8 +185,8 @@ test('every export without a wildcard points at a file of the expected tarball',
   }
 });
 
-// #48: the component library and its dependencies are gone. The package ships CSS, SCSS, JSON and
-// fonts only, so it has no dependencies and no React peers; `@carbon/styles` stays an optional peer.
+// #48: the component library and its dependencies are gone. The package ships CSS, SCSS, JSON,
+// fonts and the archivum brand files (#50) only, so it has no dependencies and no React peers; `@carbon/styles` stays an optional peer.
 test('checkDependencies: the repository package.json has no dependencies and no React peers', () => {
   assert.deepEqual(ALLOWED_DEPENDENCIES, []);
   assert.deepEqual(OPTIONAL_PEERS, []);

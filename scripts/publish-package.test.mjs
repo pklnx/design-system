@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { PUBLISH_GUARD as GUARD } from './check-pack.mjs';
 
 const run = promisify(execFile);
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -64,7 +65,6 @@ async function makeTarball(dir, manifest, file = `pklnx-design-system-${manifest
 }
 
 // As the release packs it since #49: no "private", and the prepublishOnly guard among the scripts.
-const GUARD = "node -e \"console.error('@pklnx/design-system is published only by the Release workflow (README, Releasing)');process.exit(1)\"";
 const manifestOf = (version, extra = {}) => ({ name: PACKAGE, version, description: 'test package', scripts: { prepublishOnly: GUARD }, ...extra });
 const integrityOf = (bytes) => `sha512-${createHash('sha512').update(bytes).digest('base64')}`;
 

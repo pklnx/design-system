@@ -52,8 +52,8 @@ export const EXPECTED_FILES = [
   'theme/vitepress.css',
 ];
 
-// The package has no dependencies (#48): it ships CSS, SCSS, JSON and fonts only, so a consumer
-// installs nothing with it. Any `dependencies` entry fails. ALLOWED_DEPENDENCIES and OPTIONAL_PEERS
+// The package has no dependencies (#48): it ships CSS, SCSS, JSON, fonts and the archivum brand
+// files (ARCHIVUM_MARKS) only, so a consumer installs nothing with it. Any `dependencies` entry fails. ALLOWED_DEPENDENCIES and OPTIONAL_PEERS
 // stay as the hooks of checkDependencies, both empty; `@carbon/styles` is an optional peer that is
 // not checked here (README, "Package").
 export const ALLOWED_DEPENDENCIES = [];

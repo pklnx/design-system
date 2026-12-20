@@ -32,7 +32,7 @@ The theme is published as `@pklnx/design-system` to GitHub Packages (`https://np
 
 Every install from `npm.pkg.github.com` needs a token, also for a public package, because GitHub's npm registry requires authentication for every install:
 
-- in GitHub Actions, the consumer's `GITHUB_TOKEN` with `permissions: packages: read` (the repository needs read access to the package, see [GitHub Packages](#github-packages));
+- in GitHub Actions, the consumer's `GITHUB_TOKEN` with `permissions: packages: read` (read access to the package; if its install gets 403, see [GitHub Packages](#github-packages));
 - locally, a classic personal access token with `read:packages`;
 - in a Docker build, the token as a build secret, never as a build argument or in a layer.
 
@@ -190,7 +190,7 @@ The last job of the release workflow, `publish`, calls `.github/workflows/publis
 4. checks that the tarball's `package.json` names `@pklnx/design-system` at version `X.Y.Z`;
 5. publishes the tarball unchanged to `https://npm.pkg.github.com` with the job's `GITHUB_TOKEN`, then downloads it from the registry and compares it with the release asset byte for byte.
 
-Publishing happens only through this workflow. In a checkout, the `prepublishOnly` script of `package.json` stops `npm publish` before anything is packed or sent, and prints where to look (this section); `scripts/check-pack.mjs` (`checkPublishGuard`) keeps it exact, and `scripts/publish-guard.test.mjs` runs it with npm against a stand-in registry. It does not run for `npm publish <tarball>`, for `npm pack` or on install. `--ignore-scripts` skips it, which is why nobody publishes by hand. `publishConfig` in `package.json` only sets the default registry (`https://npm.pkg.github.com`) for a plain `npm publish`; `--registry` and a `@pklnx:registry=` line override it, so it is no guard.
+Publishing happens only through this workflow. In a checkout, the `prepublishOnly` script of `package.json` stops `npm publish` before anything is packed or sent, and prints where to look (this section); `scripts/check-pack.mjs` (`checkPublishGuard`) keeps it exact, and `scripts/publish-guard.test.mjs` runs it with npm against a stand-in registry. It does not run for `npm publish <tarball>`, for `npm pack` or on install. `--ignore-scripts` skips it; publishing by hand is not allowed. `publishConfig` in `package.json` only sets the default registry (`https://npm.pkg.github.com`) for a plain `npm publish`; `--registry` and a `@pklnx:registry=` line override it, so it is no guard.
 
 The step sends the request `npm publish` sends (`PUT` of the package document with the version's manifest, its `sha512` integrity and the tarball as base64 attachment) with `curl`: it publishes the release asset byte for byte (repacking would change its integrity), runs no npm and no repository code, reads the version back from the registry and compares it with the release asset, and its shell steps are tested against a stand-in registry (`scripts/publish-package.test.mjs`). Releases up to 0.4.0 packed `"private": true`; the registry's copy of their manifest leaves it out. A version that is already in the registry with the same integrity is a success with a notice, so the workflow can be run again; with another integrity it fails. A version older than the registry's `latest` gets the dist-tag `backfill` instead of `latest`.
 
