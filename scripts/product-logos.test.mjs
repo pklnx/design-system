@@ -685,7 +685,9 @@ const show = (r) => `(L) ${r.L.n} px, mean ${r.L.mean.toFixed(1)}; (C) ${r.C.n} 
 // tile but far in hue: at 16 px the two are told apart by colour, which (L) cannot see. (C)'s
 // thresholds sit between the counter-proofs below and the real pairs: the orchid recolour of pklnx
 // (hue only) reaches 160 px and 0.0875, archivum / pklnx 202 px and 0.1363, so (C) asks for the hue
-// difference plus about 20 px of real shape difference. ΔE 0.10 is several times OKLab's
+// difference plus about 20 px of any difference beyond the hue. That can be a slight misregistration
+// of the same shape: the pklnx plates in orchid moved by half a pixel pass (C) (review of #50). In
+// effect (C) is a hue criterion with a small margin; the exact pins below keep the real pairs fixed. ΔE 0.10 is several times OKLab's
 // just-noticeable difference (about 0.02). archivum is set apart from pklnx at 16 px mainly by its
 // tile colour, which the brand rule forbids to change; in single colour it differs from the pklnx
 // mark only by its tray faces. archivum against dokumentum's favicon recoloured to orchid still

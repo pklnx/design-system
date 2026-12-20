@@ -39,7 +39,7 @@ const flat = (text) => text.replace(/\s+/g, ' ');
 // #50: the brand-asset exception names the archivum marks in the package and their terms.
 test('NOTICE: the package contains the archivum marks under the terms in BRAND-ASSETS.md, which it contains as well', () => {
   const notice = flat(read('NOTICE'));
-  assert.ok(notice.includes('- the brand assets listed in BRAND-ASSETS.md (all rights reserved). The package contains some of them, the marks of the product archivum, under the terms in BRAND-ASSETS.md, which the package contains as well;'), 'the exception');
+  assert.ok(notice.includes('- the brand assets listed in BRAND-ASSETS.md (all rights reserved). The package contains some of them, marks, lockups and app icons of the product archivum, under the terms in BRAND-ASSETS.md, which the package contains as well;'), 'the exception');
   assert.doesNotMatch(notice, /none of them is in the package/i);
 });
 
@@ -50,14 +50,16 @@ test('BRAND-ASSETS.md: archivum in the list, "In the package" with its terms, th
   assert.doesNotMatch(all, /none of them is in the package/i);
   const pkg = /^## In the package\n([\s\S]*?)(?=^## )/m.exec(text)?.[1];
   assert.ok(pkg, 'a section "In the package" before "Files"');
-  assert.equal(flat(pkg).trim(), 'The package contains the archivum files listed in its `package.json` `files`. They remain brand assets of pklnx.space, all rights reserved. Unchanged, they may be used as the marks of the pklnx product archivum: in its web interface, its documentation and its container image, and in copies of these made under archivum\'s licence. Any other use, and any change to them, needs permission.');
+  assert.equal(flat(pkg).trim(), 'The package contains the archivum files listed in its `package.json` `files`. They remain brand assets of pklnx.space, all rights reserved. Unchanged, they may be used as the marks of the pklnx product archivum: in its web interface, its documentation and its container image as distributed by pklnx.space. Any other use, and any change to them, needs permission.');
   assert.match(all, /`project\/assets\/Logos\/products\/`, and their copies in the package/);
 });
 
 // The old name of the product that moved away in pklnx/design-system-legacy#137, as a whole word. Narrowed
 // by #50 after the maintainer's decision of 2026-12-19: the product returns as archivum, "an email
 // archive for companies", and "email archive" must not match. Built from parts, so this file does not
-// match itself. Plural and run-together forms, and the hyphenated spelling of "email" before it, are not covered; that is accepted.
+// match itself. Known edges, accepted: the hyphenated spelling of "email" followed by "archive" still
+// matches (a false positive: the hyphen is a word boundary); plurals and forms joined by "_" or "/"
+// are not caught.
 const OLD_NAME = new RegExp(`\\b${['mail', 'archive'].join('[- ]')}\\b`, 'i');
 
 test('the old-name ban matches the old name in its forms, but not "email archive"', () => {

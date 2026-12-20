@@ -3,15 +3,15 @@
     "id": "@pklnx/design-system@0.4.0",
     "name": "@pklnx/design-system",
     "version": "0.4.0",
-    "size": 592241,
-    "unpackedSize": 737797,
-    "shasum": "b95496ee06581ee293103fb566298a48ba11588d",
-    "integrity": "sha512-8zrHs/80O4qFPNuxkbYY83STG5nkTNSNPcBvAl2u9BS3p9d3ebp/dnC/oGIz1f9WhldczamkP/dE4p6E+wA2UA==",
+    "size": 592296,
+    "unpackedSize": 737960,
+    "shasum": "ade5e761232559b1ded2416ec08ce3be20382295",
+    "integrity": "sha512-sNyFt/fIEQuyY22h3SLd2f9Onw5YNLYP4xXfQ0fU1eDMh2Vr6r5X13d3KakJ/sttfSEG32dG61P+yFxMfBoXpA==",
     "filename": "pklnx-design-system-0.4.0.tgz",
     "files": [
       {
         "path": "BRAND-ASSETS.md",
-        "size": 1842,
+        "size": 1818,
         "mode": 420
       },
       {
@@ -21,12 +21,12 @@
       },
       {
         "path": "NOTICE",
-        "size": 987,
+        "size": 1008,
         "mode": 420
       },
       {
         "path": "README.md",
-        "size": 50658,
+        "size": 50824,
         "mode": 420
       },
       {

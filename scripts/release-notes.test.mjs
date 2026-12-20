@@ -663,5 +663,8 @@ test('a previous package.json with an unreadable `exports` fails the notes', () 
 test('the real package.json and the baseline: the exports equal those of v0.3.0 (./theme/vitepress.css included) plus ./brand/archivum/*', () => {
   const notes = withTarball((tarballPath) => buildNotes({ tag: 'v0.5.0', tarballPath, run: fakeGit(null).run }));
   assert.equal(breakingSection(notes), ['## Breaking changes', '', NONE_FOUND, ''].join('\n'));
-  assert.match(exportsSection(notes), /^## Exports\n\nChanges to `exports` in `package\.json` since v0\.3\.0 \(pklnx\/design-system-legacy\):\n\n- added `\.\/brand\/archivum\/\*`: `\.\/project\/assets\/Logos\/products\/archivum-\*`\n?$/);
+  assert.equal(exportsSection(notes), [
+    '## Exports', '', 'Changes to `exports` in `package.json` since v0.3.0 (pklnx/design-system-legacy):', '',
+    '- added `./brand/archivum/*`: `./project/assets/Logos/products/archivum-*`', '',
+  ].join('\n'));
 });

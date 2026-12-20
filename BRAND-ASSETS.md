@@ -25,8 +25,8 @@ in [LICENSE](LICENSE), except as "In the package" below allows.
 The package contains the archivum files listed in its `package.json` `files`.
 They remain brand assets of pklnx.space, all rights reserved. Unchanged, they
 may be used as the marks of the pklnx product archivum: in its web interface,
-its documentation and its container image, and in copies of these made under
-archivum's licence. Any other use, and any change to them, needs permission.
+its documentation and its container image as distributed by pklnx.space. Any
+other use, and any change to them, needs permission.
 
 ## Files
 

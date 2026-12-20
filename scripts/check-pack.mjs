@@ -6,7 +6,7 @@
 // lifecycle script, and it has no dependencies (checkDependencies). The file list is the only guard that keeps brand assets
 // (theme/logo-geometry.json, project/assets) and build inputs out of a public
 // release that consumers pin by URL, so the list is spelled out file by file. The one exception
-// (#50): exactly the twelve archivum marks below (ARCHIVUM_MARKS), which archivum's web interface
+// (#50): exactly the twelve archivum files below (ARCHIVUM_MARKS: marks, lockups and app icons), which archivum's web interface
 // and docs use, ship under ./brand/archivum/*, with their terms in BRAND-ASSETS.md, which ships
 // too. No other brand asset is in the package.
 

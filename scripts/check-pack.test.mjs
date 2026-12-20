@@ -81,7 +81,7 @@ test('BRAND-ASSETS.md is expected in the tarball and listed in files; a pack wit
 const resolvePattern = (key, target, subpath) => {
   const [pre, post] = key.split('*');
   if (!subpath.startsWith(pre) || !subpath.endsWith(post) || subpath.length < pre.length + post.length) return null;
-  return target.replace('*', subpath.slice(pre.length, subpath.length - post.length)).replace(/^\.\//, '');
+  return target.replaceAll('*', subpath.slice(pre.length, subpath.length - post.length)).replace(/^\.\//, '');
 };
 
 test('./brand/archivum/* resolves each of the twelve consumer paths to an expected file, and nothing else to one', () => {
