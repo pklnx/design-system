@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ALLOWED_DEPENDENCIES,
+  ARCHIVUM_MARKS,
   EXPECTED_FILES,
   LIFECYCLE_SCRIPTS,
   OPTIONAL_PEERS,
@@ -14,7 +15,8 @@ import {
 } from './check-pack.mjs';
 
 // Captured with npm: `npm pack --dry-run --json --ignore-scripts` of this package (npm 11.21.3, without
-// the foundation and the component library of #4 since #48), and of the package.json before it had a
+// the foundation and the component library of #4 since #48, with BRAND-ASSETS.md and the archivum
+// marks since #50), and of the package.json before it had a
 // `files` list (brand assets, scripts, src; npm 10.9.4).
 const sample = readFileSync(new URL('./fixtures/pack-dry-run.json', import.meta.url), 'utf8');
 const sampleWithoutFiles = readFileSync(new URL('./fixtures/pack-dry-run-without-files.json', import.meta.url), 'utf8');
@@ -24,11 +26,13 @@ const pkg = {
   peerDependenciesMeta: { '@carbon/styles': { optional: true } },
 };
 
+const repoPkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+
 const packText = (paths) => JSON.stringify([{ name: '@pklnx/design-system', files: paths.map((path) => ({ path, size: 1, mode: 420 })) }]);
 
-test('the captured npm pack sample parses to the 16 expected files', () => {
+test('the captured npm pack sample parses to the 29 expected files', () => {
   const files = parsePackOutput(sample);
-  assert.equal(files.length, 16);
+  assert.equal(files.length, 29);
   assert.deepEqual([...files].sort(), [...EXPECTED_FILES].sort());
   assert.deepEqual(checkPack(sample, pkg), []);
 });
@@ -43,11 +47,58 @@ test('an extra brand asset fails', () => {
   assert.deepEqual(problems, ['unexpected file in the tarball: theme/logo-geometry.json']);
 });
 
-test('no brand asset under project/assets is ever expected in the tarball', () => {
-  assert.deepEqual(EXPECTED_FILES.filter((p) => p.startsWith('project/assets/') || p === 'project/assets'), []);
-  for (const asset of ['project/assets/Logos/products/dokumentum-mark-light.svg', 'project/assets/Social/dokumentum-social.png']) {
+// #50: the only brand assets in the tarball are the twelve archivum marks its web interface and docs
+// use, each listed by name in `files`; every other product asset still fails.
+const ARCHIVUM_12 = [
+  'archivum-favicon.svg', 'archivum-favicon-32.png', 'archivum-apple-touch-icon.png',
+  'archivum-icon-192.png', 'archivum-icon-512.png', 'archivum-icon-maskable-512.png',
+  'archivum-mark-light.svg', 'archivum-mark-dark.svg', 'archivum-mark-small-light.svg', 'archivum-mark-small-dark.svg',
+  'archivum-lockup-light.svg', 'archivum-lockup-dark.svg',
+].map((f) => `project/assets/Logos/products/${f}`);
+
+test('exactly the twelve archivum marks are expected under project/assets, each listed in files; other product assets fail', () => {
+  assert.deepEqual(EXPECTED_FILES.filter((p) => p.startsWith('project/assets/') || p === 'project/assets').sort(), [...ARCHIVUM_12].sort());
+  assert.deepEqual([...ARCHIVUM_MARKS].sort(), [...ARCHIVUM_12].sort());
+  assert.deepEqual(repoPkg.files.filter((p) => p.startsWith('project/assets')).sort(), [...ARCHIVUM_12].sort(), 'files lists them by name, no directory');
+  for (const asset of ['project/assets/Logos/products/dokumentum-mark-light.svg', 'project/assets/Social/dokumentum-social.png',
+    'project/assets/Logos/products/archivum-app-icon-default.svg', 'project/assets/Social/archivum-social.png',
+    'project/assets/Logos/products/archivum-mark-black.svg', 'project/assets/Logos/pklnx-mark-light.svg']) {
     assert.deepEqual(checkPack(packText([...EXPECTED_FILES, asset]), pkg), [`unexpected file in the tarball: ${asset}`]);
   }
+  const one = ARCHIVUM_12[0];
+  assert.deepEqual(checkPack(packText(EXPECTED_FILES.filter((p) => p !== one)), pkg), [`missing from the tarball: ${one}`]);
+});
+
+// #50: the terms of the shipped marks ship with them.
+test('BRAND-ASSETS.md is expected in the tarball and listed in files; a pack without it fails', () => {
+  assert.ok(EXPECTED_FILES.includes('BRAND-ASSETS.md'), 'expected');
+  assert.ok(repoPkg.files.includes('BRAND-ASSETS.md'), 'in files');
+  assert.deepEqual(checkPack(packText(EXPECTED_FILES.filter((p) => p !== 'BRAND-ASSETS.md')), pkg), ['missing from the tarball: BRAND-ASSETS.md']);
+});
+
+// Resolves a subpath through a package.json exports pattern with one "*" (Node's rule: the part the
+// "*" matches is put into the target's "*"), or returns null when the key does not match.
+const resolvePattern = (key, target, subpath) => {
+  const [pre, post] = key.split('*');
+  if (!subpath.startsWith(pre) || !subpath.endsWith(post) || subpath.length < pre.length + post.length) return null;
+  return target.replaceAll('*', subpath.slice(pre.length, subpath.length - post.length)).replace(/^\.\//, '');
+};
+
+test('./brand/archivum/* resolves each of the twelve consumer paths to an expected file, and nothing else to one', () => {
+  const key = './brand/archivum/*';
+  const target = repoPkg.exports[key];
+  assert.equal(target, './project/assets/Logos/products/archivum-*');
+  for (const file of ARCHIVUM_12) {
+    const consumer = `./brand/archivum/${file.split('/').pop().replace(/^archivum-/, '')}`;
+    const resolved = resolvePattern(key, target, consumer);
+    assert.equal(resolved, file, consumer);
+    assert.ok(EXPECTED_FILES.includes(resolved), `${consumer} -> ${resolved} is in the tarball`);
+  }
+  for (const consumer of ['./brand/archivum/app-icon-default.svg', './brand/archivum/social.png', './brand/archivum/mark-black.svg']) {
+    const resolved = resolvePattern(key, target, consumer);
+    assert.ok(resolved && !EXPECTED_FILES.includes(resolved), `${consumer} -> ${resolved} is not in the tarball`);
+  }
+  assert.equal(resolvePattern(key, target, './brand/dokumentum/mark-light.svg'), null);
 });
 
 test('a missing font fails', () => {
@@ -106,7 +157,6 @@ test('the repository package.json has no lifecycle script', () => {
 // Sass file, so a plain JS import of the package resolved to Sass instead of failing. Only
 // Sass tooling (the `sass` condition) resolves it now; dropping a condition is a minor release
 // while the version is 0.x (README, "Version policy").
-const repoPkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 test('exports["./theme"] has the sass condition and nothing else', () => {
   assert.deepEqual(repoPkg.exports['./theme'], { sass: './theme/_index.scss' });

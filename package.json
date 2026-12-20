@@ -20,7 +20,20 @@
     "theme/vitepress.css",
     "project/fonts",
     "THIRD_PARTY_NOTICES.md",
-    "NOTICE"
+    "NOTICE",
+    "BRAND-ASSETS.md",
+    "project/assets/Logos/products/archivum-favicon.svg",
+    "project/assets/Logos/products/archivum-favicon-32.png",
+    "project/assets/Logos/products/archivum-apple-touch-icon.png",
+    "project/assets/Logos/products/archivum-icon-192.png",
+    "project/assets/Logos/products/archivum-icon-512.png",
+    "project/assets/Logos/products/archivum-icon-maskable-512.png",
+    "project/assets/Logos/products/archivum-mark-light.svg",
+    "project/assets/Logos/products/archivum-mark-dark.svg",
+    "project/assets/Logos/products/archivum-mark-small-light.svg",
+    "project/assets/Logos/products/archivum-mark-small-dark.svg",
+    "project/assets/Logos/products/archivum-lockup-light.svg",
+    "project/assets/Logos/products/archivum-lockup-dark.svg"
   ],
   "exports": {
     "./theme/pklnx-carbon.css": "./theme/pklnx-carbon.css",
@@ -30,6 +43,7 @@
     "./theme/tokens.json": "./theme/tokens.json",
     "./theme/vitepress.css": "./theme/vitepress.css",
     "./fonts/*": "./project/fonts/*",
+    "./brand/archivum/*": "./project/assets/Logos/products/archivum-*",
     "./package.json": "./package.json"
   },
   "sideEffects": [

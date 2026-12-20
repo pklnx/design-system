@@ -28,10 +28,12 @@
     "light": { "ink": "#161616", "star": "indigo", "ground": "#ffffff" },
     "tiles": {
       "dokumentum": { "top": "#7d80dc", "bottom": "indigo", "deep": "#262869" },
-      "pklnx": { "top": "#b8b4ff", "bottom": "#7a74e3", "deep": "#39348f" }
+      "pklnx": { "top": "#b8b4ff", "bottom": "#7a74e3", "deep": "#39348f" },
+      "archivum": { "top": "#c88ae0", "bottom": "orchid", "deep": "#4b125d" }
     },
     "marks": {
-      "dokumentum": { "light": "indigo", "dark": "tiles.dokumentum.top" }
+      "dokumentum": { "light": "indigo", "dark": "tiles.dokumentum.top" },
+      "archivum": { "light": "orchid", "dark": "tiles.archivum.top" }
     },
     "modes": {
       "default": { "ground-top": "top", "ground-bottom": "bottom", "glyph-top": "#ffffff", "glyph-bottom": "#eef0ff", "accent": "bottom", "cut": "deep", "frost": "#ffffff", "frost-opacity": 0.55, "shadow": "deep", "highlight-opacity": 0.32 },
@@ -39,7 +41,7 @@
       "tinted": { "ground-top": "#3a3a3e", "ground-bottom": "#1a1a1c", "glyph-top": "#f2f2f7", "glyph-bottom": "#b9b9c2", "accent": "ground-bottom", "cut": "ground-bottom", "frost": "#ffffff", "frost-opacity": 0.35, "shadow": "#000000", "highlight-opacity": 0.1 }
     },
     "cover": {
-      "dark": { "brand": "periwinkle", "tint": "indigo", "highlight": "tiles.dokumentum.deep", "accent": "#c88ae0" },
+      "dark": { "brand": "periwinkle", "tint": "indigo", "highlight": "tiles.dokumentum.deep", "accent": "tiles.archivum.top" },
       "light": { "brand": "indigo", "tint": "lilac", "highlight": "lavender", "accent": "orchid" }
     }
   }

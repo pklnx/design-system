@@ -71,7 +71,28 @@
     "products/dokumentum-icon-layer-front.svg",
     "products/dokumentum-icon-layer-fold.svg",
     "products/dokumentum-icon-layer-lines.svg",
-    "products/dokumentum-icon-layer-bookmark.svg"
+    "products/dokumentum-icon-layer-bookmark.svg",
+    "products/archivum-app-icon-dark.svg",
+    "products/archivum-app-icon-default.svg",
+    "products/archivum-app-icon-tinted.svg",
+    "products/archivum-apple-touch-icon.png",
+    "products/archivum-apple-touch-icon.svg",
+    "products/archivum-favicon-32.png",
+    "products/archivum-favicon.svg",
+    "products/archivum-icon-192.png",
+    "products/archivum-icon-512.png",
+    "products/archivum-icon-maskable-512.png",
+    "products/archivum-icon-maskable.svg",
+    "products/archivum-lockup-black.svg",
+    "products/archivum-lockup-dark.svg",
+    "products/archivum-lockup-light.svg",
+    "products/archivum-lockup-white.svg",
+    "products/archivum-mark-black.svg",
+    "products/archivum-mark-dark.svg",
+    "products/archivum-mark-light.svg",
+    "products/archivum-mark-small-dark.svg",
+    "products/archivum-mark-small-light.svg",
+    "products/archivum-mark-white.svg"
    ],
    "files": {
     "pklnx-wordmark-dark.svg": {
@@ -331,6 +352,132 @@
      "blob": "bc9d8d8011d5be28cc3d7bd7dde41fb4",
      "size": 1099,
      "type": "image/svg+xml"
+    },
+    "products/archivum-app-icon-dark.svg": {
+     "name": "products/archivum-app-icon-dark.svg",
+     "blob": "746ef8926ee5a7be70dea5f65c9e3658",
+     "size": 2898,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-app-icon-default.svg": {
+     "name": "products/archivum-app-icon-default.svg",
+     "blob": "63c698909cb0162f5c14196f402d4561",
+     "size": 2897,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-app-icon-tinted.svg": {
+     "name": "products/archivum-app-icon-tinted.svg",
+     "blob": "9da4cb10faacdbbfc4a63c80b0788bcc",
+     "size": 2896,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-apple-touch-icon.png": {
+     "name": "products/archivum-apple-touch-icon.png",
+     "blob": "2d8835e371ab2f1fe9be8573f4add04a",
+     "size": 18296,
+     "type": "image/png"
+    },
+    "products/archivum-apple-touch-icon.svg": {
+     "name": "products/archivum-apple-touch-icon.svg",
+     "blob": "9b6e2bcfa640d4959dad86f7bf175ba7",
+     "size": 2521,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-favicon-32.png": {
+     "name": "products/archivum-favicon-32.png",
+     "blob": "0d733ecd26c88738997b1dd823daa05c",
+     "size": 802,
+     "type": "image/png"
+    },
+    "products/archivum-favicon.svg": {
+     "name": "products/archivum-favicon.svg",
+     "blob": "ad391d1b97e6509efa9ceb8c4339415b",
+     "size": 1709,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-icon-192.png": {
+     "name": "products/archivum-icon-192.png",
+     "blob": "cf91a1e0ec7b011c35952cee0778bd39",
+     "size": 24218,
+     "type": "image/png"
+    },
+    "products/archivum-icon-512.png": {
+     "name": "products/archivum-icon-512.png",
+     "blob": "c538bfe8fdf3b8b8ffeeff08ede02b35",
+     "size": 86347,
+     "type": "image/png"
+    },
+    "products/archivum-icon-maskable-512.png": {
+     "name": "products/archivum-icon-maskable-512.png",
+     "blob": "19e920b4b69a065667c8b406770bac3c",
+     "size": 61448,
+     "type": "image/png"
+    },
+    "products/archivum-icon-maskable.svg": {
+     "name": "products/archivum-icon-maskable.svg",
+     "blob": "54a487867d1dee7bf11b169769d23aa8",
+     "size": 2570,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-lockup-black.svg": {
+     "name": "products/archivum-lockup-black.svg",
+     "blob": "7c34a3b5512308bcaf26df98901796a8",
+     "size": 4670,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-lockup-dark.svg": {
+     "name": "products/archivum-lockup-dark.svg",
+     "blob": "4712038a7be3a2f5c839d41e1d4d48ec",
+     "size": 4670,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-lockup-light.svg": {
+     "name": "products/archivum-lockup-light.svg",
+     "blob": "d9fd651e1c9eb1114a6ce2d99ead08c0",
+     "size": 4670,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-lockup-white.svg": {
+     "name": "products/archivum-lockup-white.svg",
+     "blob": "bbd438eb98281bfd474308cb26c15b69",
+     "size": 4670,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-mark-black.svg": {
+     "name": "products/archivum-mark-black.svg",
+     "blob": "93fc3631a601d4356745984433cf7f8e",
+     "size": 1966,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-mark-dark.svg": {
+     "name": "products/archivum-mark-dark.svg",
+     "blob": "c05216070c96f27c2195a1d61be56e7b",
+     "size": 1966,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-mark-light.svg": {
+     "name": "products/archivum-mark-light.svg",
+     "blob": "3fbee06e3d5c60f8e4eb8226ebe05f37",
+     "size": 1966,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-mark-small-dark.svg": {
+     "name": "products/archivum-mark-small-dark.svg",
+     "blob": "a548fcc74bb62919bf12f2ad86564a9e",
+     "size": 1657,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-mark-small-light.svg": {
+     "name": "products/archivum-mark-small-light.svg",
+     "blob": "4123ca0abef435aa883fb95924cc7c82",
+     "size": 1657,
+     "type": "image/svg+xml"
+    },
+    "products/archivum-mark-white.svg": {
+     "name": "products/archivum-mark-white.svg",
+     "blob": "5f7cb81c2dead7c3df96d038efd78baa",
+     "size": 1966,
+     "type": "image/svg+xml"
     }
    }
   },
@@ -469,7 +616,9 @@
     "pklnx-og-image.svg",
     "pklnx-banner.svg",
     "dokumentum-social.svg",
-    "dokumentum-social.png"
+    "dokumentum-social.png",
+    "archivum-social.png",
+    "archivum-social.svg"
    ],
    "files": {
     "pklnx-og-image.svg": {
@@ -495,6 +644,18 @@
      "blob": "3c759c59ec5d08e83de87d62b0ea54cb",
      "size": 32507,
      "type": "image/png"
+    },
+    "archivum-social.png": {
+     "name": "archivum-social.png",
+     "blob": "460540e6b75f4806ff65c7684fc8ded9",
+     "size": 29107,
+     "type": "image/png"
+    },
+    "archivum-social.svg": {
+     "name": "archivum-social.svg",
+     "blob": "015a1b4abddc5bcabc8be8447928d13a",
+     "size": 45625,
+     "type": "image/svg+xml"
     }
    }
   }
@@ -505,8 +666,8 @@
  },
  "lastChange": {
   "by": "Patrick Klein",
-  "at": "2026-11-16T14:06:31Z",
+  "at": "2026-12-20T00:00:00Z",
   "via": "Claude · github.com/pklnx/design-system",
-  "note": "Remove a retired product from the design system (pklnx/design-system-legacy#82)"
+  "note": "Add the archivum product marks (pklnx/design-system#50)"
  }
 }

@@ -10,9 +10,10 @@ it, so the app icons, the flat marks and the Icon Composer layers have one sourc
 - env(): the rounded rectangle of the app glyphs (quadratic corners).
 - The plate shapes of the pklnx mark: offset outlines of convex polygons (straight lines and
   circular arcs), so every plate is one plain filled path that inlines anywhere.
-- The product glyph of dokumentum (100-unit grid, plan of pklnx/design-system-legacy#91, "App glyphs"):
-  one list of parts per product (GLYPH_PARTS), drawn by the app icons and split into dokumentum's
-  Icon Composer layers (icon_layers()).
+- The product glyphs of dokumentum (plan of pklnx/design-system-legacy#91, "App glyphs") and
+  archivum (plan of #50, concept B "Archive tray"), on the 100-unit grid: one list of parts per
+  product (GLYPH_PARTS), drawn by the app icons; dokumentum's parts are also split into its Icon
+  Composer layers (icon_layers()). archivum is a web app and has none.
 - The flat product marks (100-unit grid) and their small variants (32-unit grid): FLAT and SMALL,
   drawn by flat_mark(): a shape behind another is masked by the shapes above it (a black stroke of
   2 x gap with round joins), inner details are black knockouts in the same mask; the visible
@@ -130,6 +131,74 @@ def rounded(pts, r):
         d.append(f"A{fmt(r)} {fmt(r)} 0 0 1 {_pt(_off(b, ns[(i + 1) % len(pts)], r))}")
     return " ".join(d) + " Z"
 
+def poly(pts):
+    """A closed polygon as path data (straight edges, sharp corners)."""
+    return "M" + " L".join(_pt(q) for q in pts) + " Z"
+
+
+def band(pts, t):
+    """The open polyline pts drawn as a filled band of thickness t: mitred joins, butt ends."""
+    h = t / 2
+
+    def normal(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dy)
+        return (-dy / n, dx / n)
+
+    segs = [(pts[i], pts[i + 1], normal(pts[i], pts[i + 1])) for i in range(len(pts) - 1)]
+
+    def side(sign):
+        out = []
+        for i, p in enumerate(pts):
+            if i in (0, len(pts) - 1):
+                n = segs[0 if i == 0 else -1][2]
+                out.append((p[0] + sign * h * n[0], p[1] + sign * h * n[1]))
+            else:
+                (a, _, n1), (_, c, n2) = segs[i - 1], segs[i]
+                p1 = (a[0] + sign * h * n1[0], a[1] + sign * h * n1[1])
+                p2 = (p[0] + sign * h * n2[0], p[1] + sign * h * n2[1])
+                out.append(_meet(p1, (p[0] - a[0], p[1] - a[1]), p2, (c[0] - p[0], c[1] - p[1])))
+        return out
+
+    return poly(side(1) + side(-1)[::-1])
+
+
+def flap_area(plate, dip):
+    """The closed flap of a lying letter (a diamond: top, right, bottom, left): the part of the
+    plate above the chevron from its left vertex to `dip` below its centre and on to its right vertex."""
+    T, R, B, L = plate
+    return poly([L, T, R, (T[0], (T[1] + B[1]) / 2 + dip)])
+
+
+def flap(plate, inset, dip, t):
+    """The flap chevron of a lying letter: from `inset` inside its left and right vertices to `dip`
+    below its centre, as a band of thickness t."""
+    T, R, B, L = plate
+    cy = (T[1] + B[1]) / 2
+    return band([(L[0] + inset, L[1]), (T[0], cy + dip), (R[0] - inset, R[1])], t)
+
+
+def tray(cx, cy, hw, hh, depth):
+    """The open tray of archivum (plan of #50): its rim, its outline and its front faces.
+
+    - rim: the diamond (top, right, bottom, left) centred at (cx, cy), half-width hw, half-height hh;
+    - outline: the rim's top and right vertex, the front faces' lower edge (the right, bottom and
+      left vertex moved down by depth), the left vertex: the whole tray seen from above, convex;
+    - faces: the two front faces as one polygon (L, B, R, R+d, B+d, L+d), CONCAVE at B.
+
+    `faces` goes through rounded(), which is written for convex polygons, on purpose: that is the
+    picked shape. At the reflex vertex (the rim's front corner B) the grown outline runs past the
+    corner and arcs back, a small self-crossing loop of about 1.3 x 0.5 units. The default nonzero
+    fill fills it (winding 2 inside the loop), and the lit overlay draws the same path. Do not add
+    fill-rule="evenodd" (it would punch a pinhole there) and do not "fix" the path: the exact path
+    strings are pinned by scripts/product-logos.test.mjs."""
+    rim = diamond(cx, cy, hw, hh)
+    T, R, B, L = rim
+    outline = [T, R, (R[0], R[1] + depth), (B[0], B[1] + depth), (L[0], L[1] + depth), L]
+    faces = [L, B, R, (R[0], R[1] + depth), (B[0], B[1] + depth), (L[0], L[1] + depth)]
+    return rim, outline, faces
+
+
 
 def cut_plate(lower, r, upper, g):
     """The visible part of a lower plate: the plate grown by r, minus the plate above grown by g.
@@ -195,6 +264,28 @@ DOC_FOLD_CUT = "M56 18 V30 Q56 35 61 35 H73 L73 37 H61 Q54 37 54 30 V18 Z"  # th
 DOC_LINES = tuple(("rect", 31, y, w, 4.5, 2.25) for y, w in ((47, 33), (56, 33), (65, 33), (74, 22)))
 DOC_BOOKMARK = ("path", "M31 18 H43 V36 L37 31.5 L31 36 Z", None)
 
+# archivum, concept B "Archive tray" (plan of #50, picked by the maintainer on 2026-12-20): an
+# open isometric tray, its rim 68 x 34 centred at (50, 54) with front faces 11 deep, and two
+# letters 52 x 26 filed in it with the plates' step of 14; the upper letter is lit and carries the
+# envelope flap. Small variant (32-unit grid): rim 24 x 12 centred at (16, 18), faces 4 deep,
+# letters 16 x 8 centred at y 16 and 10, no flap.
+ARC_RIM, ARC_OUTLINE, ARC_FACES = tray(50, 54, 34, 17, 11)
+ARC_LOWER = diamond(50, 49, 26, 13)
+ARC_UPPER = diamond(50, 35, 26, 13)
+ARC_DIP = 6  # the flap's tip below the upper letter's centre
+ARC_ROUND = 1.5  # the rounding of the flat mark's shapes (and of the glyph's front faces)
+ARC_TRAY = ("path", poly(ARC_RIM), None)
+ARC_LOWER_GLYPH = ("path", rounded(ARC_LOWER, 2), None)
+ARC_UPPER_GLYPH = ("path", rounded(ARC_UPPER, 3), None)
+ARC_FLAP = ("path", flap_area(ARC_UPPER, ARC_DIP), None)
+ARC_EDGE = ("path", flap(ARC_UPPER, 1.5, ARC_DIP, 4), None)
+ARC_FACES_GLYPH = ("path", rounded(ARC_FACES, ARC_ROUND), None)
+_, ARC_S_OUTLINE, _ = tray(16, 18, 12, 6, 4)
+ARC_S_LOWER = diamond(16, 16, 8, 4)
+ARC_S_UPPER = diamond(16, 10, 8, 4)
+ARC_S_ROUND = 0.5
+
+
 
 def shape_d(shape):
     """A shape as path data: a rect as env() (the flat marks' knockouts) unless it is a capsule."""
@@ -225,6 +316,14 @@ GLYPH_PARTS = {
         ("lines", DOC_LINES, "accent", 0.32, False),
         ("bookmark", (DOC_BOOKMARK,), "accent", None, False),
     ),
+    "archivum": (
+        ("tray", (ARC_TRAY,), "frost", 0.7, False),
+        ("lower", (ARC_LOWER_GLYPH,), "frost", None, False),
+        ("upper", (ARC_UPPER_GLYPH,), "glyph", None, True),
+        ("flap", (ARC_FLAP,), "accent", 0.2, False),
+        ("edge", (ARC_EDGE,), "accent", None, False),
+        ("faces", (ARC_FACES_GLYPH,), "glyph", None, True),
+    ),
 }
 
 
@@ -252,12 +351,28 @@ FLAT = {
         (DOC_BACK, (1,), ()),
         (DOC_FRONT, (), tuple(shape_d(s) for s in DOC_LINES) + (DOC_BOOKMARK[1], DOC_FOLD_CUT)),
     )},
+    # The tray as one outline (rim and front faces), the letters cut into it. The box: the
+    # outline's left, right and bottom vertices and the upper letter's top vertex, grown by the
+    # rounding: (14.5, 20.5, 85.5, 83.5).
+    "archivum": {"grid": 100, "gap": 3, "box": (ARC_OUTLINE[5][0] - ARC_ROUND, ARC_UPPER[0][1] - ARC_ROUND,
+                                                 ARC_OUTLINE[1][0] + ARC_ROUND, ARC_OUTLINE[3][1] + ARC_ROUND), "layers": (
+        (("path", rounded(ARC_OUTLINE, ARC_ROUND), None), (1,), ()),
+        (("path", rounded(ARC_LOWER, ARC_ROUND), None), (2,), ()),
+        (("path", rounded(ARC_UPPER, ARC_ROUND), None), (), (flap(ARC_UPPER, 5, ARC_DIP, 4),)),
+    )},
 }
 SMALL = {
     "dokumentum": {"grid": 32, "gap": 1, "box": (6, 4, 26, 28), "layers": (
         (("path", env(12, 4, 14, 20, 2), None), (1,), ()),
         (("path", "M8 8 H16 L22 14 V26 Q22 28 20 28 H8 Q6 28 6 26 V10 Q6 8 8 8 Z", None), (),
          ("M10 8 H14 V16 L12 14 L10 16 Z", env(10, 18, 8, 2, 1), env(10, 22, 6, 2, 1))),
+    )},
+    # Box: (3.5, 5.5, 28.5, 28.5), the outline and the upper letter grown by the rounding.
+    "archivum": {"grid": 32, "gap": 1, "box": (ARC_S_OUTLINE[5][0] - ARC_S_ROUND, ARC_S_UPPER[0][1] - ARC_S_ROUND,
+                                                ARC_S_OUTLINE[1][0] + ARC_S_ROUND, ARC_S_OUTLINE[3][1] + ARC_S_ROUND), "layers": (
+        (("path", rounded(ARC_S_OUTLINE, ARC_S_ROUND), None), (1,), ()),
+        (("path", rounded(ARC_S_LOWER, ARC_S_ROUND), None), (2,), ()),
+        (("path", rounded(ARC_S_UPPER, ARC_S_ROUND), None), (), ()),
     )},
 }
 
@@ -299,9 +414,6 @@ def pklnx_glyph(p):
     def plate(y):
         return diamond(50, y + 17, 34, 17)
 
-    def poly(pts):
-        return "M" + " L".join(_pt(q) for q in pts) + " Z"
-
     front = rounded(plate(18), FRONT_ROUND)
     return (f'<path d="{poly(plate(48))}" {p["frost"]} opacity="0.7"/>'
             f'<path d="{poly(plate(34))}" {p["frost"]}/>'
@@ -326,7 +438,9 @@ def mode_colours(tile, mode):
 # a painted box whose half-diagonal leaves the safe circle (radius 0.4 x 512 = 204.8) fails the
 # build instead. The binding limit is the rendered glyph with its shadow, not the box: dokumentum's
 # box (half-diagonal 49.76) would fit up to 4.116, but at 4.0 its shadow reaches r 205.2; at 3.9 it
-# reaches r 199.3 (the rendered check in scripts/product-logos.test.mjs).
+# reaches r 199.3 (the rendered check in scripts/product-logos.test.mjs). archivum's box
+# (half-diagonal 47.46) reaches r 185.1; its box corners are not painted, and the rendered glyph
+# with its shadow reaches r 157.4 (#50).
 MASKABLE = 512
 SAFE_RADIUS = 0.4 * MASKABLE
 MASKABLE_SCALE = 3.9

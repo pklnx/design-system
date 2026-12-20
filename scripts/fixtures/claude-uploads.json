@@ -250,5 +250,97 @@
  "8052ad2eb91f73eb30d39ea0c34d210a": {
   "path": "Social/dokumentum-social.svg",
   "sha256": "b2acc189575906ce1778308aa9ad62f9378fb409074f8b3b37a45732d5cd4c8d"
+ },
+ "746ef8926ee5a7be70dea5f65c9e3658": {
+  "path": "Logos/products/archivum-app-icon-dark.svg",
+  "sha256": "1b76047e98ddb38414c936e2068b27b20db55a86ef55f4243396eee9b8284309"
+ },
+ "63c698909cb0162f5c14196f402d4561": {
+  "path": "Logos/products/archivum-app-icon-default.svg",
+  "sha256": "bbcd65e6b0713b054526c0e76f676d2ce2fe664368dd7463f9cf95038c7743a3"
+ },
+ "9da4cb10faacdbbfc4a63c80b0788bcc": {
+  "path": "Logos/products/archivum-app-icon-tinted.svg",
+  "sha256": "57911b32ec04ba073704556580fda6392403d624c5a1466027203058c5adb494"
+ },
+ "2d8835e371ab2f1fe9be8573f4add04a": {
+  "path": "Logos/products/archivum-apple-touch-icon.png",
+  "sha256": "de7a69d50db3d834ab47f0e44046e0330745e31583657be5e984484530044460"
+ },
+ "9b6e2bcfa640d4959dad86f7bf175ba7": {
+  "path": "Logos/products/archivum-apple-touch-icon.svg",
+  "sha256": "ea8f195c37b7bb1caee170470ab29f6988c756d640e0733271f324c7a582af8d"
+ },
+ "0d733ecd26c88738997b1dd823daa05c": {
+  "path": "Logos/products/archivum-favicon-32.png",
+  "sha256": "27f08369b211fca557f8b42f5c424163ff962f6cbdad012c2a54404f06fb443a"
+ },
+ "ad391d1b97e6509efa9ceb8c4339415b": {
+  "path": "Logos/products/archivum-favicon.svg",
+  "sha256": "764fb3d93060a331c6768448e02e040594a3268912970fabf08826f37b2a7cb6"
+ },
+ "cf91a1e0ec7b011c35952cee0778bd39": {
+  "path": "Logos/products/archivum-icon-192.png",
+  "sha256": "45666b059f5e543b6e43bd1ff85a531d1bbde2370b32d5f90fdaf7f108bb55ef"
+ },
+ "c538bfe8fdf3b8b8ffeeff08ede02b35": {
+  "path": "Logos/products/archivum-icon-512.png",
+  "sha256": "25d7e0435c53f29f910f640584bc881ee0b8350266176712eb385449a79c320e"
+ },
+ "19e920b4b69a065667c8b406770bac3c": {
+  "path": "Logos/products/archivum-icon-maskable-512.png",
+  "sha256": "4e735d8dea45252e5d00bb3f8489d90fe858dce13447c7c78411d0026e36cc88"
+ },
+ "54a487867d1dee7bf11b169769d23aa8": {
+  "path": "Logos/products/archivum-icon-maskable.svg",
+  "sha256": "8c2aa00ce28a8d5bfd08f839ca4ba69bd45a1d4df5cc25923906946f51c5c21c"
+ },
+ "7c34a3b5512308bcaf26df98901796a8": {
+  "path": "Logos/products/archivum-lockup-black.svg",
+  "sha256": "c58e07c30ac9dc2e06abc0a621b62959e4bca3de81048a730a79a987619db37e"
+ },
+ "4712038a7be3a2f5c839d41e1d4d48ec": {
+  "path": "Logos/products/archivum-lockup-dark.svg",
+  "sha256": "3a2f13a3c32bc7642fb0609aed7a09c738929493c6ab2b460e05269b18d9375a"
+ },
+ "d9fd651e1c9eb1114a6ce2d99ead08c0": {
+  "path": "Logos/products/archivum-lockup-light.svg",
+  "sha256": "1884cdf00f7a3cb1e84b5828cbf08c54a6578e0ae542fd74c8d4a1267b032592"
+ },
+ "bbd438eb98281bfd474308cb26c15b69": {
+  "path": "Logos/products/archivum-lockup-white.svg",
+  "sha256": "aef8330778afc5eabeb5e90298faf2a0c84d8c8ee4262b7132d88eec64cf10e3"
+ },
+ "93fc3631a601d4356745984433cf7f8e": {
+  "path": "Logos/products/archivum-mark-black.svg",
+  "sha256": "7f9d2fcf9dfbf7c74b3906933ffafeb78a0c4fd4d53194809f16adaadafb7fb2"
+ },
+ "c05216070c96f27c2195a1d61be56e7b": {
+  "path": "Logos/products/archivum-mark-dark.svg",
+  "sha256": "6a8b9878635247d377928719f36f6cc10d8e4f9ff303442ffe1ce6752bd56423"
+ },
+ "3fbee06e3d5c60f8e4eb8226ebe05f37": {
+  "path": "Logos/products/archivum-mark-light.svg",
+  "sha256": "6bf4eeae2a6b44b0ee19a258bb98315a83a24e070533410eba87fb2a179073bb"
+ },
+ "a548fcc74bb62919bf12f2ad86564a9e": {
+  "path": "Logos/products/archivum-mark-small-dark.svg",
+  "sha256": "d305fb7fc2934cb005aa4970363135d57764bae8d403b3d1b372f7819750cf83"
+ },
+ "4123ca0abef435aa883fb95924cc7c82": {
+  "path": "Logos/products/archivum-mark-small-light.svg",
+  "sha256": "204b149cba3b830d4b730b2778ec9a8188c4d60fac0e36b2a31fba0bf51a3047"
+ },
+ "5f7cb81c2dead7c3df96d038efd78baa": {
+  "path": "Logos/products/archivum-mark-white.svg",
+  "sha256": "178af7d9fb8cd72b125ec9880d06bc2d9ada2d936be31eace0d77e384e8a3839"
+ },
+ "460540e6b75f4806ff65c7684fc8ded9": {
+  "path": "Social/archivum-social.png",
+  "sha256": "bcfbd43110173f3cd13971d86dd81e925f4cd09c51d216da0f5101c384548587"
+ },
+ "015a1b4abddc5bcabc8be8447928d13a": {
+  "path": "Social/archivum-social.svg",
+  "sha256": "3147c1c30e777955ba3da9147db1cd55fea81a246a14abf138955dcbb545575b"
  }
 }

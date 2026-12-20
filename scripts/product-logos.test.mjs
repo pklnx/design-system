@@ -2,7 +2,8 @@
 // on pklnx/design-system-legacy#91 (comment 7123997238): the files in project/assets/Logos/products and the product social
 // images, their PNGs and manifest, the glyphs of the app icons, the flat marks and their small
 // variants, the lockups, the favicons, the touch and maskable icons and dokumentum's Icon
-// Composer layers. The expected shapes, boxes and colours are copied from the plan, never computed
+// Composer layers. archivum's values are copied from the plan on #50 (revision 3, "Shapes of B"
+// and "Colours"). The expected shapes, boxes and colours are copied from the plans, never computed
 // by the scripts under test; palette colours are read by their key from theme/brand.json. No
 // network; renders with @resvg/resvg-js.
 
@@ -19,7 +20,7 @@ import { contrast, logoColour } from './palette.mjs';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DIR = 'project/assets/Logos/products';
 const SOCIAL = 'project/assets/Social';
-const PRODUCTS = ['dokumentum'];
+const PRODUCTS = ['dokumentum', 'archivum'];
 const read = (p) => readFileSync(path.join(ROOT, p));
 const readText = (p) => readFileSync(path.join(ROOT, p), 'utf8');
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -45,12 +46,14 @@ const PNG_KINDS = {
   'icon-maskable-512': [512, 'icon-maskable'],
 };
 const SOCIAL_SIZE = [1280, 640];
-// dokumentum's Icon Composer layers, bottom to top.
+// dokumentum's Icon Composer layers, bottom to top. archivum is a web app and has none (#50).
 const LAYERS = { dokumentum: ['back', 'front', 'fold', 'lines', 'bookmark'] };
 
 // Tile hues (top / bottom / deep, approved "Zuordnung 1") and the flat marks' colours (P2).
-const TILES = { dokumentum: ['#7d80dc', PAL('indigo'), '#262869'] };
-const MARK = { dokumentum: { light: PAL('indigo'), dark: '#7d80dc' } };
+// archivum (#50): the orchid tile, its top the earlier orchid tile's top, its deep from
+// dokumentum deep's lightness with orchid's hue.
+const TILES = { dokumentum: ['#7d80dc', PAL('indigo'), '#262869'], archivum: ['#c88ae0', PAL('orchid'), '#4b125d'] };
+const MARK = { dokumentum: { light: PAL('indigo'), dark: '#7d80dc' }, archivum: { light: PAL('orchid'), dark: '#c88ae0' } };
 // The app-icon modes (plan, "App-icon modes") on a product's tile.
 const modeValues = (p, mode) => {
   const [top, bottom, deep] = TILES[p];
@@ -69,6 +72,21 @@ const S = {
   docFold: 'M56 18 V30 Q56 35 61 35 H73 Z', docFoldCut: 'M56 18 V30 Q56 35 61 35 H73 L73 37 H61 Q54 37 54 30 V18 Z',
   docLines: [[47, 33], [56, 33], [65, 33], [74, 22]].map(([y, w]) => [31, y, w, 4.5, 2.25]),
   docBookmark: 'M31 18 H43 V36 L37 31.5 L31 36 Z',
+  // archivum, concept B "Archive tray" (plan of #50, revision 3).
+  arcTray: 'M50 37 L84 54 L50 71 L16 54 Z',
+  arcLower: 'M50.89 34.21 L76.89 47.21 A2 2 0 0 1 76.89 50.79 L50.89 63.79 A2 2 0 0 1 49.11 63.79 L23.11 50.79 A2 2 0 0 1 23.11 47.21 L49.11 34.21 A2 2 0 0 1 50.89 34.21 Z',
+  arcUpper: 'M51.34 19.32 L77.34 32.32 A3 3 0 0 1 77.34 37.68 L51.34 50.68 A3 3 0 0 1 48.66 50.68 L22.66 37.68 A3 3 0 0 1 22.66 32.32 L48.66 19.32 A3 3 0 0 1 51.34 19.32 Z',
+  arcFlap: 'M24 35 L50 22 L76 35 L50 41 Z',
+  arcEdge: 'M25.02 36.94 L50 43.06 L74.98 36.94 L74.02 33.06 L50 38.94 L25.98 33.06 Z',
+  // Concave at the rim's front corner: the small self-crossing loop there is filled (nonzero).
+  arcFaces: 'M16.67 52.66 L50.67 69.66 A1.5 1.5 0 0 1 49.33 69.66 L83.33 52.66 A1.5 1.5 0 0 1 85.5 54 L85.5 65 A1.5 1.5 0 0 1 84.67 66.34 L50.67 83.34 A1.5 1.5 0 0 1 49.33 83.34 L15.33 66.34 A1.5 1.5 0 0 1 14.5 65 L14.5 54 A1.5 1.5 0 0 1 16.67 52.66 Z',
+  arcFlatTray: 'M50.67 35.66 L84.67 52.66 A1.5 1.5 0 0 1 85.5 54 L85.5 65 A1.5 1.5 0 0 1 84.67 66.34 L50.67 83.34 A1.5 1.5 0 0 1 49.33 83.34 L15.33 66.34 A1.5 1.5 0 0 1 14.5 65 L14.5 54 A1.5 1.5 0 0 1 15.33 52.66 L49.33 35.66 A1.5 1.5 0 0 1 50.67 35.66 Z',
+  arcFlatLower: 'M50.67 34.66 L76.67 47.66 A1.5 1.5 0 0 1 76.67 50.34 L50.67 63.34 A1.5 1.5 0 0 1 49.33 63.34 L23.33 50.34 A1.5 1.5 0 0 1 23.33 47.66 L49.33 34.66 A1.5 1.5 0 0 1 50.67 34.66 Z',
+  arcFlatUpper: 'M50.67 20.66 L76.67 33.66 A1.5 1.5 0 0 1 76.67 36.34 L50.67 49.34 A1.5 1.5 0 0 1 49.33 49.34 L23.33 36.34 A1.5 1.5 0 0 1 23.33 33.66 L49.33 20.66 A1.5 1.5 0 0 1 50.67 20.66 Z',
+  arcFlatEdge: 'M28.45 36.92 L50 43.08 L71.55 36.92 L70.45 33.08 L50 38.92 L29.55 33.08 Z',
+  arcSmallTray: 'M16.22 11.55 L28.22 17.55 A0.5 0.5 0 0 1 28.5 18 L28.5 22 A0.5 0.5 0 0 1 28.22 22.45 L16.22 28.45 A0.5 0.5 0 0 1 15.78 28.45 L3.78 22.45 A0.5 0.5 0 0 1 3.5 22 L3.5 18 A0.5 0.5 0 0 1 3.78 17.55 L15.78 11.55 A0.5 0.5 0 0 1 16.22 11.55 Z',
+  arcSmallLower: 'M16.22 11.55 L24.22 15.55 A0.5 0.5 0 0 1 24.22 16.45 L16.22 20.45 A0.5 0.5 0 0 1 15.78 20.45 L7.78 16.45 A0.5 0.5 0 0 1 7.78 15.55 L15.78 11.55 A0.5 0.5 0 0 1 16.22 11.55 Z',
+  arcSmallUpper: 'M16.22 5.55 L24.22 9.55 A0.5 0.5 0 0 1 24.22 10.45 L16.22 14.45 A0.5 0.5 0 0 1 15.78 14.45 L7.78 10.45 A0.5 0.5 0 0 1 7.78 9.55 L15.78 5.55 A0.5 0.5 0 0 1 16.22 5.55 Z',
 };
 // The app glyph of each product in drawing order: [element, shape, transform, paint, opacity, lit].
 const GLYPH = {
@@ -78,6 +96,14 @@ const GLYPH = {
     ['path', S.docFold, null, 'accent', 0.2, false],
     ...S.docLines.map((r) => ['rect', r, null, 'accent', 0.32, false]),
     ['path', S.docBookmark, null, 'accent', null, false],
+  ],
+  archivum: [
+    ['path', S.arcTray, null, 'frost', 0.7, false],
+    ['path', S.arcLower, null, 'frost', null, false],
+    ['path', S.arcUpper, null, 'glyph', null, true],
+    ['path', S.arcFlap, null, 'accent', 0.2, false],
+    ['path', S.arcEdge, null, 'accent', null, false],
+    ['path', S.arcFaces, null, 'glyph', null, true],
   ],
 };
 // The flat marks (gap 3, 100-unit grid) and small variants (gap 1, 32-unit grid): per layer its
@@ -90,6 +116,13 @@ const FLAT = {
       { d: S.docFront, t: null, cuts: [], holes: [...S.docLines.map((r) => env(...r)), S.docBookmark, S.docFoldCut] },
     ],
   },
+  archivum: {
+    grid: 100, gap: 3, box: [14.5, 20.5, 85.5, 83.5], layers: [
+      { d: S.arcFlatTray, t: null, cuts: [S.arcFlatLower], holes: [] },
+      { d: S.arcFlatLower, t: null, cuts: [S.arcFlatUpper], holes: [] },
+      { d: S.arcFlatUpper, t: null, cuts: [], holes: [S.arcFlatEdge] },
+    ],
+  },
 };
 const SMALL = {
   dokumentum: {
@@ -98,23 +131,32 @@ const SMALL = {
       { d: 'M8 8 H16 L22 14 V26 Q22 28 20 28 H8 Q6 28 6 26 V10 Q6 8 8 8 Z', t: null, cuts: [], holes: ['M10 8 H14 V16 L12 14 L10 16 Z', env(10, 18, 8, 2, 1), env(10, 22, 6, 2, 1)] },
     ],
   },
+  archivum: {
+    grid: 32, gap: 1, box: [3.5, 5.5, 28.5, 28.5], layers: [
+      { d: S.arcSmallTray, t: null, cuts: [S.arcSmallLower], holes: [] },
+      { d: S.arcSmallLower, t: null, cuts: [S.arcSmallUpper], holes: [] },
+      { d: S.arcSmallUpper, t: null, cuts: [], holes: [] },
+    ],
+  },
 };
 // The lockup (P5): 1.6 lockup units per mark unit, the painted box centred 0.375 em above the
 // baseline, the name's pen 0.575 em after the painted right edge, pitch 0.59 em. Left side
-// bearing of the first letter in IBM Plex Mono SemiBold at size 100 (hmtx 45 of 1000,
-// read with fontTools 4.67.0), and the pairs of equal letters whose boxes are a multiple of the
-// pitch apart.
+// bearing of the first letter in IBM Plex Mono SemiBold at size 100 (hmtx of 1000: "d" 45,
+// read with fontTools 4.67.0; "a" 56, read with fontTools 4.68.0), and the pairs of equal letters
+// whose boxes are a multiple of the pitch apart ("archivum" repeats no letter).
 const LOCKUP = { scale: 1.6, centre: -37.5, gap: 57.5, pitch: 59 };
-const BEARING = { dokumentum: 4.5 };
-const SAME_LETTERS = { dokumentum: [[3, 8], [4, 9]] }; // u, m
+const BEARING = { dokumentum: 4.5, archivum: 5.6 };
+const SAME_LETTERS = { dokumentum: [[3, 8], [4, 9]], archivum: [] }; // u, m
 // The maskable icon: one scale for all products, 3.9, fixed by maintainer decision (#19). A constant,
 // not derived from the boxes, so a new product with a wider glyph fails the build instead of shrinking
 // the existing icons. The binding limit is the rendered glyph with its shadow (test 8), not the box:
 // dokumentum's box fits up to 4.116 (204.8 / 49.76), but at 4.0 its shadow reaches r 205.2. The
-// farthest pixel the glyph changes (shadow included), measured when the icon was built at 3.9 (#19).
+// farthest pixel the glyph changes (shadow included), measured when the icon was built at 3.9 (#19);
+// archivum's measured in part 2 of #50 (its box corners are not painted: the farthest pixels are the
+// shadow below the tray's left and right corners, well inside the box's reach of 185.1).
 const MASKABLE_SCALE = 3.9;
 const SAFE_RADIUS = 204.8;
-const MASKABLE_REACH = { dokumentum: 199.3 };
+const MASKABLE_REACH = { dokumentum: 199.3, archivum: 157.4 };
 
 // ---------------------------------------------------------------- helpers
 
@@ -164,11 +206,22 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // The flat mark in an SVG: its masks by id, and its layers (a group with a mask and one filled path,
 // or one filled path) in document order. Returns the layers as { d, t, fill, cuts, gap, holes }.
+// The mark is the run of layers that starts with a masked group (every product's bottom layer is
+// cut); a bare path right after it is a layer too (archivum's small upper letter has neither cut
+// nor knockout), while the lockup's name and the social image's text sit in groups of their own.
+const MASKED = /<g mask="url\(#([^)]+)\)">(<path [^>]*\/>)<\/g>/;
+const LAYER_RUN = new RegExp(`${MASKED.source}(?:${MASKED.source}|<path [^>]*\\/>)*`, 'g');
 function flatLayers(svg) {
   const masks = {};
   for (const [, id, body] of svg.matchAll(/<mask id="([^"]+)"[^>]*>([\s\S]*?)<\/mask>/g)) masks[id] = body;
   const layers = [];
-  for (const m of withoutMasks(svg).matchAll(/<g mask="url\(#([^)]+)\)">(<path [^>]*\/>)<\/g>/g)) {
+  const runs = [...withoutMasks(svg).matchAll(LAYER_RUN)].map((r) => r[0]);
+  for (const m of runs.join('').matchAll(/<g mask="url\(#([^)]+)\)">(<path [^>]*\/>)<\/g>|(<path [^>]*\/>)/g)) {
+    if (m[3]) {
+      const own = attrs(m[3]);
+      layers.push({ d: own.d, t: own.transform ?? null, fill: own.fill, cuts: [], holes: [], rect: [] });
+      continue;
+    }
     const own = attrs(m[2]);
     const body = masks[m[1]];
     assert.ok(body !== undefined, `mask ${m[1]} is defined`);
@@ -258,7 +311,7 @@ test('every manifest PNG exists, has its size, and was rendered from the current
   }
 });
 
-test('the products README\'s "Files" table names exactly the files in products/ (P = dokumentum)', () => {
+test('the products README\'s "Files" table names exactly the files in products/ (P = dokumentum or archivum)', () => {
   const text = readText(`${DIR}/README.md`);
   const section = /\n## Files\n([\s\S]*?)\n## /.exec(text)?.[1];
   assert.ok(section, 'a "## Files" section');
@@ -493,6 +546,11 @@ const LAYER_WANT = {
 // pklnx/dokumentum scripts/check-project.py: each layer's root has exactly viewBox, width and
 // height (ICON_LAYER_ROOT) and one group child; the fills carry no opacity (icon.json holds it).
 const LAYER_ROOT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><g transform="scale(10.24)">';
+test('archivum (a web app) has no Icon Composer layer files', () => {
+  assert.deepEqual(readdirSync(path.join(ROOT, DIR)).filter((f) => f.startsWith('archivum-icon-layer-')), []);
+  assert.equal(LAYERS.archivum, undefined);
+});
+
 test('Icon Composer layers: five 1024 canvases with a bare root and one scale(10.24) group, one path each in white, white, indigo x3, no rect, mask or opacity', () => {
   for (const p of PRODUCTS.filter((x) => !LAYERS[x])) assert.ok(!readdirSync(path.join(ROOT, DIR)).some((f) => f.startsWith(`${p}-icon-layer-`)), `${p} has no layers`);
   const [bx0, by0, bx1, by1] = FLAT.dokumentum.box.map((v) => v * 10.24);
@@ -556,11 +614,15 @@ test('contrast: the flat marks hold 3:1 on #ffffff (light) and #161616 (dark), w
   }
 });
 
-// Renders an SVG at 16 px with resvg and returns the luminance of each pixel, times alpha.
-function lum16(file) {
-  const img = render(readText(file), 16);
+// Renders an SVG (text) at 16 px with resvg and returns its pixels.
+function px16(svg) {
+  const img = render(svg, 16);
   assert.deepEqual([img.width, img.height], [16, 16]);
-  const px = img.pixels;
+  return img.pixels;
+}
+// (L) The luminance of each pixel, times alpha.
+function lum16(svg) {
+  const px = px16(svg);
   return Array.from({ length: 256 }, (_, i) => luminance(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]) * (px[i * 4 + 3] / 255));
 }
 function difference(a, b) {
@@ -573,14 +635,103 @@ function difference(a, b) {
   }
   return { n, mean: sum / 256 };
 }
-// The thresholds of pklnx/design-system-legacy#12. Measured when they were built (plan review 7124283208, item 5):
-// dokumentum / pklnx 70 px, mean 55.9.
-test('16 px: the dokumentum and pklnx favicons differ (at least 48 pixels by more than 64 levels, mean at least 30)', () => {
-  const files = [`${DIR}/dokumentum-favicon.svg`, 'project/assets/Logos/pklnx-favicon.svg'];
-  const lum = files.map(lum16);
-  for (const [i, j] of [[0, 1]]) {
-    const d = difference(lum[i], lum[j]);
-    assert.ok(d.n >= 48 && d.mean >= 30, `${files[i]} / ${files[j]}: ${d.n} pixels, mean ${d.mean.toFixed(1)}`);
+// (C) The OKLab colour of each pixel, composited over black as lum16 multiplies by alpha
+// (sRGB -> linear -> OKLab, Björn Ottosson's matrices).
+const linear = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+function oklab(r, g, b) {
+  const [R, G, B] = [r, g, b].map(linear);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+}
+function lab16(svg) {
+  const px = px16(svg);
+  return Array.from({ length: 256 }, (_, i) => { const a = px[i * 4 + 3] / 255; return oklab(px[i * 4] * a, px[i * 4 + 1] * a, px[i * 4 + 2] * a); });
+}
+function deltaE(a, b) {
+  let n = 0;
+  let sum = 0;
+  for (let i = 0; i < 256; i++) {
+    const d = Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1], a[i][2] - b[i][2]);
+    sum += d;
+    if (d > 0.10) n++;
+  }
+  return { n, mean: sum / 256 };
+}
+// A pair of favicons differs at 16 px if (L) or (C) holds:
+// (L) luminance, the thresholds of pklnx/design-system-legacy#12: at least 48 pixels differ by more
+//     than 64 levels and the mean difference is at least 30;
+// (C) colour (#50, revision 3): at least 180 pixels differ by OKLab ΔE > 0.10 and the mean ΔE is at
+//     least 0.11.
+const LUMA = { n: 48, mean: 30 };
+const COLOUR = { n: 180, mean: 0.11 };
+function favicon16(a, b) {
+  const L = difference(lum16(a), lum16(b));
+  const C = deltaE(lab16(a), lab16(b));
+  return { L, C, byL: L.n >= LUMA.n && L.mean >= LUMA.mean, byC: C.n >= COLOUR.n && C.mean >= COLOUR.mean };
+}
+const show = (r) => `(L) ${r.L.n} px, mean ${r.L.mean.toFixed(1)}; (C) ${r.C.n} px, mean ΔE ${r.C.mean.toFixed(4)}`;
+// Measured with @resvg/resvg-js 2.6.2 (pinned exactly, so the margins do not drift with the
+// renderer); the final files of #50 render the same as B's drafts:
+//
+//   pair                    (L) px > 64 / mean    (C) px ΔE > 0.10 / mean ΔE   passes
+//   dokumentum / pklnx      70 / 55.9             213 / 0.1863                 (L) and (C)
+//   archivum / dokumentum   71 / 43.3             193 / 0.1794                 (L) and (C)
+//   archivum / pklnx        38 / 36.9             202 / 0.1363                 (C) only
+//
+// The luminance metric was built for tiles of different lightness. archivum's small variant is
+// three stacked diamonds like the pklnx plates, on an orchid tile close in luminance to the pklnx
+// tile but far in hue: at 16 px the two are told apart by colour, which (L) cannot see. (C)'s
+// thresholds sit between the counter-proofs below and the real pairs: the orchid recolour of pklnx
+// (hue only) reaches 160 px and 0.0875, archivum / pklnx 202 px and 0.1363, so (C) asks for the hue
+// difference plus about 20 px of any difference beyond the hue. That can be a slight misregistration
+// of the same shape: the pklnx plates in orchid moved by half a pixel pass (C) (review of #50). In
+// effect (C) is a hue criterion with a small margin; the exact pins below keep the real pairs fixed. ΔE 0.10 is several times OKLab's
+// just-noticeable difference (about 0.02). archivum is set apart from pklnx at 16 px mainly by its
+// tile colour, which the brand rule forbids to change; in single colour it differs from the pklnx
+// mark only by its tray faces. archivum against dokumentum's favicon recoloured to orchid still
+// passes (L) with 69 px, mean 34.3: shape alone separates archivum from dokumentum, so that pair
+// does not depend on (C).
+const FAVICONS = {
+  pklnx: 'project/assets/Logos/pklnx-favicon.svg',
+  dokumentum: `${DIR}/dokumentum-favicon.svg`,
+  archivum: `${DIR}/archivum-favicon.svg`,
+};
+const MEASURED_16 = {
+  'dokumentum/pklnx': { L: [70, 55.9], C: [213, 0.1863] },
+  'archivum/dokumentum': { L: [71, 43.3], C: [193, 0.1794] },
+  'archivum/pklnx': { L: [38, 36.9], C: [202, 0.1363] },
+};
+test('16 px: the product and pklnx favicons differ pairwise (luminance (L) or colour (C)), at the measured values', () => {
+  const svg = Object.fromEntries(Object.entries(FAVICONS).map(([k, f]) => [k, readText(f)]));
+  for (const [pair, want] of Object.entries(MEASURED_16)) {
+    const [a, b] = pair.split('/');
+    const r = favicon16(svg[a], svg[b]);
+    assert.ok(r.byL || r.byC, `${pair}: ${show(r)}`);
+    assert.deepEqual([r.L.n, +r.L.mean.toFixed(1), r.C.n, +r.C.mean.toFixed(4)], [...want.L, ...want.C], `${pair}: measured ${show(r)}`);
+  }
+  // Shape alone: archivum against dokumentum's favicon on the orchid tile passes (L).
+  const r = favicon16(svg.archivum, svg.dokumentum.replace(`fill="${PAL('indigo')}"`, `fill="${PAL('orchid')}"`));
+  assert.ok(r.byL, `archivum / dokumentum in orchid: ${show(r)}`);
+  assert.deepEqual([r.L.n, +r.L.mean.toFixed(1)], [69, 34.3], `archivum / dokumentum in orchid: measured ${show(r)}`);
+});
+
+// The counter-proofs: each fails both criteria, so (C) does not pass a copy or a recolour.
+test('16 px: an identical copy, the pklnx favicon recoloured to orchid and archivum on the pklnx tile fail both (L) and (C)', () => {
+  const pklnx = readText(FAVICONS.pklnx);
+  const archivum = readText(FAVICONS.archivum);
+  const pklnxTile = logoColour(brandJson, brandJson.logo.tiles.pklnx.bottom); // #7a74e3
+  assert.ok(pklnx.includes(`fill="${pklnxTile}"`) && archivum.includes(`fill="${PAL('orchid')}"`), 'the tiles to recolour');
+  const cases = {
+    'copy / pklnx': [pklnx, { L: [0, 0], C: [0, 0] }],
+    'pklnx in orchid / pklnx': [pklnx.replace(`fill="${pklnxTile}"`, `fill="${PAL('orchid')}"`), { L: [0, 21.0], C: [160, 0.0875] }],
+    'archivum on the pklnx tile / pklnx': [archivum.replaceAll(`fill="${PAL('orchid')}"`, `fill="${pklnxTile}"`), { L: [36, 22.0], C: [74, 0.0703] }],
+  };
+  for (const [name, [svg, want]] of Object.entries(cases)) {
+    const r = favicon16(svg, pklnx);
+    assert.ok(!r.byL && !r.byC, `${name} passes: ${show(r)}`);
+    assert.deepEqual([r.L.n, +r.L.mean.toFixed(1), r.C.n, +r.C.mean.toFixed(4)], [...want.L, ...want.C], `${name}: measured ${show(r)}`);
   }
 });
 
