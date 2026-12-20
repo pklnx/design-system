@@ -134,3 +134,30 @@ test('theme README: the changed tokens it names are the `changed` set of theme/t
     assert.ok(STEPS.some((suffix) => t.endsWith(suffix) && names.has(t.slice(0, t.length - suffix.length))), `${t} is changed but the theme README does not name it or its base token`);
   }
 });
+
+// #49: GitHub Packages is the main source. Package names the token every registry install needs and
+// the prepublishOnly guard; Install routes the scope with the token from the environment and warns
+// against the bare name; nothing calls the tarball private or publishConfig a guard, and the
+// release-age sentence makes no claim that the delay applies.
+test('README: Package documents the registry install, its token and the publish guard', () => {
+  const pkgSection = section(readme, 'Package').replace(/^### /gm, '\n## ');
+  const install = section(pkgSection, 'Install');
+  assert.ok(install.includes('```ini\n@pklnx:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}\n```'), 'the two .npmrc lines');
+  assert.ok(install.includes('pnpm add @pklnx/design-system@X.Y.Z'), 'the registry install');
+  assert.ok(install.includes('pnpm add https://github.com/pklnx/design-system/releases/download/vX.Y.Z/pklnx-design-system-X.Y.Z.tgz'), 'the URL install');
+  assert.ok(install.indexOf('pnpm add @pklnx/design-system@X.Y.Z') < install.indexOf('pnpm add https://'), 'the registry first');
+  assert.match(install, /\*\*Never install `@pklnx\/design-system` without the scope line in `\.npmrc`\.\*\*/);
+  assert.ok(install.includes('If `NODE_AUTH_TOKEN` is not set, the registry refuses the install of `@pklnx/design-system` with 401.'), 'the 401 sentence');
+  assert.match(pkgSection, /Every install from `npm\.pkg\.github\.com` needs a token, also for a public package/);
+  assert.match(pkgSection, /`GITHUB_TOKEN` with `permissions: packages: read`/);
+  assert.match(pkgSection, /classic personal access token with `read:packages`/);
+  assert.match(pkgSection, /build secret, never as a build argument or in a layer/);
+  assert.match(pkgSection, /No install scripts; one `prepublishOnly` guard that only stops `npm publish` from a checkout\./);
+  const updating = section(pkgSection, 'Updating a consumer');
+  assert.match(updating, /`type: npm-registry`, `url: https:\/\/npm\.pkg\.github\.com`/);
+  assert.match(updating, /`minimumReleaseAge`\) applies only when the registry serves publish times; this has not been checked for GitHub Packages\./);
+  assert.doesNotMatch(updating, /release-age delay[^.]*\b(applies|covers) (to )?(registry packages|`@pklnx|GitHub Packages)/i, 'no claim that the delay applies');
+  assert.doesNotMatch(readme, /(tarball's `package\.json`|tarball) has `"private": true`/, 'no sentence calls the tarball private');
+  assert.doesNotMatch(readme, /`publishConfig`[^.]*\bis (a|the) guard/i, 'publishConfig is not called a guard');
+  assert.match(readme, /`publishConfig` in `package\.json` only sets the default registry/);
+});

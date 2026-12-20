@@ -28,19 +28,40 @@ Carbon unchanged, with one brand decision: Carbon's interactive Blue is replaced
 
 ## Package
 
-The theme is released as an npm-format tarball attached to a [GitHub release](https://github.com/pklnx/design-system/releases) of this repository. The same tarball, byte for byte, is published as `@pklnx/design-system` to GitHub Packages (`https://npm.pkg.github.com`), so the integrity in a consumer's lockfile is the same for both sources (see [Releasing](#releasing)). The release asset downloads without a token. Installing from GitHub Packages needs a token even for a public package, because GitHub's npm registry requires authentication for every install; a consumer repository that has read access to the package (below) installs it in GitHub Actions with its `GITHUB_TOKEN`. It is not on the npm registry.
+The theme is published as `@pklnx/design-system` to GitHub Packages (`https://npm.pkg.github.com`), the main source. The same tarball, byte for byte, is attached to each [GitHub release](https://github.com/pklnx/design-system/releases) of this repository, so the integrity in a consumer's lockfile is the same for both sources (see [Releasing](#releasing)). The release asset downloads without a token. It is not on the npm registry.
+
+Every install from `npm.pkg.github.com` needs a token, also for a public package, because GitHub's npm registry requires authentication for every install:
+
+- in GitHub Actions, the consumer's `GITHUB_TOKEN` with `permissions: packages: read` (read access to the package; if its install gets 403, see [GitHub Packages](#github-packages));
+- locally, a classic personal access token with `read:packages`;
+- in a Docker build, the token as a build secret, never as a build argument or in a layer.
 
 The releases v0.1.0 to v0.3.0, with their tags, assets and attestations, were made in pklnx/design-system-legacy (private) and stay there. Their tarballs are at `https://github.com/pklnx/design-system-legacy/releases/download/vX.Y.Z/pklnx-design-system-X.Y.Z.tgz`, and the same path under `pklnx/design-system` no longer resolves. The commands under [Verify a release](#verify-a-release) apply to releases from this repository; a tarball from before the move verifies with `--repo pklnx/design-system-legacy` in their place (access to that repository needed). Check their commits in a clone of that repository.
 
 ### Install
 
+The consumer's `.npmrc` routes the `@pklnx` scope to GitHub Packages and takes the token from the environment; the token is never written into the file:
+
+```ini
+@pklnx:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+```sh
+pnpm add @pklnx/design-system@X.Y.Z
+```
+
+If `NODE_AUTH_TOKEN` is not set, the registry refuses the install of `@pklnx/design-system` with 401. pnpm records the version and the tarball's sha512 integrity in `pnpm-lock.yaml`; a changed tarball fails `pnpm install --frozen-lockfile`.
+
+**Never install `@pklnx/design-system` without the scope line in `.npmrc`.** The bare name then asks registry.npmjs.org, where the `@pklnx` scope is not ours.
+
+Without a token, install the release asset by its URL:
+
 ```sh
 pnpm add https://github.com/pklnx/design-system/releases/download/vX.Y.Z/pklnx-design-system-X.Y.Z.tgz
 ```
 
-pnpm records the URL and the tarball's sha512 integrity in `pnpm-lock.yaml`; a changed asset fails `pnpm install --frozen-lockfile`.
-
-**Never run `pnpm add @pklnx/design-system` (or `npm install @pklnx/design-system`) without the URL.** The bare name asks the npm registry, where the name is not ours.
+pnpm records the URL and the same integrity; a changed asset fails `pnpm install --frozen-lockfile`.
 
 ### Use
 
@@ -89,7 +110,7 @@ export default DefaultTheme;
 | `@pklnx/design-system/brand/archivum/*` | Twelve files of the product archivum (marks, lockups and app icons) for its web interface and docs (#50): `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `mark-light.svg`, `mark-dark.svg`, `mark-small-light.svg`, `mark-small-dark.svg`, `lockup-light.svg`, `lockup-dark.svg` (the files `project/assets/Logos/products/archivum-*`). Brand assets, all rights reserved; their terms are in `BRAND-ASSETS.md`, which the package contains |
 | `@pklnx/design-system/package.json` | The manifest |
 
-- **Dependencies**: none. The package ships CSS, SCSS, JSON, fonts and twelve archivum brand files, so a consumer installs nothing with it. `scripts/check-pack.mjs` (`checkDependencies`) fails on any dependency, optional or bundled ones included. No install scripts.
+- **Dependencies**: none. The package ships CSS, SCSS, JSON, fonts and twelve archivum brand files, so a consumer installs nothing with it. `scripts/check-pack.mjs` (`checkDependencies`) fails on any dependency, optional or bundled ones included. No install scripts; one `prepublishOnly` guard that only stops `npm publish` from a checkout.
 - **Peer dependency**: `@carbon/styles` `^1.118.0`, needed for `pklnx-carbon.css` and the Sass module. It is optional (`peerDependenciesMeta`), so a docs site that only uses `vitepress.css` does not install Carbon.
 - **Fonts**: the package ships the woff2 files. `pklnx-carbon.css` has no `@font-face` rules; a consumer writes its own, for example `src: url("@pklnx/design-system/fonts/IBMPlexSans-Regular.woff2") format("woff2")`. `vitepress.css` brings its own `@font-face` rules.
 - **Contents**: exactly the files above plus `LICENSE`, `NOTICE`, `README.md`, `THIRD_PARTY_NOTICES.md` and `BRAND-ASSETS.md`. The only brand assets are the twelve archivum files (marks, lockups and app icons) of `./brand/archivum/*`, each listed by name in `package.json` `files`; `scripts/check-pack.mjs` enforces the list in CI and in the release.
@@ -117,7 +138,7 @@ The integrity in the consumer's `pnpm-lock.yaml` must equal:
 echo "sha512-$(openssl dgst -sha512 -binary pklnx-design-system-X.Y.Z.tgz | openssl base64 -A)"
 ```
 
-The release notes print the install command and this integrity, too.
+The release notes print the install commands and this integrity, too.
 
 The release workflow runs only on `main` and creates the tag itself, on the commit it built. The attestation records the ref the workflow ran on, so `--source-ref refs/heads/main` fails for a tarball built from any other ref. When you update a consumer, also check that the release's commit is on `main`, for example `git merge-base --is-ancestor vX.Y.Z origin/main` in a clone of this repository.
 
@@ -139,13 +160,15 @@ In 0.5.0 the exports `./theme/pklnx.css`, `./theme/pklnx-fonts.css`, `./theme/pk
 
 ### Updating a consumer
 
-Dependabot does not update URL dependencies. Each release gets a small pull request in each consumer:
+A consumer that installs from GitHub Packages gets update pull requests from Dependabot with a `registries` entry in `.github/dependabot.yml` (`type: npm-registry`, `url: https://npm.pkg.github.com`) and a Dependabot secret that holds a classic personal access token with `read:packages`.
+
+pnpm's release-age delay (`minimumReleaseAge`) applies only when the registry serves publish times; this has not been checked for GitHub Packages. A consumer may exclude `@pklnx/*` from the delay.
+
+Dependabot does not update URL dependencies. A consumer that installs by URL gets a small pull request for each release:
 
 1. `pnpm add https://github.com/pklnx/design-system/releases/download/vX.Y.Z/pklnx-design-system-X.Y.Z.tgz`
 2. Verify the release as above, including that its commit is on `main`.
 3. The review checks that the integrity in `pnpm-lock.yaml` equals the integrity of the verified tarball.
-
-No release-age delay (`minimumReleaseAge`) applies: it only covers registry packages.
 
 ### Releasing
 
@@ -167,11 +190,16 @@ The last job of the release workflow, `publish`, calls `.github/workflows/publis
 4. checks that the tarball's `package.json` names `@pklnx/design-system` at version `X.Y.Z`;
 5. publishes the tarball unchanged to `https://npm.pkg.github.com` with the job's `GITHUB_TOKEN`, then downloads it from the registry and compares it with the release asset byte for byte.
 
-The tarball's `package.json` has `"private": true` (so nobody publishes it to the npm registry by mistake), and `npm publish` refuses every private package, with no flag to override it. Repacking the tarball would change its integrity, so the step sends the request `npm publish` sends (`PUT` of the package document with the version's manifest, its `sha512` integrity and the tarball as base64 attachment) with `curl`; the registry's copy of the manifest leaves out `private`, the tarball keeps it. A version that is already in the registry with the same integrity is a success with a notice, so the workflow can be run again; with another integrity it fails. A version older than the registry's `latest` gets the dist-tag `backfill` instead of `latest`.
+Publishing happens only through this workflow. In a checkout, the `prepublishOnly` script of `package.json` stops `npm publish` before anything is packed or sent, and prints where to look (this section); `scripts/check-pack.mjs` (`checkPublishGuard`) keeps it exact, and `scripts/publish-guard.test.mjs` runs it with npm against a stand-in registry. It does not run for `npm publish <tarball>`, for `npm pack` or on install. `--ignore-scripts` skips it; publishing by hand is not allowed. `publishConfig` in `package.json` only sets the default registry (`https://npm.pkg.github.com`) for a plain `npm publish`; `--registry` and a `@pklnx:registry=` line override it, so it is no guard.
 
-To publish an older release by hand: Actions → Publish package → Run workflow (any branch; the workflow only reads the release), tag `vX.Y.Z`. Tick "dry run" to download and check everything without publishing. Publishing needs the maintainer's OK, like a release.
+The step sends the request `npm publish` sends (`PUT` of the package document with the version's manifest, its `sha512` integrity and the tarball as base64 attachment) with `curl`: it publishes the release asset byte for byte (repacking would change its integrity), runs no npm and no repository code, reads the version back from the registry and compares it with the release asset, and its shell steps are tested against a stand-in registry (`scripts/publish-package.test.mjs`). Releases up to 0.4.0 packed `"private": true`; the registry's copy of their manifest leaves it out. A version that is already in the registry with the same integrity is a success with a notice, so the workflow can be run again; with another integrity it fails. A version older than the registry's `latest` gets the dist-tag `backfill` instead of `latest`.
 
-One-time step for the maintainer, after the first publish: the package's settings (Packages → `design-system` → Package settings) → Manage Actions access → Add repository, choose the consumer repository (for example `pklnx/dokumentum`) with the role Read. Its workflows can then install the package with their own `GITHUB_TOKEN` (`permissions: packages: read`).
+To publish an older release by hand: Actions → Publish package → Run workflow (any branch; the workflow only reads the release), tag `vX.Y.Z`. Tick "dry run" to download and check everything without publishing; a dry run, too, needs the release `vX.Y.Z` to exist. Publishing needs the maintainer's OK, like a release.
+
+Steps for the maintainer, in the package's settings (Packages → `design-system` → Package settings):
+
+1. Check that the package's visibility is public. It appears to be already; making a package public cannot be undone.
+2. Only if a consumer's workflow gets 403 when it installs the package with its `GITHUB_TOKEN` (`permissions: packages: read`): Manage Actions access → Add repository, choose the consumer repository (for example `pklnx/archivum`) with the role Read.
 
 ### Milestones
 
@@ -221,7 +249,7 @@ Releases are planned with GitHub milestones: one milestone per planned release, 
 | `scripts/png.mjs` | PNG helpers (chunks, text chunks, decoding RGBA) for `render_pngs.mjs` and the tests |
 | `scripts/release-baseline/` | The previous release for the release notes while this repository has no `v*` tag: `tokens-v0.3.0.json` and `package-v0.3.0.json`, byte copies of `theme/tokens.json` and `package.json` at v0.3.0 of pklnx/design-system-legacy (commit `be097d0`), pinned to their git blob SHAs in `BASELINE` of `scripts/release-notes.mjs` and checked on every run (see Releasing). `package-v0.3.0.json` is not named `package.json`, so no tool takes it for a manifest. Not shipped |
 | `scripts/fixtures/` | Captured data and inputs the tests read: the VitePress `2.0.0-alpha.21` fixture `vitepress-2.0.0-alpha.21.json` with its MIT notices `NOTICE.md` (test data, not shipped), `npm pack` samples, token and `package-*.json` files for the release notes, and `claude-uploads.json`, the upload pins: per claude.ai `blob` of the index the asset's `<Group>/<name>` and the sha256 of the repository file uploaded under it (see Publishing to claude.ai) |
-| `scripts/*.test.mjs` | The tests, run by `npm test` (no network, no browser). Besides the ones named above: `vitepress-theme.test.mjs` (the VitePress theme against `theme/tokens.json`, the map and the fixture: overrides, fonts, contrast pairs, the double focus ring, the brand-soft guard, the icons through Lightning CSS), `build_all.test.mjs` (the order and exit codes of `build:all`, README and CI against it), `check-pack.test.mjs` (the package contents and `exports`), `license.test.mjs` (`LICENSE` byte for byte, `NOTICE`, the files of `BRAND-ASSETS.md` and no tracked file naming the removed product of pklnx/design-system-legacy#137), `issue-refs.test.mjs` (every tracked file cites this repository's issues only by the numbers in its `CITED`, older ones as `pklnx/design-system-legacy#N`), `release-notes.test.mjs`, `publish-package.test.mjs` (the shell steps of `publish-package.yml` against a stand-in registry on 127.0.0.1), `css-selectors.test.mjs`, `theme.test.mjs` (the generated Carbon theme against `theme/tokens.json`), `script-robustness.test.mjs` (a path with a space, a failed render, a page error or console error in a render, with a stand-in Chromium that runs the page's scripts in `vm`, the `/_blob/` links of a render, the one React a render loads, the Python script rules) and `readme.test.mjs` (this table and the list of changed tokens) |
+| `scripts/*.test.mjs` | The tests, run by `npm test` (no network, no browser). Besides the ones named above: `vitepress-theme.test.mjs` (the VitePress theme against `theme/tokens.json`, the map and the fixture: overrides, fonts, contrast pairs, the double focus ring, the brand-soft guard, the icons through Lightning CSS), `build_all.test.mjs` (the order and exit codes of `build:all`, README and CI against it), `check-pack.test.mjs` (the package contents, `exports`, the publish guard and the lockfile's root version), `license.test.mjs` (`LICENSE` byte for byte, `NOTICE`, the files of `BRAND-ASSETS.md` and no tracked file naming the removed product of pklnx/design-system-legacy#137), `issue-refs.test.mjs` (every tracked file cites this repository's issues only by the numbers in its `CITED`, older ones as `pklnx/design-system-legacy#N`), `release-notes.test.mjs`, `publish-package.test.mjs` (the shell steps of `publish-package.yml` against a stand-in registry on 127.0.0.1), `publish-guard.test.mjs` (the `prepublishOnly` guard run with npm against a stand-in registry on 127.0.0.1: a directory publish stops, a tarball publish goes through), `css-selectors.test.mjs`, `theme.test.mjs` (the generated Carbon theme against `theme/tokens.json`), `script-robustness.test.mjs` (a path with a space, a failed render, a page error or console error in a render, with a stand-in Chromium that runs the page's scripts in `vm`, the `/_blob/` links of a render, the one React a render loads, the Python script rules) and `readme.test.mjs` (this table and the list of changed tokens) |
 | `project/components/` | One directory per component with `README.md` (guidelines) and `preview.html` (the live preview of the site and the design system page); `bundle.css` and `bundle.js` are generated by `scripts/build.mjs` from `src/`; `index.d.ts` is described above. The component folders (`BusinessCard`, `Button`, `CodeBlock`, `Cover`, `EmailSignature`, `Icon`, `Invoice`, `Letterhead`, `Logo`, `LogoUsage`, `Pattern`, `Prompt`, `ServiceCard`, `SiteHeader`, `SocialKit`, `StatusBadge`, `TextField`): the brand parts, the stationery and social kit, and the Carbon components `Button`, `TextField` and `Icon`, which the previews take from `window.Pklnx` (`P.Button`, `P.TextField`, `P.Icon`); `Cover` is the overview's banner (below) |
 | `project/` | Content of the claude.ai design system (README, tokens, components, previews, assets, fonts) |
 | `project/components/<Name>/preview.html` | One preview per component, a complete HTML page that claude.ai serves as it is. The first line is the `@dsCard` comment (`group="..."`, `subtitle="..."`, `height=N`, `width=N`, the flag `page`, and the flag `cover` on exactly one preview, the overview's banner (`cover` is this repository's own flag: the `@dsCard` grammar of the claude.ai artifact type, in its `artifact-type/reference/format.md`, has no such attribute and lists `group`, `height`, `width`, `subtitle`, `page` and `floor`; claude.ai finds the cover by its path and shows it with the flag present, checked on pklnx/design-system-legacy#51): `build_site.mjs` gives it no page of its own and no sidebar entry, and fails unless exactly one preview has it). claude.ai finds the cover by the path `components/Cover/`, so the flag stays on `components/Cover/preview.html` and that folder stays bare: no README, no `.d.ts`, and `Cover` not in the header of `bundle.js` (otherwise claude.ai treats it as an ordinary component and the system has no cover; a test checks all of it). Every other component has a README. What the previews share is not repeated in them: `project/components/preview-shared.css` (the body style) is linked in the `<head>` as `../preview-shared.css`, `preview-shared.js` (`var P = window.Pklnx, h = React.createElement;` and the mounting of every `data-logo` element) is loaded at the end of the `<body>` as `../preview-shared.js`, and Invoice and Letterhead add `preview-din5008.css` and `preview-din5008.js` (the DIN 5008 page: marks, logo, sender, address window and footer, put into the element with `data-din5008`). The site build copies these four files to the site root, where `../` from `preview/<Name>.html` leads; `scripts/render-previews.mjs` resolves them next to the component directories. They are uploaded to claude.ai with the other files under `project/` (see "Publishing to claude.ai") |

@@ -2,8 +2,10 @@
 //
 //   node scripts/release-notes.mjs <tag> <tarball>
 //
-// The header names the install command, the tarball's sha512 integrity (what a
-// consumer's pnpm-lock.yaml must show) and the verify commands. Then follow,
+// The header names the install commands (from GitHub Packages with the scope
+// line of .npmrc, or by the release asset's URL without a token), the tarball's
+// sha512 integrity (what a consumer's pnpm-lock.yaml must show for either
+// source) and the verify commands. Then follow,
 // each against the previous release:
 // - "Breaking changes": every removed export entry (see Exports) and every
 //   removed token of theme/tokens.json, the removals README "Version policy"
@@ -277,11 +279,19 @@ export function renderNotes({ tag, repo = DEFAULT_REPO, tarball, integrity, sinc
   const lines = [
     '## Install',
     '',
+    'From GitHub Packages, with `@pklnx:registry=https://npm.pkg.github.com` and a token in `.npmrc` (README, "Install"):',
+    '',
+    '```sh',
+    `pnpm add @pklnx/design-system@${tag.replace(/^v/, '')}`,
+    '```',
+    '',
+    'Or without a token, from the release asset:',
+    '',
     '```sh',
     `pnpm add ${url}`,
     '```',
     '',
-    `Integrity (must match \`${tarball}\` in the consumer's \`pnpm-lock.yaml\`):`,
+    `Integrity, the same for both sources (must match \`@pklnx/design-system\` or \`${tarball}\` in the consumer's \`pnpm-lock.yaml\`):`,
     '',
     '```',
     integrity,

@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { PUBLISH_GUARD as GUARD } from './check-pack.mjs';
 
 const run = promisify(execFile);
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -63,7 +64,8 @@ async function makeTarball(dir, manifest, file = `pklnx-design-system-${manifest
   return { dist, file, bytes: readFileSync(path.join(dist, file)) };
 }
 
-const manifestOf = (version, extra = {}) => ({ name: PACKAGE, version, private: true, description: 'test package', ...extra });
+// As the release packs it since #49: no "private", and the prepublishOnly guard among the scripts.
+const manifestOf = (version, extra = {}) => ({ name: PACKAGE, version, description: 'test package', scripts: { prepublishOnly: GUARD }, ...extra });
 const integrityOf = (bytes) => `sha512-${createHash('sha512').update(bytes).digest('base64')}`;
 
 // A stand-in for npm.pkg.github.com: GET and PUT of the package document, tarballs behind a
@@ -185,8 +187,8 @@ test('Package name and version: fails for another version or another name in the
 // ---- Publish
 
 // Runs Package name and version (which writes $DIST/package.json), then Publish.
-async function publish(dir, registry, { version = '1.2.3', dryRun = false } = {}) {
-  const tarball = await makeTarball(dir, manifestOf(version));
+async function publish(dir, registry, { version = '1.2.3', dryRun = false, extra = {} } = {}) {
+  const tarball = await makeTarball(dir, manifestOf(version, extra));
   const env = { PACKAGE, VERSION: version, TARBALL: tarball.file, DIST: tarball.dist };
   assert.equal((await runStep('Package name and version', env)).code, 0);
   const r = await runStep('Publish', { ...env, REGISTRY: registry, NODE_AUTH_TOKEN: TOKEN, DRY_RUN: String(dryRun) });
@@ -213,7 +215,8 @@ test('Publish: sends the tarball byte for byte with its integrity, as latest, an
   assert.equal(v.dist.integrity, integrity);
   assert.equal(v.dist.shasum, createHash('sha1').update(r.tarball.bytes).digest('hex'));
   assert.equal(v.dist.tarball, `${registry}/${PACKAGE}/-/${attachmentName}`);
-  assert.equal(v.private, undefined, 'the registry document drops "private" (the tarball keeps it)');
+  assert.equal(v.private, undefined, 'no "private" in the registry document');
+  assert.deepEqual(v.scripts, { prepublishOnly: GUARD }, 'the registry document keeps the scripts as packed');
   assert.equal(v.description, 'test package');
   assert.ok(state.auth.length >= 2 && state.auth.every((a) => a === `Bearer ${TOKEN}`), 'every registry request carries the token');
   assert.ok(!r.stdout.includes(TOKEN) && !r.stderr.includes(TOKEN), 'the token is not printed');
@@ -230,6 +233,20 @@ test('Publish: a version already published with the same integrity is a success 
     assert.match(r.stdout, /::notice::@pklnx\/design-system@1\.2\.3 is already in .* with the release's integrity; nothing to do/);
   }, { doc });
 }));
+
+// Releases up to 0.4.0 packed "private": true; the step still drops it from the registry document
+// and sends the tarball unchanged.
+test('Publish: a tarball with "private": true is published byte for byte, and the registry document drops "private"', () => withDir((dir) => withRegistry(async ({ registry, state }) => {
+  const r = await publish(dir, registry, { extra: { private: true } });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(state.puts.length, 1);
+  const [body] = state.puts;
+  const [attachment] = Object.values(body._attachments);
+  assert.ok(Buffer.from(attachment.data, 'base64').equals(r.tarball.bytes), 'the attachment is the tarball, byte for byte');
+  assert.equal(body.versions['1.2.3'].dist.integrity, integrityOf(r.tarball.bytes));
+  assert.equal(body.versions['1.2.3'].private, undefined, 'the registry document drops "private"');
+  assert.equal(JSON.parse(readFileSync(path.join(r.tarball.dist, 'package.json'), 'utf8')).private, true, 'the tarball keeps it');
+})));
 
 test('Publish: a version already published with another integrity fails without a PUT', () => withDir((dir) => withRegistry(async ({ registry, state }) => {
   const r = await publish(dir, registry);

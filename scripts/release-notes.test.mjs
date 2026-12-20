@@ -440,6 +440,14 @@ test('the header names the install URL, the integrity of the tarball bytes and t
   const lines = notes.split('\n');
   assert.ok(lines.includes('pnpm add https://github.com/pklnx/design-system/releases/download/v0.4.0/pklnx-design-system-0.4.0.tgz'));
   assert.ok(lines.includes(ABC_INTEGRITY));
+  // #49: the registry install first, with the scope line, then the URL install that needs no token.
+  const install = section(`\n${notes}`, '## Install');
+  const at = (s) => install.indexOf(s);
+  const scope = at('`@pklnx:registry=https://npm.pkg.github.com`');
+  const registryAdd = at('\npnpm add @pklnx/design-system@0.4.0\n');
+  const urlAdd = at('\npnpm add https://github.com/pklnx/design-system/releases/download/v0.4.0/pklnx-design-system-0.4.0.tgz\n');
+  assert.ok(scope >= 0 && registryAdd > scope && urlAdd > registryAdd, `the scope line, the registry install and the URL, in that order:\n${install}`);
+  assert.equal(install.split(ABC_INTEGRITY).length, 2, 'one integrity line for both sources');
   assert.ok(lines.includes('gh release download v0.4.0 --repo pklnx/design-system'));
   assert.ok(lines.includes('gh attestation verify pklnx-design-system-0.4.0.tgz --repo pklnx/design-system \\'));
   assert.ok(lines.includes('  --signer-workflow pklnx/design-system/.github/workflows/release.yml --source-ref refs/heads/main'));

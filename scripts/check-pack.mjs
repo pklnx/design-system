@@ -3,7 +3,8 @@
 //   npm pack --dry-run --json --ignore-scripts | node scripts/check-pack.mjs
 //
 // Fails unless the tarball holds exactly EXPECTED_FILES, package.json has no
-// lifecycle script, and it has no dependencies (checkDependencies). The file list is the only guard that keeps brand assets
+// lifecycle script, it has no dependencies (checkDependencies), and it carries
+// the publish guard (checkPublishGuard). The file list is the only guard that keeps brand assets
 // (theme/logo-geometry.json, project/assets) and build inputs out of a public
 // release that consumers pin by URL, so the list is spelled out file by file. The one exception
 // (#50): exactly the twelve archivum files below (ARCHIVUM_MARKS: marks, lockups and app icons), which archivum's web interface
@@ -51,8 +52,8 @@ export const EXPECTED_FILES = [
   'theme/vitepress.css',
 ];
 
-// The package has no dependencies (#48): it ships CSS, SCSS, JSON and fonts only, so a consumer
-// installs nothing with it. Any `dependencies` entry fails. ALLOWED_DEPENDENCIES and OPTIONAL_PEERS
+// The package has no dependencies (#48): it ships CSS, SCSS, JSON, fonts and the archivum brand
+// files (ARCHIVUM_MARKS) only, so a consumer installs nothing with it. Any `dependencies` entry fails. ALLOWED_DEPENDENCIES and OPTIONAL_PEERS
 // stay as the hooks of checkDependencies, both empty; `@carbon/styles` is an optional peer that is
 // not checked here (README, "Package").
 export const ALLOWED_DEPENDENCIES = [];
@@ -72,6 +73,28 @@ export const LIFECYCLE_SCRIPTS = [
   'prepack',
   'postpack',
 ];
+
+// The publish guard (#49). The package is published only by the Release workflow, byte for byte
+// (README, Releasing). `prepublishOnly` runs for `npm publish` of a directory, so a publish from a
+// checkout fails before anything is packed or sent, whichever registry it names; it does not run
+// for `npm publish <tarball>`, for `npm pack` or on install, so it is not in LIFECYCLE_SCRIPTS.
+// `publishConfig` only sets the default registry: `--registry` and a scope registry override it.
+export const PUBLISH_REGISTRY = 'https://npm.pkg.github.com';
+export const PUBLISH_GUARD =
+  "node -e \"console.error('@pklnx/design-system is published only by the Release workflow (README, Releasing)');process.exit(1)\"";
+
+// Returns a problem unless package.json has no `private` field, `publishConfig` is exactly
+// { registry: PUBLISH_REGISTRY } and `scripts.prepublishOnly` is exactly PUBLISH_GUARD.
+export function checkPublishGuard(pkg) {
+  const problems = [];
+  if (pkg && Object.hasOwn(pkg, 'private')) problems.push('package.json has "private"');
+  const config = pkg?.publishConfig;
+  if (JSON.stringify(config) !== JSON.stringify({ registry: PUBLISH_REGISTRY })) {
+    problems.push(`package.json: publishConfig is ${JSON.stringify(config)}, not ${JSON.stringify({ registry: PUBLISH_REGISTRY })}`);
+  }
+  if (pkg?.scripts?.prepublishOnly !== PUBLISH_GUARD) problems.push('package.json: scripts.prepublishOnly is not the publish guard');
+  return problems;
+}
 
 // Parses the stdout of `npm pack --dry-run --json` and returns the packed paths.
 // Throws when the output is not one pack result with a non-empty file list.
@@ -146,9 +169,9 @@ export function checkPack(packText, pkg, expected = EXPECTED_FILES) {
   try {
     files = parsePackOutput(packText);
   } catch (err) {
-    return [err.message, ...checkLifecycleScripts(pkg), ...checkDependencies(pkg)];
+    return [err.message, ...checkLifecycleScripts(pkg), ...checkDependencies(pkg), ...checkPublishGuard(pkg)];
   }
-  return [...checkFiles(files, expected), ...checkLifecycleScripts(pkg), ...checkDependencies(pkg)];
+  return [...checkFiles(files, expected), ...checkLifecycleScripts(pkg), ...checkDependencies(pkg), ...checkPublishGuard(pkg)];
 }
 
 function main() {
@@ -159,7 +182,7 @@ function main() {
     for (const p of problems) console.error(`check-pack: ${p}`);
     process.exit(1);
   }
-  console.log(`check-pack: ${EXPECTED_FILES.length} files, no lifecycle scripts, no dependencies`);
+  console.log(`check-pack: ${EXPECTED_FILES.length} files, no lifecycle scripts, no dependencies, publish only through the Release workflow`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

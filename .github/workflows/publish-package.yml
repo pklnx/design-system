@@ -6,10 +6,12 @@ name: Publish package
 # run it by hand (Actions → Publish package → Run workflow) for an older tag.
 # See "Releasing" in README.md.
 #
-# The tarball's package.json has "private": true, which npm publish refuses
-# for every tarball (EPRIVATE, no flag overrides it), and the tarball must not
-# be repacked. So the publish step sends the same request npm publish sends
-# (PUT of the package document with the tarball as attachment) with curl.
+# The publish step sends the same request npm publish sends (PUT of the
+# package document with the tarball as attachment) with curl: it publishes the
+# release asset byte for byte, never repacked; it runs no npm and no
+# repository code; it reads the version back from the registry and compares
+# it with the release asset; and its shell steps are tested against a
+# stand-in registry (scripts/publish-package.test.mjs).
 on:
   workflow_call:
     inputs:
