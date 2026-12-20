@@ -6,10 +6,13 @@ import {
   EXPECTED_FILES,
   LIFECYCLE_SCRIPTS,
   OPTIONAL_PEERS,
+  PUBLISH_GUARD,
+  PUBLISH_REGISTRY,
   checkDependencies,
   checkFiles,
   checkLifecycleScripts,
   checkPack,
+  checkPublishGuard,
   parsePackOutput,
 } from './check-pack.mjs';
 
@@ -19,7 +22,8 @@ import {
 const sample = readFileSync(new URL('./fixtures/pack-dry-run.json', import.meta.url), 'utf8');
 const sampleWithoutFiles = readFileSync(new URL('./fixtures/pack-dry-run-without-files.json', import.meta.url), 'utf8');
 const pkg = {
-  name: '@pklnx/design-system', scripts: { build: 'node scripts/build.mjs', test: 'node --test' },
+  name: '@pklnx/design-system', scripts: { build: 'node scripts/build.mjs', test: 'node --test', prepublishOnly: PUBLISH_GUARD },
+  publishConfig: { registry: 'https://npm.pkg.github.com' },
   peerDependencies: { '@carbon/styles': '^1.118.0' },
   peerDependenciesMeta: { '@carbon/styles': { optional: true } },
 };
@@ -177,4 +181,58 @@ test('the removed files are unexpected in the tarball', () => {
     'project/fonts/IBMPlexSans-Light.woff2', 'project/fonts/IBMPlexSans-Regular.woff2', 'project/fonts/IBMPlexSans-SemiBold.woff2', 'project/fonts/OFL.txt',
   ]);
   assert.equal(repoPkg.exports['./fonts/*'], './project/fonts/*', 'the fonts are exported through ./fonts/*');
+});
+
+// #49: the package is published only by the Release workflow. package.json has no `private`, sends a
+// plain `npm publish` to GitHub Packages through `publishConfig` (a default, not a guard) and stops
+// `npm publish` from a checkout with the `prepublishOnly` guard; scripts/publish-guard.test.mjs runs
+// that guard with npm.
+test('checkPublishGuard: the repository package.json carries the guard and checkPack runs it', () => {
+  assert.equal(PUBLISH_REGISTRY, 'https://npm.pkg.github.com');
+  assert.deepEqual(checkPublishGuard(repoPkg), []);
+  assert.equal(repoPkg.scripts.prepublishOnly, PUBLISH_GUARD);
+  assert.equal(Object.hasOwn(repoPkg, 'private'), false);
+  assert.deepEqual(checkPublishGuard(pkg), []);
+  assert.deepEqual(checkPack(sample, { ...pkg, private: true }), ['package.json has "private"']);
+  assert.ok(checkPack('nonsense', { ...pkg, private: true }).includes('package.json has "private"'), 'also when the pack output does not parse');
+});
+
+test('checkPublishGuard: private, another publishConfig or another guard fails', () => {
+  const GUARD_PROBLEM = 'package.json: scripts.prepublishOnly is not the publish guard';
+  const configProblem = (config) => `package.json: publishConfig is ${JSON.stringify(config)}, not {"registry":"https://npm.pkg.github.com"}`;
+  const { publishConfig: _drop, ...withoutConfig } = pkg;
+  const cases = [
+    [{ ...pkg, private: true }, ['package.json has "private"']],
+    [{ ...pkg, private: false }, ['package.json has "private"']],
+    [withoutConfig, [configProblem(undefined)]],
+    [{ ...pkg, publishConfig: { registry: 'https://registry.npmjs.org/' } }, [configProblem({ registry: 'https://registry.npmjs.org/' })]],
+    [{ ...pkg, publishConfig: { registry: 'https://npm.pkg.github.com/' } }, [configProblem({ registry: 'https://npm.pkg.github.com/' })]],
+    [{ ...pkg, publishConfig: { registry: 'https://npm.pkg.github.com', access: 'public' } }, [configProblem({ registry: 'https://npm.pkg.github.com', access: 'public' })]],
+    [{ ...pkg, scripts: { build: 'node scripts/build.mjs' } }, [GUARD_PROBLEM]],
+    [{ ...pkg, scripts: { ...pkg.scripts, prepublishOnly: 'node -e "process.exit(0)"' } }, [GUARD_PROBLEM]],
+  ];
+  for (const [p, want] of cases) assert.deepEqual(checkPublishGuard(p), want, JSON.stringify(p));
+  // `prepublish` in its place: the guard is missing, and `prepublish` is a lifecycle script.
+  const { prepublishOnly: _guard, ...scripts } = pkg.scripts;
+  const prepublish = { ...pkg, scripts: { ...scripts, prepublish: PUBLISH_GUARD } };
+  assert.deepEqual(checkPublishGuard(prepublish), [GUARD_PROBLEM]);
+  assert.deepEqual(checkPack(sample, prepublish), ['package.json has the lifecycle script "prepublish"', GUARD_PROBLEM]);
+});
+
+test('LIFECYCLE_SCRIPTS does not list prepublishOnly: it runs neither on install nor on pack', () => {
+  assert.equal(LIFECYCLE_SCRIPTS.includes('prepublishOnly'), false);
+  assert.deepEqual(checkLifecycleScripts(repoPkg), []);
+});
+
+// #44 item 2: both root versions of package-lock.json are the version of package.json, so a version
+// bump that forgets the lockfile fails here and not in the release.
+const lockVersions = (lock) => [lock.version, lock.packages?.['']?.version];
+test('package-lock.json: both root versions equal the version of package.json; a changed copy fails', () => {
+  const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  assert.match(repoPkg.version, /^\d+\.\d+\.\d+$/);
+  assert.deepEqual(lockVersions(lock), [repoPkg.version, repoPkg.version]);
+  const top = { ...lock, version: '9.9.9' };
+  assert.notDeepEqual(lockVersions(top), [repoPkg.version, repoPkg.version], 'a changed top-level version is caught');
+  const root = { ...lock, packages: { ...lock.packages, '': { ...lock.packages[''], version: '9.9.9' } } };
+  assert.notDeepEqual(lockVersions(root), [repoPkg.version, repoPkg.version], 'a changed root package version is caught');
 });

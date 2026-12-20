@@ -1,7 +1,6 @@
 {
   "name": "@pklnx/design-system",
   "version": "0.4.0",
-  "private": true,
   "type": "module",
   "description": "pklnx design system: Carbon theme with pklnx brand, source for the claude.ai Design System artifact",
   "license": "SEE LICENSE IN LICENSE",
@@ -35,6 +34,9 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "devEngines": {
     "runtime": {
       "name": "node",
@@ -46,7 +48,8 @@
     "build": "node scripts/build.mjs",
     "build:all": "node scripts/build_all.mjs",
     "site": "node scripts/build_site.mjs",
-    "test": "node --test \"scripts/*.test.mjs\""
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "prepublishOnly": "node -e \"console.error('@pklnx/design-system is published only by the Release workflow (README, Releasing)');process.exit(1)\""
   },
   "peerDependencies": {
     "@carbon/styles": "^1.118.0"
