@@ -20,7 +20,7 @@ export const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const PRODUCTS_DIR = 'project/assets/Logos/products';
 export const MANIFEST = `${PRODUCTS_DIR}/manifest.json`;
 export const SOURCE_KEY = 'pklnx:source-sha256';
-export const PRODUCTS = ['dokumentum'];
+export const PRODUCTS = ['dokumentum', 'archivum'];
 
 // [png, source svg, width in px]; the height follows from the SVG's aspect ratio. The favicon is
 // the flat tile with the small variant, the PWA icons the default app icon (pklnx/design-system-legacy#91); no dark or

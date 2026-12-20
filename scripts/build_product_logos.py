@@ -1,9 +1,11 @@
-"""Builds the logos of the product dokumentum (pklnx/design-system-legacy#91, part 2) and writes their SVGs.
+"""Builds the logos of the products dokumentum (pklnx/design-system-legacy#91, part 2) and archivum (#50) and writes their SVGs.
 
 The shapes and the renderers are in scripts/logo_icons.py, shared with the pklnx logos:
 
 - dokumentum: two sheets, the back one turned, with text lines and a bookmark on the front one
   (the approved app-icon draft).
+- archivum: an open tray with two letters filed in it, the upper one with a flap (concept B
+  "Archive tray" of #50, in orchid).
 - The flat marks (100-unit grid) and their small variants (32-unit grid, used below 48 px and on
   the favicon) in one colour per file: `logo.marks` of theme/brand.json on light and dark
   grounds, black or white in single colour.
@@ -12,7 +14,8 @@ The shapes and the renderers are in scripts/logo_icons.py, shared with the pklnx
   the painted right edge, in IBM Plex Mono SemiBold at a pitch of 0.59 em, converted to paths.
 - The favicon: a flat 32-unit tile in the tile's bottom colour with the small variant in white.
 - The app icons (default, dark, tinted), the full-bleed touch icon and the maskable icon, from
-  app_icon_svg(); dokumentum's Icon Composer layers, one part of its glyph per file, flat.
+  app_icon_svg(); dokumentum's Icon Composer layers, one part of its glyph per file, flat
+  (archivum is a web app and has none).
 
 Output: project/assets/Logos/products/*.svg. The PNGs and manifest.json come from
 scripts/render_pngs.mjs; the social images from scripts/build_assets.py.
@@ -26,7 +29,7 @@ from fontTools.ttLib import TTFont
 
 COLORS = {theme: theme_colours(theme) for theme in ("dark", "light")}
 OUT = os.path.join(ROOT, "project/assets/Logos/products")
-PRODUCTS = tuple(GLYPH_PARTS)  # dokumentum
+PRODUCTS = tuple(GLYPH_PARTS)  # dokumentum, archivum
 ICON_LAYERS = {"dokumentum"}  # products with Icon Composer layers (a native app)
 
 FONT_SIZE = 100  # name size in lockup units

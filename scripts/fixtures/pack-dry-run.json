@@ -3,12 +3,17 @@
     "id": "@pklnx/design-system@0.4.0",
     "name": "@pklnx/design-system",
     "version": "0.4.0",
-    "size": 402669,
-    "unpackedSize": 524296,
-    "shasum": "462d07a0e58aa6b4774cf868403a9b291e6dca0b",
-    "integrity": "sha512-q82ly1BhPbRIPYn4zswFl0rdDQNwoWibqx+o7ZQaGYkkkvMZJQLviu7z9+ON37EGqkKw3dw2fON/qV7TQ4rjzw==",
+    "size": 593144,
+    "unpackedSize": 740582,
+    "shasum": "41858018350a019d50b4ef35c3f78a60f65e27c5",
+    "integrity": "sha512-K2JQ4zNGtxYCAn3sn4D7FztDmtgJRAtV9qUIVFnVzKct2uZnkK49ZuWcRcgept2wgMim4D3cxY4nGgUnoXWVpQ==",
     "filename": "pklnx-design-system-0.4.0.tgz",
     "files": [
+      {
+        "path": "BRAND-ASSETS.md",
+        "size": 1818,
+        "mode": 420
+      },
       {
         "path": "LICENSE",
         "size": 3593,
@@ -16,12 +21,12 @@
       },
       {
         "path": "NOTICE",
-        "size": 875,
+        "size": 1008,
         "mode": 420
       },
       {
         "path": "README.md",
-        "size": 49363,
+        "size": 53241,
         "mode": 420
       },
       {
@@ -31,7 +36,67 @@
       },
       {
         "path": "package.json",
-        "size": 2055,
+        "size": 3106,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-apple-touch-icon.png",
+        "size": 18296,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-favicon-32.png",
+        "size": 802,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-favicon.svg",
+        "size": 1709,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-icon-192.png",
+        "size": 24218,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-icon-512.png",
+        "size": 86347,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-icon-maskable-512.png",
+        "size": 61448,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-lockup-dark.svg",
+        "size": 4670,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-lockup-light.svg",
+        "size": 4670,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-mark-dark.svg",
+        "size": 1966,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-mark-light.svg",
+        "size": 1966,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-mark-small-dark.svg",
+        "size": 1657,
+        "mode": 420
+      },
+      {
+        "path": "project/assets/Logos/products/archivum-mark-small-light.svg",
+        "size": 1657,
         "mode": 420
       },
       {
@@ -90,7 +155,7 @@
         "mode": 420
       }
     ],
-    "entryCount": 16,
+    "entryCount": 29,
     "bundled": []
   }
 ]

@@ -2,6 +2,46 @@
   "renderer": "@resvg/resvg-js 2.6.2",
   "pngs": [
     {
+      "path": "project/assets/Logos/products/archivum-apple-touch-icon.png",
+      "width": 180,
+      "height": 180,
+      "source": "project/assets/Logos/products/archivum-apple-touch-icon.svg",
+      "sourceSha256": "ea8f195c37b7bb1caee170470ab29f6988c756d640e0733271f324c7a582af8d",
+      "sha256": "de7a69d50db3d834ab47f0e44046e0330745e31583657be5e984484530044460"
+    },
+    {
+      "path": "project/assets/Logos/products/archivum-favicon-32.png",
+      "width": 32,
+      "height": 32,
+      "source": "project/assets/Logos/products/archivum-favicon.svg",
+      "sourceSha256": "764fb3d93060a331c6768448e02e040594a3268912970fabf08826f37b2a7cb6",
+      "sha256": "27f08369b211fca557f8b42f5c424163ff962f6cbdad012c2a54404f06fb443a"
+    },
+    {
+      "path": "project/assets/Logos/products/archivum-icon-192.png",
+      "width": 192,
+      "height": 192,
+      "source": "project/assets/Logos/products/archivum-app-icon-default.svg",
+      "sourceSha256": "bbcd65e6b0713b054526c0e76f676d2ce2fe664368dd7463f9cf95038c7743a3",
+      "sha256": "45666b059f5e543b6e43bd1ff85a531d1bbde2370b32d5f90fdaf7f108bb55ef"
+    },
+    {
+      "path": "project/assets/Logos/products/archivum-icon-512.png",
+      "width": 512,
+      "height": 512,
+      "source": "project/assets/Logos/products/archivum-app-icon-default.svg",
+      "sourceSha256": "bbcd65e6b0713b054526c0e76f676d2ce2fe664368dd7463f9cf95038c7743a3",
+      "sha256": "25d7e0435c53f29f910f640584bc881ee0b8350266176712eb385449a79c320e"
+    },
+    {
+      "path": "project/assets/Logos/products/archivum-icon-maskable-512.png",
+      "width": 512,
+      "height": 512,
+      "source": "project/assets/Logos/products/archivum-icon-maskable.svg",
+      "sourceSha256": "8c2aa00ce28a8d5bfd08f839ca4ba69bd45a1d4df5cc25923906946f51c5c21c",
+      "sha256": "4e735d8dea45252e5d00bb3f8489d90fe858dce13447c7c78411d0026e36cc88"
+    },
+    {
       "path": "project/assets/Logos/products/dokumentum-apple-touch-icon.png",
       "width": 180,
       "height": 180,
@@ -40,6 +80,14 @@
       "source": "project/assets/Logos/products/dokumentum-icon-maskable.svg",
       "sourceSha256": "fddad9ec9e1804bf2955e0f435e482dc83720fec546fa83ffcdfb14d4efd5331",
       "sha256": "c7df3f6ce82780b3804855a27e9bd062e68d06a8c8a2a5c02a0d726e0bc548ee"
+    },
+    {
+      "path": "project/assets/Social/archivum-social.png",
+      "width": 1280,
+      "height": 640,
+      "source": "project/assets/Social/archivum-social.svg",
+      "sourceSha256": "3147c1c30e777955ba3da9147db1cd55fea81a246a14abf138955dcbb545575b",
+      "sha256": "bcfbd43110173f3cd13971d86dd81e925f4cd09c51d216da0f5101c384548587"
     },
     {
       "path": "project/assets/Social/dokumentum-social.png",

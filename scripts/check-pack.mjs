@@ -6,12 +6,33 @@
 // lifecycle script, it has no dependencies (checkDependencies), and it carries
 // the publish guard (checkPublishGuard). The file list is the only guard that keeps brand assets
 // (theme/logo-geometry.json, project/assets) and build inputs out of a public
-// release that consumers pin by URL, so the list is spelled out file by file.
+// release that consumers pin by URL, so the list is spelled out file by file. The one exception
+// (#50): exactly the twelve archivum files below (ARCHIVUM_MARKS: marks, lockups and app icons), which archivum's web interface
+// and docs use, ship under ./brand/archivum/*, with their terms in BRAND-ASSETS.md, which ships
+// too. No other brand asset is in the package.
 
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+// The archivum marks in the package (#50), by name; exported as ./brand/archivum/<name without
+// the "archivum-" prefix>.
+export const ARCHIVUM_MARKS = [
+  'project/assets/Logos/products/archivum-favicon.svg',
+  'project/assets/Logos/products/archivum-favicon-32.png',
+  'project/assets/Logos/products/archivum-apple-touch-icon.png',
+  'project/assets/Logos/products/archivum-icon-192.png',
+  'project/assets/Logos/products/archivum-icon-512.png',
+  'project/assets/Logos/products/archivum-icon-maskable-512.png',
+  'project/assets/Logos/products/archivum-mark-light.svg',
+  'project/assets/Logos/products/archivum-mark-dark.svg',
+  'project/assets/Logos/products/archivum-mark-small-light.svg',
+  'project/assets/Logos/products/archivum-mark-small-dark.svg',
+  'project/assets/Logos/products/archivum-lockup-light.svg',
+  'project/assets/Logos/products/archivum-lockup-dark.svg',
+];
+
 export const EXPECTED_FILES = [
+  'BRAND-ASSETS.md',
   'LICENSE',
   'NOTICE',
   'README.md',
@@ -24,6 +45,7 @@ export const EXPECTED_FILES = [
   'project/fonts/IBMPlexSans-Regular.woff2',
   'project/fonts/IBMPlexSans-SemiBold.woff2',
   'project/fonts/OFL.txt',
+  ...ARCHIVUM_MARKS,
   'theme/_index.scss',
   'theme/pklnx-carbon.css',
   'theme/tokens.json',
