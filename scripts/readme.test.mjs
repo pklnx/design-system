@@ -112,6 +112,23 @@ test('README: Package does not call the repository private and names the licence
   assert.doesNotMatch(pkgSection, /No brand assets;/);
 });
 
+// #58: the grant for the archivum files in the package also covers an image built unchanged from
+// archivum's published source. The README License line, the design system README and the version
+// policy say so in the same words as BRAND-ASSETS.md.
+const GRANT = "as distributed by pklnx.space or built unchanged from archivum's published source";
+
+test('README and project README: the archivum grant covers the image as distributed and as built unchanged from source', () => {
+  const license = section(readme, 'License');
+  assert.ok(license.includes(`which may be used unchanged as archivum's marks in its web interface, documentation and container image, ${GRANT}, as \`BRAND-ASSETS.md\` ("In the package") says;`), 'README License');
+  const licenses = section(read('project/README.md'), 'Licenses');
+  assert.ok(licenses.includes(`Unchanged, they may be used as archivum's marks in its web interface, documentation and container image, ${GRANT}; any other use, and any change, needs permission (\`BRAND-ASSETS.md\`, "In the package").`), 'project README Licenses');
+  for (const [name, text] of [['README', readme], ['project/README.md', read('project/README.md')]]) {
+    assert.doesNotMatch(text.replace(/\s+/g, ' '), /container image as distributed by pklnx\.space(?! or built)/, `${name}: the old wording`);
+  }
+  const policy = section(section(readme, 'Package').replace(/^### /gm, '\n## '), 'Version policy');
+  assert.match(policy, /In 0\.5\.1 the terms for the archivum files in the package \(`BRAND-ASSETS\.md`, "In the package"\) also cover a container image built unchanged from archivum's published source[^\n]*\(#58\)\. Exports and tokens are unchanged\./);
+});
+
 test('theme README: the changed tokens it names are the `changed` set of theme/tokens.json', () => {
   const { changed } = JSON.parse(read('theme/tokens.json'));
   const all = new Set([...Object.keys(changed.light), ...Object.keys(changed.dark)]);

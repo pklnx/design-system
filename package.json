@@ -1,6 +1,6 @@
 {
   "name": "@pklnx/design-system",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "description": "pklnx design system: Carbon theme with pklnx brand, source for the claude.ai Design System artifact",
   "license": "SEE LICENSE IN LICENSE",
